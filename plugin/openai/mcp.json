@@ -3,7 +3,18 @@
   "mcpServers": {
     "trakt": {
       "type": "streamable-http",
-      "url": "https://mcp.trakt-mcp.samber.dev/mcp"
+      "url": "https://mcp.trakt-mcp.samber.dev/mcp",
+      "extensions": {
+        "com.openai": {
+          "auth": {
+            "type": "oauth",
+            "client": {
+              "mode": "cimd"
+            },
+            "baseScopes": ["trakt"]
+          }
+        }
+      }
     }
   }
 }
