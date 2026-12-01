@@ -69,9 +69,8 @@ export const TOOLS: readonly Tool[] = [
   { name: 'list_history', summary: 'Read your watch history, optionally for one item or a date range.', group: 'history' },
   { name: 'add_to_history', summary: 'Mark movies, shows, seasons or episodes as watched.', group: 'history' },
   { name: 'remove_from_history', summary: 'Remove items from your watch history.', group: 'history' },
+  { name: 'get_user_stats', summary: 'See your own totals: hours watched, plays, ratings and friends (Trakt VIP).', group: 'history' },
   { name: 'get_show_progress', summary: 'See how far you are in a show and what comes next.', group: 'history' },
-  { name: 'list_playback_progress', summary: 'See what you paused halfway.', group: 'history' },
-  { name: 'remove_playback_item', summary: 'Clear a paused playback entry.', group: 'history' },
   { name: 'get_show_collection_progress', summary: 'See how much of a show you have collected and what to collect next.', group: 'history' },
   { name: 'reset_show_progress', summary: 'Restart a show from now to rewatch it (Trakt VIP).', group: 'history' },
   { name: 'undo_reset_show_progress', summary: 'Undo the last reset of a show so earlier plays count again (Trakt VIP).', group: 'history' },
@@ -130,22 +129,14 @@ export const TOOLS: readonly Tool[] = [
   { name: 'get_watchnow', summary: 'Where to watch a movie, show or episode in your country.', group: 'calendars' },
   { name: 'list_watchnow_sources', summary: 'Every streaming provider Trakt knows.', group: 'calendars' },
 
-  // Search by id and reference data.
+  // Search by title and by id.
   { name: 'search', summary: 'Find a movie or show by title, or by its exact title.', group: 'lookup' },
   { name: 'search_by_id', summary: 'Find a title or person from its Trakt, IMDb, TMDB or TVDB id.', group: 'lookup' },
-  { name: 'list_genres', summary: 'List the genres (name and slug) Trakt uses for movies or shows.', group: 'lookup' },
-  { name: 'list_countries', summary: 'List the countries (name and code) Trakt uses for movies or shows.', group: 'lookup' },
-  { name: 'list_languages', summary: 'List the languages (name and code) Trakt uses for movies or shows.', group: 'lookup' },
-  { name: 'list_certifications', summary: 'List the content ratings Trakt uses, for every country.', group: 'lookup' },
-  { name: 'list_networks', summary: 'List the TV networks Trakt knows.', group: 'lookup' },
 
   // Catalog: charts.
   { name: 'list_trending', summary: 'Movies or shows people are watching right now.', group: 'charts' },
-  { name: 'list_popular', summary: 'The most popular movies or shows.', group: 'charts' },
+  { name: 'list_popular', summary: 'The most popular movies or shows, or the most favorited, played or watched over a period.', group: 'charts' },
   { name: 'list_anticipated', summary: 'The most anticipated upcoming movies or shows.', group: 'charts' },
-  { name: 'list_favorited', summary: 'The most favorited movies or shows over a period.', group: 'charts' },
-  { name: 'list_played', summary: 'The most played movies or shows over a period.', group: 'charts' },
-  { name: 'list_watched', summary: 'The most watched movies or shows over a period.', group: 'charts' },
   { name: 'list_boxoffice', summary: 'This weekend’s top box office movies.', group: 'charts' },
   { name: 'list_related', summary: 'Movies or shows similar to one you like.', group: 'charts' },
 
@@ -153,12 +144,10 @@ export const TOOLS: readonly Tool[] = [
   { name: 'get_summary', summary: 'Details of a movie, show, season or episode.', group: 'details' },
   { name: 'get_ratings', summary: 'Ratings and vote distribution of a movie, show, season or episode.', group: 'details' },
   { name: 'get_stats', summary: 'Watcher, play and collection counts of a movie, show, season or episode.', group: 'details' },
-  { name: 'list_watching', summary: 'Who is watching a movie, show, season or episode right now.', group: 'details' },
   { name: 'list_people', summary: 'Cast and crew of a movie, show, season or episode.', group: 'details' },
   { name: 'list_videos', summary: 'Trailers and clips of a movie, show, season or episode.', group: 'details' },
-  { name: 'list_translations', summary: 'Translated titles and overviews of a movie, show, season or episode.', group: 'details' },
+  { name: 'get_sentiments', summary: 'What comments praise and criticize about a movie or show.', group: 'details' },
   { name: 'list_item_lists', summary: 'Public lists that contain a movie, show, season or episode.', group: 'details' },
-  { name: 'list_aliases', summary: 'Alternative titles of a movie or show.', group: 'details' },
   { name: 'list_studios', summary: 'Studios behind a movie or show.', group: 'details' },
   { name: 'list_seasons', summary: 'The seasons of a show.', group: 'details' },
   { name: 'list_season_episodes', summary: 'The episodes of a season.', group: 'details' },
@@ -209,13 +198,13 @@ export const TOOL_GROUPS: readonly { group: ToolGroup; title: string; descriptio
   {
     group: 'lookup',
     title: 'Find and look up',
-    description: 'Search by title or id, and list genres, countries, languages, ratings and networks.',
+    description: 'Search by title, or find a title or person from an id.',
   },
-  { group: 'charts', title: 'Trending and popular', description: 'Trending, popular, anticipated and box office movies and shows, and similar titles.' },
+  { group: 'charts', title: 'Trending and popular', description: 'Trending, popular, anticipated and box office movies and shows, popular charts by period, and similar titles.' },
   {
     group: 'details',
     title: 'Movies, shows and episodes',
-    description: 'Details, ratings, stats, cast, videos, translations, seasons, episodes and release dates.',
+    description: 'Details, ratings, stats, review themes, cast, videos, seasons, episodes and release dates.',
   },
   { group: 'people', title: 'People and comments', description: 'Actors and crew, and what the community says.' },
 ];

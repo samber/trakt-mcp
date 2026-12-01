@@ -22,8 +22,6 @@ const (
 	pathSecondName     = "items.1.name"
 	pathFirstUpdatedAt = "items.0.updated_at"
 	pathFirstCertif    = "items.0.certification"
-	languageFrench     = "fr"
-	languageThreeChars = "fra"
 	pathSecondCountry  = "items.1.country"
 
 	// pathShowListsAll is the default list type and sort of list_item_lists for a show.
@@ -41,20 +39,6 @@ var showExtraEpisodeWant = map[string]any{
 
 var showExtraCases = []catalogCase{
 	{tool: toolGetStats, args: showItem(testShowSlug), route: showExtraRoute("/stats"), fixture: "show_stats", object: true, want: sharedStatsWant, absent: []string{keyExtra}},
-	{tool: toolListWatching, args: showItem(testShowSlug), route: showExtraRoute("/watching"), fixture: "show_watching", want: sharedWatchingWant, absent: []string{pathSecondUser}},
-	{
-		tool: toolListTranslations, args: merge(showItem(testShowSlug), map[string]any{argLanguage: languageFrench}), route: showExtraRoute("/translations"), fixture: "show_translations",
-		wantQuery: map[string]string{argLanguage: languageFrench},
-		want: map[string]any{
-			"items.0.language": "fr", pathFirstCountry: "fr", pathFirstTitle: titleMatrix, pathFirstOverview: "Un hacker decouvre la verite.", "items.1.language": "de",
-		},
-		absent: []string{pathFirstTagline, pathSecondTitle},
-	},
-	{
-		tool: toolListAliases, args: showItem(testShowSlug), route: showExtraRoute("/aliases"), fixture: "show_aliases",
-		want:   map[string]any{pathFirstTitle: titleMatrix, pathFirstCountry: "fr", pathSecondTitle: "The Matrix Reloaded"},
-		absent: []string{pathFirstExtra, pathSecondCountry},
-	},
 	{
 		tool: toolListStudios, args: showItem(testShowSlug), route: showExtraRoute("/studios"), fixture: "show_studios",
 		want: map[string]any{
@@ -90,18 +74,12 @@ func TestShowExtraToolArguments(t *testing.T) {
 
 	cases := []argCase{
 		{name: "show extra show id traversal", tool: toolGetStats, args: showItem(traversalID), wantErr: invalid(fieldID)},
-		{name: "show id empty", tool: toolListWatching, args: showItem(""), wantErr: invalid(fieldID)},
 		{name: "show extra show id person imdb", tool: toolListStudios, args: showItem(personIMDb), wantErr: invalid(fieldID)},
-		{name: "show id too long", tool: toolListAliases, args: showItem(strings.Repeat("a", 129)), wantErr: invalid(fieldID)},
 		{name: "show id upper case", tool: toolListItemLists, args: showItem("Breaking-Bad"), wantErr: invalid(fieldID)},
 		{name: "show id empty next episode", tool: toolShowNextEpisode, args: withShow(""), wantErr: invalid(fieldID)},
 		{name: "show id empty last episode", tool: toolShowLastEpisode, args: withShow(""), wantErr: invalid(fieldID)},
 		{name: "show id empty certifications", tool: toolShowCertifications, args: withShow(""), wantErr: invalid(fieldID)},
 		{name: "show id numeric", tool: toolGetStats, args: showItem("1388"), route: "GET /shows/1388/stats", body: emptyObject},
-		{name: "show extra language fr", tool: toolListTranslations, args: merge(showItem(testShowSlug), map[string]any{argLanguage: languageFrench}), route: showExtraRoute("/translations"), body: emptyList, wantQuery: map[string]string{argLanguage: languageFrench}},
-		{name: "show extra language omitted means all", tool: toolListTranslations, args: showItem(testShowSlug), route: showExtraRoute("/translations"), body: emptyList, noQuery: []string{argLanguage}},
-		{name: "show extra language three letters", tool: toolListTranslations, args: merge(showItem(testShowSlug), map[string]any{argLanguage: languageThreeChars}), wantErr: invalid(fieldLanguage)},
-		{name: "language injection", tool: toolListTranslations, args: merge(showItem(testShowSlug), map[string]any{argLanguage: "fr&x=1"}), wantErr: invalid(fieldLanguage)},
 		{name: "show extra lists defaults", tool: toolListItemLists, args: showItem(testShowSlug), route: showExtraRoute(pathShowListsAll), body: emptyList},
 		{name: "show extra lists official by likes", tool: toolListItemLists, args: merge(showItem(testShowSlug), map[string]any{argListType: listTypeOfficial, argSort: listSortLikes}), route: showExtraRoute("/lists/official/likes"), body: emptyList},
 		{name: "show extra lists type unknown", tool: toolListItemLists, args: merge(showItem(testShowSlug), map[string]any{argListType: "x"}), wantErr: invalid(fieldListType)},
@@ -198,9 +176,6 @@ func TestShowExtraTraktFailures(t *testing.T) {
 	args := showShow(testShowSlug)
 
 	runUpstreamFailures(t, toolGetStats, showItem(testShowSlug), showExtraRoute("/stats"), notAnArray)
-	runUpstreamFailures(t, toolListWatching, showItem(testShowSlug), showExtraRoute("/watching"), notAList)
-	runUpstreamFailures(t, toolListTranslations, showItem(testShowSlug), showExtraRoute("/translations"), notAList)
-	runUpstreamFailures(t, toolListAliases, showItem(testShowSlug), showExtraRoute("/aliases"), notAList)
 	runUpstreamFailures(t, toolListStudios, showItem(testShowSlug), showExtraRoute("/studios"), notAList)
 	runUpstreamFailures(t, toolListItemLists, showItem(testShowSlug), showExtraRoute(pathShowListsAll), notAList)
 	runUpstreamFailures(t, toolShowNextEpisode, args, showExtraRoute("/next_episode"), notAnArray)
@@ -226,7 +201,7 @@ func TestShowListOwnerIsBounded(t *testing.T) {
 }
 
 // TestShowExtraTextIsBounded requires third-party text (list names, studio
-// and alias names, certifications) to be cut.
+// names, certifications) to be cut.
 func TestShowExtraTextIsBounded(t *testing.T) {
 	t.Parallel()
 
@@ -252,17 +227,6 @@ func TestShowExtraTextIsBounded(t *testing.T) {
 
 	if s := studios.Items[0]; len([]rune(s.Name)) > maxTitleRunes || len([]rune(s.Country)) > maxCountryFieldRunes || len([]rune(s.IDs.Slug)) > maxSlugRunes {
 		t.Errorf("studio = %+v, want bounded text", s)
-	}
-
-	h = newHarness(t)
-	h.trakt.respond(showExtraRoute("/aliases"), http.StatusOK, `[{"title":"`+long+`","country":"`+long+`"}]`, nil)
-
-	var aliases Listing[Alias]
-
-	h.ok(toolListAliases, showItem(testShowSlug), &aliases)
-
-	if a := aliases.Items[0]; len([]rune(a.Title)) > maxTitleRunes || len([]rune(a.Country)) > maxCountryFieldRunes {
-		t.Errorf("alias = %+v, want bounded text", a)
 	}
 
 	h = newHarness(t)

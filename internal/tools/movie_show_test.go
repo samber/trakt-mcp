@@ -54,7 +54,6 @@ func movieShowCases() []movieShowCase {
 		{typeShow, routeShowSlug, routeRecommendationsShows, showItem, testShowSlug},
 	} {
 		for _, suffix := range []struct{ tool, tail string }{
-			{toolListAliases, "/aliases"},
 			{toolListStudios, "/studios"},
 			{toolListRelated, "/related"},
 		} {
@@ -159,8 +158,8 @@ func TestMovieShowToolsRefuseOtherTypes(t *testing.T) {
 	t.Parallel()
 
 	bases := map[string]map[string]any{
-		toolListAliases:          movieItem(testMovieSlug),
 		toolListStudios:          movieItem(testMovieSlug),
+		toolGetSentiments:        movieItem(testMovieSlug),
 		toolListRelated:          movieItem(testMovieSlug),
 		toolListRecommendations:  {},
 		toolHideRecommendation:   movieItem(testMovieSlug),
@@ -188,7 +187,7 @@ func TestMovieShowToolsRefuseOtherTypes(t *testing.T) {
 	// show: refused, not ignored. The movie-or-TV-show tools do not even
 	// declare season and episode, so the input schema refuses them; get_watchnow
 	// declares them for episodes, so its handler refuses them.
-	for _, tool := range []string{toolListAliases, toolListStudios, toolListRelated, toolHideRecommendation, toolUnhideRecommendation, toolGetWatchNow} {
+	for _, tool := range []string{toolListStudios, toolGetSentiments, toolListRelated, toolHideRecommendation, toolUnhideRecommendation, toolGetWatchNow} {
 		base := map[string]any{}
 		refused := invalid
 

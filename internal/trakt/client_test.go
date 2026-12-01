@@ -22,8 +22,6 @@ const (
 	testUserAgent = "trakt-mcp/test"
 	firstToken    = "token-1"
 	secondToken   = "token-2"
-	// testPlaybackID is an arbitrary playback item id for the DELETE endpoint.
-	testPlaybackID = 42
 )
 
 // fakeTokens is a TokenSource whose Rejected call hands out secondToken.
@@ -380,7 +378,7 @@ func TestWriteNotRetriedOn5xx(t *testing.T) {
 
 	calls.Store(0)
 
-	if _, err := c.DeleteSyncPlaybackItemWithResponse(t.Context(), testPlaybackID); err == nil {
+	if _, err := c.DeleteCheckinDeleteWithResponse(t.Context()); err == nil {
 		t.Fatal("DELETE on 500 returned no error")
 	}
 

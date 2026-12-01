@@ -1,8 +1,6 @@
 package tools
 
 import (
-	"encoding/json"
-	"net/http"
 	"strconv"
 	"testing"
 )
@@ -10,7 +8,6 @@ import (
 const (
 	toolSeasonEpisodes = "list_season_episodes"
 
-	argLanguage = "language"
 	argListType = "list_type"
 	argSort     = "sort"
 
@@ -53,15 +50,6 @@ var sharedRatingsWant = map[string]any{
 // sharedStatsWant is what the stats fixture must produce.
 var sharedStatsWant = map[string]any{"watchers": 100, "plays": 400, "collectors": 50, "comments": 7, "lists": 8, keyVotes: 90}
 
-// sharedWatchingWant is what the watching fixture must produce: the private
-// and deleted users are counted, not listed.
-var sharedWatchingWant = map[string]any{"count": 3, "users.0.username": "sean", "users.0.slug": "sean"}
-
-// sharedTranslationsWant is what the translations fixture must produce.
-var sharedTranslationsWant = map[string]any{
-	"items.0.language": "fr", "items.0.country": "fr", "items.0.title": "Saison 1", "items.0.overview": "La premiere saison.", "items.1.language": "de",
-}
-
 // sharedListsWant is what the lists fixture must produce.
 var sharedListsWant = map[string]any{
 	pathFirstItemName: "Best seasons", "items.0.description": "My favourites.", "items.0.ids.trakt": 777, "items.0.ids.slug": "best-seasons",
@@ -96,11 +84,6 @@ var seasonCases = []catalogCase{
 		want: sharedPeopleWant, absent: []string{"guest_stars"},
 	},
 	{tool: toolListVideos, args: seasonItem(testShowSlug, 1), route: seasonRoute("/videos"), fixture: "season_videos", want: sharedVideosWant},
-	{tool: toolListWatching, args: seasonItem(testShowSlug, 1), route: seasonRoute("/watching"), fixture: "season_watching", want: sharedWatchingWant, absent: []string{"users.1"}},
-	{
-		tool: toolListTranslations, args: merge(seasonItem(testShowSlug, 1), map[string]any{argLanguage: "fr"}), route: seasonRoute("/translations"), fixture: "season_translations",
-		wantQuery: map[string]string{argLanguage: "fr"}, want: sharedTranslationsWant, absent: []string{"items.0.tagline", pathSecondTitle},
-	},
 	{
 		tool: toolListItemLists, args: merge(seasonItem(testShowSlug, 1), pagedArgs), route: seasonRoute(testSeasonPathTail), fixture: "season_lists", headers: pagedHeaders,
 		wantQuery: map[string]string{fieldPage: "1", fieldLimit: "2"},
@@ -124,13 +107,6 @@ func TestSeasonToolArguments(t *testing.T) {
 		{name: "show id numeric", tool: toolListPeople, args: merge(seasonItem(testShowSlug, 1), map[string]any{fieldID: "1388"}), route: "GET /shows/1388/seasons/1/people", body: emptyObject},
 		{name: "show id traversal", tool: toolGetSummary, args: seasonItem(traversalID, 1), wantErr: invalid(fieldID)},
 		{name: "show id person imdb", tool: toolGetRatings, args: seasonItem(personIMDb, 1), wantErr: invalid(fieldID)},
-		{name: "show id empty", tool: toolListWatching, args: seasonItem("", 1), wantErr: invalid(fieldID)},
-		{name: "language fr", tool: toolListTranslations, args: merge(seasonItem(testShowSlug, 1), map[string]any{argLanguage: "fr"}), route: seasonRoute("/translations"), body: emptyList, wantQuery: map[string]string{argLanguage: "fr"}},
-		{name: "language omitted means all", tool: toolListTranslations, args: seasonItem(testShowSlug, 1), route: seasonRoute("/translations"), body: emptyList, noQuery: []string{argLanguage}},
-		{name: "language upper case", tool: toolListTranslations, args: merge(seasonItem(testShowSlug, 1), map[string]any{argLanguage: "FR"}), wantErr: invalid(fieldLanguage)},
-		{name: "language three letters", tool: toolListTranslations, args: merge(seasonItem(testShowSlug, 1), map[string]any{argLanguage: "fra"}), wantErr: invalid(fieldLanguage)},
-		{name: "language one letter", tool: toolListTranslations, args: merge(seasonItem(testShowSlug, 1), map[string]any{argLanguage: "f"}), wantErr: invalid(fieldLanguage)},
-		{name: "language injection", tool: toolListTranslations, args: merge(seasonItem(testShowSlug, 1), map[string]any{argLanguage: "fr&x=1"}), wantErr: invalid(fieldLanguage)},
 		{name: "lists defaults", tool: toolListItemLists, args: seasonItem(testShowSlug, 1), route: seasonRoute(testSeasonPathTail), body: emptyList},
 		{name: "lists official by likes", tool: toolListItemLists, args: merge(seasonItem(testShowSlug, 1), map[string]any{argListType: listTypeOfficial, argSort: listSortLikes}), route: seasonRoute("/lists/official/likes"), body: emptyList},
 		{name: "lists watchlist by updated", tool: toolListItemLists, args: merge(seasonItem(testShowSlug, 1), map[string]any{argListType: listTypeWatchlist, argSort: listSortUpdated}), route: seasonRoute("/lists/watchlist/updated"), body: emptyList},
@@ -149,28 +125,3 @@ func TestSeasonToolArguments(t *testing.T) {
 
 // seasonBaseFor is the Trakt path of season n of the test show.
 func seasonBaseFor(n int) string { return "/shows/breaking-bad/seasons/" + strconv.Itoa(n) }
-
-func TestSeasonWatchingIsBounded(t *testing.T) {
-	t.Parallel()
-
-	users := make([]map[string]any, 0, maxWatchingUsers+10)
-	for i := range maxWatchingUsers + 10 {
-		users = append(users, map[string]any{"username": "u" + strconv.Itoa(i), "ids": map[string]any{keySlug: "u", keyTrakt: i}})
-	}
-
-	body, err := json.Marshal(users)
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	h := newHarness(t)
-	h.trakt.respond(seasonRoute("/watching"), http.StatusOK, string(body), nil)
-
-	var out Watching
-
-	h.ok(toolListWatching, seasonItem(testShowSlug, 1), &out)
-
-	if out.Count != maxWatchingUsers+10 || len(out.Users) != maxWatchingUsers {
-		t.Errorf("count %d, users %d, want %d and %d", out.Count, len(out.Users), maxWatchingUsers+10, maxWatchingUsers)
-	}
-}

@@ -3,7 +3,6 @@ package tools
 import (
 	"context"
 	"net/http"
-	"regexp"
 
 	"github.com/samber/trakt-mcp/internal/trakt"
 	"github.com/samber/trakt-mcp/internal/trakt/api"
@@ -14,10 +13,6 @@ const (
 	// real show and keeps the path value short.
 	minSeason = 0
 	maxSeason = 999
-	// maxWatchingUsers bounds the list of users currently watching.
-	maxWatchingUsers = 50
-	// languagePattern is an ISO 639-1 code, which Trakt takes lower-case.
-	languagePattern = `^[a-z]{2}$`
 )
 
 // Kinds of list Trakt can return for a season or an episode, and the sorts
@@ -42,8 +37,6 @@ const (
 var (
 	listTypes = []string{listTypeAll, listTypePersonal, listTypeOfficial, listTypeWatchlist, listTypeFavorites}
 	listSorts = []string{listSortPopular, listSortLikes, listSortComments, listSortItems, listSortAdded, listSortUpdated}
-
-	languageRE = regexp.MustCompile(languagePattern)
 )
 
 // Stats are the counters of a season or an episode.
@@ -57,29 +50,6 @@ type Stats struct {
 }
 
 func (Stats) resultCount() int { return 1 }
-
-// Translation is a title's text in one language.
-type Translation struct {
-	Language string `json:"language"`
-	Country  string `json:"country,omitempty"`
-	Title    string `json:"title,omitempty"`
-	Overview string `json:"overview,omitempty"`
-}
-
-// WatchingUser is a user currently watching a title.
-type WatchingUser struct {
-	Username string `json:"username"`
-	Slug     string `json:"slug,omitempty"`
-}
-
-// Watching lists the users watching a title now. Count includes private and
-// deleted accounts, which Users leaves out.
-type Watching struct {
-	Count int            `json:"count"`
-	Users []WatchingUser `json:"users"`
-}
-
-func (Watching) resultCount() int { return 1 }
 
 // ListIDs are the identifiers of a Trakt list.
 type ListIDs struct {
@@ -122,66 +92,9 @@ func (r SeasonRef) path() (string, int, error) {
 	return id, r.Season, checkSeason(r.Season)
 }
 
-// languageArg validates an optional ISO 639-1 code; empty means all
-// languages and gives nil.
-func languageArg(lang string) (*string, error) {
-	if lang == "" {
-		return nil, nil //nolint:nilnil // nil means "all languages"
-	}
-
-	if !languageRE.MatchString(lang) {
-		return nil, invalidArgument(fieldLanguage)
-	}
-
-	return &lang, nil
-}
-
-type traktTranslation struct {
-	Language string  `json:"language"`
-	Country  *string `json:"country"`
-	Title    *string `json:"title"`
-	Overview *string `json:"overview"`
-}
-
-func trimTranslation(t traktTranslation) Translation {
-	return Translation{
-		Language: t.Language,
-		Country:  deref(t.Country),
-		Title:    boundText(deref(t.Title), maxTitleRunes),
-		Overview: boundText(deref(t.Overview), maxOverviewRunes),
-	}
-}
-
 // statsOf trims a Trakt stats body.
 func statsOf(body []byte) (Stats, error) {
 	return decodeAs[Stats](body)
-}
-
-// watchingOf trims a Trakt watching body.
-func watchingOf(body []byte) (Watching, error) {
-	raw, err := decodeAs[[]struct {
-		Username string `json:"username"`
-		Private  bool   `json:"private"`
-		Deleted  bool   `json:"deleted"`
-		IDs      struct {
-			Slug *string `json:"slug"`
-		} `json:"ids"`
-	}](body)
-	if err != nil {
-		return Watching{}, err
-	}
-
-	out := Watching{Count: len(raw), Users: []WatchingUser{}}
-
-	for _, u := range raw {
-		if u.Private || u.Deleted || len(out.Users) == maxWatchingUsers {
-			continue
-		}
-
-		out.Users = append(out.Users, WatchingUser{Username: u.Username, Slug: deref(u.IDs.Slug)})
-	}
-
-	return out, nil
 }
 
 type traktList struct {
@@ -296,16 +209,6 @@ func parsePeople(body []byte) (People, error) { return peopleOf(body, false) }
 
 func parseVideos(body []byte) (Listing[Video], error) { return videosListing(body, true) }
 
-func parseTranslations(body []byte) (Listing[Translation], error) {
-	return unpaged(body, trimTranslation)
-}
-
-// SeasonTranslationsArgs are the arguments of the season handler of list_translations.
-type SeasonTranslationsArgs struct {
-	SeasonRef
-	Language string `json:"language,omitempty" jsonschema:"two-letter ISO 639-1 code such as fr; omit it for every language"`
-}
-
 // SeasonListsArgs are the arguments of the season handler of list_item_lists.
 type SeasonListsArgs struct {
 	PageArgs
@@ -385,33 +288,6 @@ func fetchSeasonVideos(ctx context.Context, c *trakt.UserClient, in SeasonRef) (
 	return fetchParsed(func() (*http.Response, error) {
 		return c.API().GetShowsSeasonVideos(ctx, id, season)
 	}, parseVideos)
-}
-
-func fetchSeasonWatching(ctx context.Context, c *trakt.UserClient, in SeasonRef) (Watching, error) {
-	id, season, err := in.path()
-	if err != nil {
-		return Watching{}, err
-	}
-
-	return fetchParsed(func() (*http.Response, error) {
-		return c.API().GetShowsSeasonWatching(ctx, id, season, &api.GetShowsSeasonWatchingParams{})
-	}, watchingOf)
-}
-
-func fetchSeasonTranslations(ctx context.Context, c *trakt.UserClient, in SeasonTranslationsArgs) (Listing[Translation], error) {
-	id, season, err := in.path()
-	if err != nil {
-		return Listing[Translation]{}, err
-	}
-
-	lang, err := languageArg(in.Language)
-	if err != nil {
-		return Listing[Translation]{}, err
-	}
-
-	return fetchParsed(func() (*http.Response, error) {
-		return c.API().GetShowsSeasonTranslations(ctx, id, season, &api.GetShowsSeasonTranslationsParams{Language: lang})
-	}, parseTranslations)
 }
 
 func fetchSeasonLists(ctx context.Context, c *trakt.UserClient, in SeasonListsArgs) (Listing[TraktList], error) {

@@ -15,7 +15,18 @@ const (
 	// chartNote keeps Trakt-wide charts apart from the user's own data,
 	// which "most watched" and "most played" requests often mean.
 	chartNote = " This is a chart over every Trakt user; the user's own watched movies and TV shows are in list_user_watched."
+	// fieldMetric names the metric argument of list_popular in tool errors.
+	fieldMetric = "metric"
+	// The charts list_popular serves: the overall popularity ranking, then
+	// the period-based charts.
+	metricPopular   = "popular"
+	metricFavorited = "favorited"
+	metricPlayed    = "played"
+	metricWatched   = "watched"
 )
+
+// popularMetrics lists the values of the metric argument of list_popular.
+var popularMetrics = []string{metricPopular, metricFavorited, metricPlayed, metricWatched}
 
 // ListRankingArgs are the arguments of the rankings without a period.
 type ListRankingArgs struct {
@@ -23,17 +34,25 @@ type ListRankingArgs struct {
 	PageArgs
 }
 
-// ListPeriodRankingArgs are the arguments of the period-based rankings.
-type ListPeriodRankingArgs struct {
+// ListPopularArgs are the arguments of list_popular.
+type ListPopularArgs struct {
 	TypeArg
 	PageArgs
-	Period string `json:"period,omitempty" jsonschema:"daily, weekly, monthly, yearly or all (default weekly)"`
+	Metric string `json:"metric,omitempty" jsonschema:"popular (default), favorited, played or watched"`
+	Period string `json:"period,omitempty" jsonschema:"daily, weekly, monthly, yearly or all (default weekly); only with metric favorited, played or watched"`
 }
 
-// period is a as the arguments of the legacy period handlers.
-func (a ListPeriodRankingArgs) period() PeriodShowArgs {
-	return PeriodShowArgs{PageArgs: a.PageArgs, Period: a.Period}
+// PopularChart is the output of list_popular: Type and Metric repeat the
+// arguments, and Item holds the chart in the shape of that metric and type.
+type PopularChart struct {
+	Type   string `json:"type"   jsonschema:"repeats the type argument"`
+	Metric string `json:"metric" jsonschema:"repeats the metric argument, popular when omitted"`
+	Item   any    `json:"item"   jsonschema:"the chart for that metric and type"`
 }
+
+// resultCount reports the item's own count, so logs and metrics read the
+// same as for the handler that built it.
+func (c PopularChart) resultCount() int { return resultCount(c.Item) }
 
 // The handler of each type of every ranking.
 var (
@@ -74,53 +93,62 @@ func registerRankingTools(s *Server) {
 	}, listTrending)
 	Register(s, Spec{
 		Name: "list_popular", Title: "List popular", Access: Read,
-		Description: "List the most popular movies or TV shows on Trakt, by rating and votes, returned as {type, item}: item.items is a list of " +
-			"movies (type movie) or TV shows (type show)." + rankingTypeNote,
+		Description: "List a Trakt-wide chart of movies or TV shows, returned as {type, metric, item}: item.items is a list of movies (type movie) or TV shows (type show), " +
+			"in the shape of the metric. metric popular (default) ranks by rating and votes; " +
+			"favorited ranks by the users who favorited the title in the period (items {user_count, movie or show}); " +
+			"played ranks by plays in the period and watched by the users who watched it in the period " +
+			"(items {watcher_count, play_count, collected_count, collector_count, movie or show})." +
+			periodNote + " period is refused with metric popular." + rankingTypeNote + chartNote,
 	}, listPopular)
 	Register(s, Spec{
 		Name: "list_anticipated", Title: "List anticipated", Access: Read,
 		Description: "List the most anticipated upcoming movies or TV shows, returned as {type, item}: item.items is a list of " +
 			"{list_count, movie} (type movie) or {list_count, show} (type show), with the number of lists each is on." + rankingTypeNote,
 	}, listAnticipated)
-	Register(s, Spec{
-		Name: "list_favorited", Title: "List favorited", Access: Read,
-		Description: "List the movies or TV shows favorited by the most users in a period, returned as {type, item}: item.items is a list of " +
-			"{user_count, movie} (type movie) or {user_count, show} (type show)." + periodNote + rankingTypeNote,
-	}, listFavorited)
-	Register(s, Spec{
-		Name: "list_played", Title: "List most played", Access: Read,
-		Description: "List the movies or TV shows with the most plays in a period, returned as {type, item}: item.items is a list of " +
-			"{watcher_count, play_count, collected_count, collector_count, movie} (type movie) or the same with show (type show)." +
-			periodNote + rankingTypeNote + chartNote,
-	}, listPlayed)
-	Register(s, Spec{
-		Name: "list_watched", Title: "List most watched", Access: Read,
-		Description: "List the movies or TV shows watched by the most users in a period, returned as {type, item}: item.items is a list of " +
-			"{watcher_count, play_count, collected_count, collector_count, movie} (type movie) or the same with show (type show)." +
-			periodNote + rankingTypeNote + chartNote,
-	}, listWatched)
 }
 
 func listTrending(ctx context.Context, c *trakt.UserClient, in ListRankingArgs) (Typed, error) {
 	return trendingHandlers.call(ctx, c, in.Type, in.PageArgs)
 }
 
-func listPopular(ctx context.Context, c *trakt.UserClient, in ListRankingArgs) (Typed, error) {
-	return popularHandlers.call(ctx, c, in.Type, in.PageArgs)
+func listPopular(ctx context.Context, c *trakt.UserClient, in ListPopularArgs) (PopularChart, error) {
+	if err := checkType(in.Type, typeMovie, typeShow); err != nil {
+		return PopularChart{}, err
+	}
+
+	metric, err := oneOf(fieldMetric, in.Metric, metricPopular, popularMetrics)
+	if err != nil {
+		return PopularChart{}, err
+	}
+
+	var chart Typed
+
+	periodic := PeriodShowArgs{PageArgs: in.PageArgs, Period: in.Period}
+
+	switch metric {
+	case metricFavorited:
+		chart, err = favoritedHandlers.call(ctx, c, in.Type, periodic)
+	case metricPlayed:
+		chart, err = playedHandlers.call(ctx, c, in.Type, periodic)
+	case metricWatched:
+		chart, err = watchedHandlers.call(ctx, c, in.Type, periodic)
+	default:
+		// Trakt's popularity ranking has no period: refuse one rather than
+		// ignore it, so the assistant learns the chart is not period-based.
+		if in.Period != "" {
+			return PopularChart{}, invalidArgument(fieldPeriod)
+		}
+
+		chart, err = popularHandlers.call(ctx, c, in.Type, in.PageArgs)
+	}
+
+	if err != nil {
+		return PopularChart{}, err
+	}
+
+	return PopularChart{Type: chart.Type, Metric: metric, Item: chart.Item}, nil
 }
 
 func listAnticipated(ctx context.Context, c *trakt.UserClient, in ListRankingArgs) (Typed, error) {
 	return anticipatedHandlers.call(ctx, c, in.Type, in.PageArgs)
-}
-
-func listFavorited(ctx context.Context, c *trakt.UserClient, in ListPeriodRankingArgs) (Typed, error) {
-	return favoritedHandlers.call(ctx, c, in.Type, in.period())
-}
-
-func listPlayed(ctx context.Context, c *trakt.UserClient, in ListPeriodRankingArgs) (Typed, error) {
-	return playedHandlers.call(ctx, c, in.Type, in.period())
-}
-
-func listWatched(ctx context.Context, c *trakt.UserClient, in ListPeriodRankingArgs) (Typed, error) {
-	return watchedHandlers.call(ctx, c, in.Type, in.period())
 }

@@ -44,12 +44,6 @@ func parseEpisode(body []byte) (Episode, error) {
 	return raw.trim(maxOverviewRunes), err
 }
 
-// EpisodeTranslationsArgs are the arguments of the episode handler of list_translations.
-type EpisodeTranslationsArgs struct {
-	EpisodeRef
-	Language string `json:"language,omitempty" jsonschema:"two-letter ISO 639-1 code such as fr; omit it for every language"`
-}
-
 // EpisodeListsArgs are the arguments of the episode handler of list_item_lists.
 type EpisodeListsArgs struct {
 	PageArgs
@@ -111,33 +105,6 @@ func fetchEpisodeVideos(ctx context.Context, c *trakt.UserClient, in EpisodeRef)
 	return fetchParsed(func() (*http.Response, error) {
 		return c.API().GetShowsEpisodeVideos(ctx, id, season, episode)
 	}, parseVideos)
-}
-
-func fetchEpisodeWatching(ctx context.Context, c *trakt.UserClient, in EpisodeRef) (Watching, error) {
-	id, season, episode, err := in.path()
-	if err != nil {
-		return Watching{}, err
-	}
-
-	return fetchParsed(func() (*http.Response, error) {
-		return c.API().GetShowsEpisodeWatching(ctx, id, season, episode, &api.GetShowsEpisodeWatchingParams{})
-	}, watchingOf)
-}
-
-func fetchEpisodeTranslations(ctx context.Context, c *trakt.UserClient, in EpisodeTranslationsArgs) (Listing[Translation], error) {
-	id, season, episode, err := in.path()
-	if err != nil {
-		return Listing[Translation]{}, err
-	}
-
-	lang, err := languageArg(in.Language)
-	if err != nil {
-		return Listing[Translation]{}, err
-	}
-
-	return fetchParsed(func() (*http.Response, error) {
-		return c.API().GetShowsEpisodeTranslations(ctx, id, season, episode, &api.GetShowsEpisodeTranslationsParams{Language: lang})
-	}, parseTranslations)
 }
 
 func fetchEpisodeLists(ctx context.Context, c *trakt.UserClient, in EpisodeListsArgs) (Listing[TraktList], error) {

@@ -9,12 +9,6 @@ import (
 	"github.com/samber/trakt-mcp/internal/trakt/api"
 )
 
-// ShowTranslationsArgs are the arguments of the show handler of list_translations.
-type ShowTranslationsArgs struct {
-	ShowRef
-	Language string `json:"language,omitempty" jsonschema:"two-letter ISO 639-1 code such as fr; omit it for every language"`
-}
-
 // ShowListsArgs are the arguments of the show handler of list_item_lists.
 type ShowListsArgs struct {
 	PageArgs
@@ -107,44 +101,6 @@ func fetchShowStats(ctx context.Context, c *trakt.UserClient, in ShowRef) (Stats
 	return fetchParsed(func() (*http.Response, error) {
 		return c.API().GetShowsStats(ctx, id)
 	}, statsOf)
-}
-
-func fetchShowWatching(ctx context.Context, c *trakt.UserClient, in ShowRef) (Watching, error) {
-	id, err := in.path()
-	if err != nil {
-		return Watching{}, err
-	}
-
-	return fetchParsed(func() (*http.Response, error) {
-		return c.API().GetShowsWatching(ctx, id, &api.GetShowsWatchingParams{})
-	}, watchingOf)
-}
-
-func fetchShowTranslations(ctx context.Context, c *trakt.UserClient, in ShowTranslationsArgs) (Listing[Translation], error) {
-	id, err := in.path()
-	if err != nil {
-		return Listing[Translation]{}, err
-	}
-
-	lang, err := languageArg(in.Language)
-	if err != nil {
-		return Listing[Translation]{}, err
-	}
-
-	return fetchParsed(func() (*http.Response, error) {
-		return c.API().GetShowsTranslations(ctx, id, &api.GetShowsTranslationsParams{Language: lang})
-	}, parseTranslations)
-}
-
-func fetchShowAliases(ctx context.Context, c *trakt.UserClient, in ShowRef) (Listing[Alias], error) {
-	id, err := in.path()
-	if err != nil {
-		return Listing[Alias]{}, err
-	}
-
-	return fetchParsed(func() (*http.Response, error) {
-		return c.API().GetShowsAliases(ctx, id)
-	}, func(body []byte) (Listing[Alias], error) { return unpaged(body, trimAlias) })
 }
 
 func fetchShowStudios(ctx context.Context, c *trakt.UserClient, in ShowRef) (Listing[Studio], error) {

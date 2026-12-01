@@ -19,34 +19,29 @@ Trakt MCP uses the Trakt API but is not affiliated with, endorsed by, or certifi
 
 ## 🛠️ Tools
 
-90 tools. Every id argument accepts a Trakt slug (`breaking-bad`), a numeric Trakt id or an IMDb id (`tt0903747`, `nm0186505` for people). List tools take `limit` (default 10, max 100) and an optional `page`; recommendation list tools take `limit` only. Write tools change your real Trakt account and say so in their description.
+79 tools. Every id argument accepts a Trakt slug (`breaking-bad`), a numeric Trakt id or an IMDb id (`tt0903747`, `nm0186505` for people). List tools take `limit` (default 10, max 100) and an optional `page`; recommendation list tools take `limit` only. Write tools change your real Trakt account and say so in their description.
 
-### Movies and shows: charts (8)
+### Movies and shows: charts (5)
 
-| Tool               | What it does                                                               |
-| ------------------ | -------------------------------------------------------------------------- |
-| `list_trending`    | Movies or shows being watched right now (`type` `movie` or `show`).        |
-| `list_popular`     | Most popular movies or shows (`type` `movie` or `show`).                   |
-| `list_anticipated` | Most anticipated upcoming movies or shows (`type` `movie` or `show`).      |
-| `list_favorited`   | Most favorited movies or shows over a `period` (`type` `movie` or `show`). |
-| `list_played`      | Most played movies or shows over a `period` (`type` `movie` or `show`).    |
-| `list_watched`     | Most watched movies or shows over a `period` (`type` `movie` or `show`).   |
-| `list_boxoffice`   | Weekend box office.                                                        |
-| `list_related`     | Movies or shows similar to one (`type` `movie` or `show`).                 |
+| Tool               | What it does                                                                                                                          |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `list_trending`    | Movies or shows being watched right now (`type` `movie` or `show`).                                                                   |
+| `list_popular`     | Most popular movies or shows, or a chart over a `period` with `metric` `favorited`, `played` or `watched` (`type` `movie` or `show`). |
+| `list_anticipated` | Most anticipated upcoming movies or shows (`type` `movie` or `show`).                                                                 |
+| `list_boxoffice`   | Weekend box office.                                                                                                                   |
+| `list_related`     | Movies or shows similar to one (`type` `movie` or `show`).                                                                            |
 
-### Movies, shows, seasons and episodes (16)
+### Movies, shows, seasons and episodes (14)
 
 | Tool                       | What it does                                                                      |
 | -------------------------- | --------------------------------------------------------------------------------- |
 | `get_summary`              | Details of an item, any `type` (`extended` for more fields, movie and show only). |
 | `get_ratings`              | Rating distribution of an item, any `type`.                                       |
 | `get_stats`                | Watchers, plays, collectors, comments and lists of an item, any `type`.           |
-| `list_watching`            | Users watching an item now, any `type`.                                           |
+| `get_sentiments`           | What comments praise and criticize about a movie or show, with comment ids.       |
 | `list_people`              | Cast and crew of an item, any `type` (`include_guest_stars`, show only).          |
 | `list_videos`              | Trailers and clips, any `type` (`embed_markdown` for links, movie and show only). |
-| `list_translations`        | Translated titles and overviews, any `type` (`language`).                         |
 | `list_item_lists`          | Public lists containing an item, any `type` (`list_type`, `sort`).                |
-| `list_aliases`             | Alternative titles by country (movie or show).                                    |
 | `list_studios`             | Studios behind a movie or show.                                                   |
 | `list_seasons`             | Seasons of a show.                                                                |
 | `list_season_episodes`     | Episodes of a season.                                                             |
@@ -69,17 +64,16 @@ Tools that cover several kinds of item take `type`: `movie`, `show`, `season` or
 
 `list_comments` and `list_person_credits` take a `type` (comments: `movie`, `show`, `season` or `episode`; credits: `movie` or `show`). Comment tools take `sort` (`likes`, `replies`, `newest`, `oldest`) and `show_spoilers` (default false). Comment text is untrusted third-party content.
 
-### Your account (21)
+### Your account (20)
 
 | Tool                           | What it does                                                                                                                              |
 | ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `get_user_stats`               | Your own totals: hours watched, plays, ratings, network counts (Trakt VIP).                                                               |
 | `list_user_watched`            | Your watched movies or shows, with last watched date and play count.                                                                      |
 | `list_history`                 | Your watch history, filtered by type, item and date range.                                                                                |
 | `add_to_history`               | Marks movies, shows, seasons or episodes as watched (`watched_at`).                                                                       |
 | `remove_from_history`          | Removes plays from your history.                                                                                                          |
 | `get_show_progress`            | Your progress on a show: next episode, completed count.                                                                                   |
-| `list_playback_progress`       | Paused playbacks you can resume.                                                                                                          |
-| `remove_playback_item`         | Removes one paused playback.                                                                                                              |
 | `list_watchlist`               | Your watchlist (`type`, `sort`).                                                                                                          |
 | `add_to_watchlist`             | Adds items to your watchlist (optional `notes`, VIP only).                                                                                |
 | `remove_from_watchlist`        | Removes items from your watchlist.                                                                                                        |
@@ -113,17 +107,12 @@ Write tools take up to 50 items per call, each `{type, id}` with `type` one of `
 | `get_watchnow`          | Free, subscription, rent or buy, cable and cinema offers in a country (`type` `movie`, `show` or `episode`).                                                 |
 | `list_watchnow_sources` | Every streaming provider Trakt knows.                                                                                                                        |
 
-### Search and reference data (7)
+### Search (2)
 
-| Tool                  | What it does                                                                                     |
-| --------------------- | ------------------------------------------------------------------------------------------------ |
-| `search`              | Searches movies or shows by text (`type` `movie` or `show`; `exact` to match the title exactly). |
-| `search_by_id`        | Finds movies, shows, episodes and people from a Trakt, IMDb, TMDB or TVDB id.                    |
-| `list_genres`         | Genres (name and slug) Trakt uses for movies or shows.                                           |
-| `list_countries`      | Countries (name and code) Trakt uses for movies or shows.                                        |
-| `list_languages`      | Languages (name and code) Trakt uses for movies or shows.                                        |
-| `list_certifications` | Content ratings of every country for movies or shows.                                            |
-| `list_networks`       | TV networks Trakt knows, with their country.                                                     |
+| Tool           | What it does                                                                                     |
+| -------------- | ------------------------------------------------------------------------------------------------ |
+| `search`       | Searches movies or shows by text (`type` `movie` or `show`; `exact` to match the title exactly). |
+| `search_by_id` | Finds movies, shows, episodes and people from a Trakt, IMDb, TMDB or TVDB id.                    |
 
 ### Custom lists (9)
 

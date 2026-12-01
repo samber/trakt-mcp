@@ -34,7 +34,7 @@ var movieCases = []catalogCase{
 	{
 		tool: toolListPopular, args: merge(typeArg(typeMovie), pagedArgs), route: "GET /movies/popular", fixture: "movie_popular", headers: pagedHeaders,
 		wantQuery: map[string]string{fieldPage: "1", fieldLimit: "2", queryExtended: extendedFull},
-		want: merge(map[string]any{argType: typeMovie}, inItem(map[string]any{
+		want: merge(map[string]any{argType: typeMovie, fieldMetric: metricPopular}, inItem(map[string]any{
 			pathFirstTitle: testMovieTitle, "items.0.year": 1999, pathFirstIDTrakt: 481, pathFirstIDSlug: testMovieSlug,
 			"items.0.ids.imdb": testMovieIMDb, "items.0.ids.tmdb": 603, "items.0.rating": 8.7, "items.0.votes": 60000,
 			"items.0.overview": "A hacker learns the truth.", "items.0.runtime": 136, "items.0.certification": "R",
@@ -48,19 +48,19 @@ var movieCases = []catalogCase{
 		want: merge(map[string]any{argType: typeMovie}, inItem(map[string]any{"items.0.list_count": 5000, pathFirstMovieTitle: testMovieTitle, pathSecondMovieGenres: []any{}})),
 	},
 	{
-		tool: toolListFavorited, args: merge(typeArg(typeMovie), map[string]any{fieldPeriod: periodMonthly}), route: "GET /movies/favorited/monthly", fixture: "movie_favorited",
-		want: merge(map[string]any{argType: typeMovie}, inItem(map[string]any{"items.0.user_count": 800, "items.0.movie.ids.slug": testMovieSlug, pathSecondMovieGenres: []any{}})),
+		tool: toolListPopular, args: chartArgs(metricFavorited, merge(typeArg(typeMovie), map[string]any{fieldPeriod: periodMonthly})), route: "GET /movies/favorited/monthly", fixture: "movie_favorited",
+		want: merge(map[string]any{argType: typeMovie, fieldMetric: metricFavorited}, inItem(map[string]any{"items.0.user_count": 800, "items.0.movie.ids.slug": testMovieSlug, pathSecondMovieGenres: []any{}})),
 	},
 	{
-		tool: toolListPlayed, args: merge(typeArg(typeMovie), map[string]any{fieldPeriod: periodDaily}), route: "GET /movies/played/daily", fixture: "movie_played",
-		want: merge(map[string]any{argType: typeMovie}, inItem(map[string]any{
+		tool: toolListPopular, args: chartArgs(metricPlayed, merge(typeArg(typeMovie), map[string]any{fieldPeriod: periodDaily})), route: "GET /movies/played/daily", fixture: "movie_played",
+		want: merge(map[string]any{argType: typeMovie, fieldMetric: metricPlayed}, inItem(map[string]any{
 			pathFirstWatcherCount: 70, pathFirstPlayCount: 140, "items.0.collected_count": 40, "items.0.collector_count": 30,
 			pathFirstMovieTitle: testMovieTitle, pathSecondMovieGenres: []any{},
 		})),
 	},
 	{
-		tool: toolListWatched, args: typeArg(typeMovie), route: "GET /movies/watched/weekly", fixture: "movie_watched",
-		want: merge(map[string]any{argType: typeMovie}, inItem(map[string]any{pathFirstWatcherCount: 90, pathFirstPlayCount: 180, "items.0.movie.ids.imdb": testMovieIMDb, pathSecondMovieGenres: []any{}})),
+		tool: toolListPopular, args: chartArgs(metricWatched, typeArg(typeMovie)), route: "GET /movies/watched/weekly", fixture: "movie_watched",
+		want: merge(map[string]any{argType: typeMovie, fieldMetric: metricWatched}, inItem(map[string]any{pathFirstWatcherCount: 90, pathFirstPlayCount: 180, "items.0.movie.ids.imdb": testMovieIMDb, pathSecondMovieGenres: []any{}})),
 	},
 	{
 		tool: toolFetchBoxofficeMovies, args: map[string]any{}, route: "GET /movies/boxoffice", fixture: "movie_boxoffice",
@@ -110,12 +110,12 @@ func TestMovieToolArguments(t *testing.T) {
 	t.Parallel()
 
 	cases := []argCase{
-		{name: "period default is weekly", tool: toolListFavorited, args: typeArg(typeMovie), route: "GET /movies/favorited/weekly", body: emptyList},
-		{name: "period yearly", tool: toolListPlayed, args: merge(typeArg(typeMovie), map[string]any{fieldPeriod: periodYearly}), route: "GET /movies/played/yearly", body: emptyList},
-		{name: "period all", tool: toolListWatched, args: merge(typeArg(typeMovie), map[string]any{fieldPeriod: periodAll}), route: "GET /movies/watched/all", body: emptyList},
-		{name: "period unknown", tool: toolListPlayed, args: merge(typeArg(typeMovie), map[string]any{fieldPeriod: "hourly"}), wantErr: invalid(fieldPeriod)},
-		{name: "period wrong case", tool: toolListFavorited, args: merge(typeArg(typeMovie), map[string]any{fieldPeriod: "Weekly"}), wantErr: invalid(fieldPeriod)},
-		{name: "period path injection", tool: toolListWatched, args: merge(typeArg(typeMovie), map[string]any{fieldPeriod: traversalID}), wantErr: invalid(fieldPeriod)},
+		{name: "period default is weekly", tool: toolListPopular, args: chartArgs(metricFavorited, typeArg(typeMovie)), route: "GET /movies/favorited/weekly", body: emptyList},
+		{name: "period yearly", tool: toolListPopular, args: chartArgs(metricPlayed, merge(typeArg(typeMovie), map[string]any{fieldPeriod: periodYearly})), route: "GET /movies/played/yearly", body: emptyList},
+		{name: "period all", tool: toolListPopular, args: chartArgs(metricWatched, merge(typeArg(typeMovie), map[string]any{fieldPeriod: periodAll})), route: "GET /movies/watched/all", body: emptyList},
+		{name: "period unknown", tool: toolListPopular, args: chartArgs(metricPlayed, merge(typeArg(typeMovie), map[string]any{fieldPeriod: "hourly"})), wantErr: invalid(fieldPeriod)},
+		{name: "period wrong case", tool: toolListPopular, args: chartArgs(metricFavorited, merge(typeArg(typeMovie), map[string]any{fieldPeriod: "Weekly"})), wantErr: invalid(fieldPeriod)},
+		{name: "period path injection", tool: toolListPopular, args: chartArgs(metricWatched, merge(typeArg(typeMovie), map[string]any{fieldPeriod: traversalID})), wantErr: invalid(fieldPeriod)},
 		{name: nameLimit101, tool: toolListPopular, args: merge(typeArg(typeMovie), map[string]any{fieldLimit: 101}), wantErr: invalid(fieldLimit)},
 		{name: namePage0, tool: toolListAnticipated, args: merge(typeArg(typeMovie), map[string]any{fieldPage: 0}), wantErr: invalid(fieldPage)},
 		{name: "id slug", tool: toolGetRatings, args: movieItem(testMovieSlug), route: "GET " + routeMovieSlug + "/ratings", body: emptyObject, wantPath: routeMovieSlug + "/ratings"},
