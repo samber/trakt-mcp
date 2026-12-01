@@ -40,6 +40,7 @@ Flags come before positional arguments, for example `trakt-mcp disconnect --db-p
 
 - Stop the old instance before you start the new one. Token refreshes are coordinated inside one process only: two processes on one database can race on a user's single-use Trakt refresh token, and the loser deletes that user, who must reconnect. Most PaaS hosts overlap old and new instances during a deploy by default; switch that off (stop-then-start, or a single-instance deploy strategy).
 - Give the process a kill grace period of at least 50 seconds after `SIGTERM`. On shutdown the server drains requests for up to 15 seconds, then waits up to 35 seconds for token refreshes still running, so a rotated Trakt token is saved before the database closes. A shorter grace (Fly.io defaults to 5 s, Cloud Run to 10 s) can kill a refresh after Trakt has rotated the grant; that user must then reconnect.
+- `serve`, `rekey` and `disconnect` refuse to open a database that records a migration the binary does not embed, with an error naming the file: an older binary does not run on a database a newer one migrated. Run the newer build again or restore a backup made with the older one; never delete the file.
 
 ## Configuration
 
