@@ -69,7 +69,7 @@ func TestShowToolDescriptionsSayTVShow(t *testing.T) {
 // are meant to: without it a schema lookup could silently select nothing.
 // get_summary is selected by its ItemRef only. The bare type tools are
 // selected by their type property only: list_trending and search take no id,
-// and neither does list_recommendations.
+// and neither does what_to_watch.
 func requireSelectorControls(t *testing.T, listed map[string]*mcp.Tool) {
 	t.Helper()
 
@@ -77,7 +77,7 @@ func requireSelectorControls(t *testing.T, listed map[string]*mcp.Tool) {
 		t.Fatalf("%s: type and id properties not found in the listed input schema", toolGetSummary)
 	}
 
-	for _, name := range []string{toolTrending, toolSearch, toolListRecommendations} {
+	for _, name := range []string{toolTrending, toolSearch, toolWhatToWatch} {
 		if !typeAcceptsShow(listed[name]) || takesItemRef(listed[name]) {
 			t.Fatalf("%s: want a type property accepting show and no id in the listed input schema", name)
 		}
@@ -151,7 +151,7 @@ var destroyPrefixes = []string{"remove_", "cancel_", "delete_"}
 // tool cannot be mislabeled (a list_ tool marked Write, an add_ tool marked
 // Read) and a new prefix must be added here deliberately.
 var accessByPrefix = map[string]Access{
-	"search_": Read, "get_": Read, "list_": Read, "search": Read,
+	"search_": Read, "get_": Read, "list_": Read, "search": Read, "what_": Read,
 	"add_": Write, "create_": Write, "update_": Write, "hide_": Write, "unhide_": Write, "checkin_": Write, "checkin": Write, "reorder_": Write,
 	"reset_": Write, "undo_": Write,
 	"remove_": Destroy, "cancel_": Destroy, "delete_": Destroy,

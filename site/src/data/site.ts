@@ -123,7 +123,7 @@ export const TOOLS: readonly Tool[] = [
   // Check-ins and recommendations.
   { name: 'checkin', summary: 'Check in to the movie or episode you are watching now.', group: 'checkin' },
   { name: 'cancel_checkin', summary: 'Cancel your active check-in.', group: 'checkin' },
-  { name: 'list_recommendations', summary: 'Get movie or show recommendations, skipping what you collected or listed.', group: 'checkin' },
+  { name: 'what_to_watch', summary: 'Get movie and show recommendations plus the next episode of shows you started, in one call.', group: 'checkin' },
   { name: 'hide_recommendation', summary: 'Stop recommending a movie or show.', group: 'checkin' },
   { name: 'unhide_recommendation', summary: 'Bring a hidden movie or show recommendation back.', group: 'checkin' },
 

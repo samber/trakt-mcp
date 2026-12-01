@@ -193,7 +193,7 @@ The batch write tools take up to 50 items per call, plus an optional `watched_at
 
 ### 8.5 Recommendations (3)
 
-`list_recommendations` (`type` movie or show; `ignore_collected`, `ignore_watchlisted`), `hide_recommendation`, `unhide_recommendation`.
+`what_to_watch` (`type` movie, show or all, default all; movie returns recommended movies, show returns recommended TV shows and up next, all returns the three; `limit` per section; `ignore_collected`, `ignore_watchlisted` filter the recommendations only; one rate-limit token per Trakt call, any failed section fails the call), `hide_recommendation`, `unhide_recommendation`.
 
 ### 8.6 Errors returned to the assistant
 
@@ -207,7 +207,7 @@ The batch write tools take up to 50 items per call, plus an optional `watched_at
 
 ## 9. Rate limiting
 
-In-memory token bucket per Trakt account, separate buckets for reads and writes, plus one global bucket for the application's own Trakt budget. Flags `--rate-limit-reads` and `--rate-limit-writes` (requests per minute per user). Defaults, my call: 120 reads/min and 30 writes/min per user. Trakt's documented limits (authenticated GET about 1000 per 5 minutes per user, one write per second per user) are checked against the live documentation by the builder and the defaults adjusted. Token buckets set burst to the documented per-window count, never `rate/6`. The application-wide bucket is the flag `--rate-limit-global` (`RATE_LIMIT_GLOBAL`, default 1200 requests per minute, builder's call); a spent budget returns the same "rate limited" tool error. Known mismatch, accepted: the write bucket lets a user burst 30 writes, while Trakt documents about 1 write per second per user, so a batch of writes (tidying a collection) can draw Trakt 429s. Those map to the "rate limited" tool error; the server does not pace writes to 1 per second. The site's terms say so.
+In-memory token bucket per Trakt account, separate buckets for reads and writes, plus one global bucket for the application's own Trakt budget. Flags `--rate-limit-reads` and `--rate-limit-writes` (requests per minute per user). Defaults, my call: 120 reads/min and 30 writes/min per user. Trakt's documented limits (authenticated GET about 1000 per 5 minutes per user, one write per second per user) are checked against the live documentation by the builder and the defaults adjusted. Token buckets set burst to the documented per-window count, never `rate/6`. A tool call takes one token from the user bucket and one from the global bucket per Trakt request it plans (`what_to_watch` plans up to 3); client retries and token refreshes are not counted. A request for more tokens than a bucket's burst is capped at the burst. The application-wide bucket is the flag `--rate-limit-global` (`RATE_LIMIT_GLOBAL`, default 1200 requests per minute, builder's call); a spent budget returns the same "rate limited" tool error. Known mismatch, accepted: the write bucket lets a user burst 30 writes, while Trakt documents about 1 write per second per user, so a batch of writes (tidying a collection) can draw Trakt 429s. Those map to the "rate limited" tool error; the server does not pace writes to 1 per second. The site's terms say so.
 
 ## 10. Storage
 

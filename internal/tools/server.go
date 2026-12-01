@@ -38,10 +38,10 @@ Words:
 
 Movie or TV show unknown:
 - Many titles exist as both (Dune, Fargo, The Office). When the user does not say which, call search with type movie and again with type show, then pick by title and year. Ask the user when both still match.
-- For "what should I watch" with no type, call list_recommendations for both types, and list_up_next for TV shows already started.
+- For "what should I watch", call what_to_watch once: with no type it returns recommended movies, recommended TV shows and the TV shows already started.
 
 User data versus Trakt-wide data:
-- The user's own: list_history, list_user_watched, list_user_ratings, list_watchlist, list_collection, list_favorites, list_user_lists, list_user_notes, get_show_progress, list_up_next, list_recommendations, get_user_stats.
+- The user's own: list_history, list_user_watched, list_user_ratings, list_watchlist, list_collection, list_favorites, list_user_lists, list_user_notes, get_show_progress, list_up_next, what_to_watch, get_user_stats.
 - Every Trakt user together: get_ratings, get_stats, list_trending, list_popular, list_anticipated, list_comments.
 
 Which list:

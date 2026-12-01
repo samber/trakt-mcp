@@ -19,7 +19,7 @@ Trakt MCP uses the Trakt API but is not affiliated with, endorsed by, or certifi
 
 ## 🛠️ Tools
 
-79 tools. Every id argument accepts a Trakt slug (`breaking-bad`), a numeric Trakt id or an IMDb id (`tt0903747`, `nm0186505` for people). List tools take `limit` (default 10, max 100) and an optional `page`; recommendation list tools take `limit` only. Write tools change your real Trakt account and say so in their description.
+79 tools. Every id argument accepts a Trakt slug (`breaking-bad`), a numeric Trakt id or an IMDb id (`tt0903747`, `nm0186505` for people). List tools take `limit` (default 10, max 100) and an optional `page`; `what_to_watch` takes `limit` per section and no `page`. Write tools change your real Trakt account and say so in their description.
 
 ### Movies and shows: charts (5)
 
@@ -95,7 +95,7 @@ Write tools take up to 50 items per call, each `{type, id}` with `type` one of `
 
 | Tool                    | What it does                                                                                              |
 | ----------------------- | --------------------------------------------------------------------------------------------------------- |
-| `list_recommendations`  | Movies or shows recommended for you (`type` `movie` or `show`; `ignore_collected`, `ignore_watchlisted`). |
+| `what_to_watch`         | Recommended movies and shows plus the shows you started, in one call (`type` `movie`, `show` or `all`).   |
 | `hide_recommendation`   | Hides a movie or show from your recommendations (`type` `movie` or `show`).                               |
 | `unhide_recommendation` | Shows a hidden movie or show again (`type` `movie` or `show`).                                            |
 

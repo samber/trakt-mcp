@@ -140,8 +140,9 @@ const (
 )
 
 // Register adds a tool to s. Every call goes through the same middleware, in
-// order: resolve the user, touch it, take one token from the user's read or
-// write bucket and one from the global bucket, take the user's write lock for
+// order: resolve the user, touch it, take one token per planned Trakt call
+// (see traktCaller) from the user's read or write bucket and as many from
+// the global bucket, take the user's write lock for
 // Write and Destroy, get the user's Trakt client, run h, map errors to tool
 // errors. The result carries structured content plus one text block with the
 // same JSON. Every call ends with one log line and one metric sample.
@@ -286,8 +287,10 @@ func runTool[In, Out any](ctx context.Context, deps Deps, userID string, access 
 	// Rate limits before the write lock, so a refused write never waits. The
 	// user's bucket comes first, so one user cannot drain the global budget
 	// with calls their own bucket refuses; the price is that a call the
-	// global bucket refuses has spent the user's token.
-	if allowed, retry := deps.Limiter.Allow(userID, access.writes()); !allowed {
+	// global bucket refuses has spent the user's tokens. Both buckets charge
+	// one token per Trakt call the arguments ask for (traktCalls).
+	cost := traktCalls(in)
+	if allowed, retry := deps.Limiter.AllowN(userID, access.writes(), cost); !allowed {
 		kind := rateKindRead
 		if access.writes() {
 			kind = rateKindWrite
@@ -296,7 +299,7 @@ func runTool[In, Out any](ctx context.Context, deps Deps, userID string, access 
 		return nil, zero, &toolError{msg: rateLimitedMessage(retry), rateKind: kind}
 	}
 
-	if allowed, retry := deps.Limiter.AllowGlobal(); !allowed {
+	if allowed, retry := deps.Limiter.AllowGlobalN(cost); !allowed {
 		return nil, zero, &toolError{msg: rateLimitedMessage(retry), rateKind: rateKindGlobal}
 	}
 
@@ -326,6 +329,22 @@ func runTool[In, Out any](ctx context.Context, deps Deps, userID string, access 
 	}
 
 	return &mcp.CallToolResult{Content: []mcp.Content{&mcp.TextContent{Text: string(data)}}}, out, nil
+}
+
+// traktCaller is implemented by the arguments of tools that make more than
+// one planned Trakt call per tool call, so the rate limiter charges each.
+// Calls the client adds on its own (a retry, a token refresh) and the extra
+// pages a list collects are not counted.
+type traktCaller interface{ traktCalls() int }
+
+// traktCalls is the number of rate-limit tokens a call with arguments in
+// costs: what in declares, or 1.
+func traktCalls(in any) int {
+	if tc, ok := in.(traktCaller); ok {
+		return tc.traktCalls()
+	}
+
+	return 1
 }
 
 // rateLimitedMessage tells the assistant how long to wait, in whole seconds
