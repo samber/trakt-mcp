@@ -76,6 +76,7 @@ Other `make` targets: `build`, `coverage` (writes `cover.out`, `cover.html`), `b
 - **`private_key_jwt`**: CIMD client authentication at the token and revoke endpoints (RFC 7523). The client signs a short-lived JWT (`RS256`, `PS256` or `ES256`); keys come from the document's `jwks_uri` or inline `jwks`. PKCE stays mandatory.
   - Method choice: the document's singular `token_endpoint_auth_method` wins when supported and listed in `token_endpoint_auth_methods_supported`; otherwise the list decides, `none` before `private_key_jwt`.
   - `aud` must equal the token endpoint URL. Assertions live at most 15 min; each `jti` is accepted once.
+  - Keys whose `use` is not `sig` are dropped and a missing `use` becomes `sig` (`keepSignatureKeys`): fosite verifies with `sig` keys only.
   - A key-set refetch forced by an unknown `kid` runs at most once a minute per URL.
 - **PKCE**: S256 only, toward clients and toward Trakt.
 - **RFC 9207 `iss`**: issuer parameter added to every authorization response.

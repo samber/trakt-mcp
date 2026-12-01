@@ -469,7 +469,8 @@ func selectAuthMethod(singular string, listed []string) (string, error) {
 
 // parseInlineJWKS decodes an inline key set and keeps it only if every key is
 // a usable public RSA or EC key: private or symmetric key material in a
-// public document is refused, as the CIMD draft requires.
+// public document is refused, as the CIMD draft requires. Of those keys it
+// keeps only the signature keys (keepSignatureKeys).
 func parseInlineJWKS(raw json.RawMessage) (*jose.JSONWebKeySet, error) {
 	var set jose.JSONWebKeySet
 	if err := json.Unmarshal(raw, &set); err != nil {
@@ -496,6 +497,10 @@ func parseInlineJWKS(raw json.RawMessage) (*jose.JSONWebKeySet, error) {
 		default:
 			return nil, errors.New("oauth: client metadata: jwks keys must be RSA or EC")
 		}
+	}
+
+	if err := keepSignatureKeys(&set); err != nil {
+		return nil, err
 	}
 
 	return &set, nil

@@ -29,6 +29,9 @@ const (
 	maxJWKSCacheEntries = 256
 	// mediaTypeJWKSet is the registered media type of a JWK Set (RFC 7517).
 	mediaTypeJWKSet = "application/jwk-set+json"
+	// jwkUseSig is the JWK use of a signature key: fosite verifies assertions
+	// only with keys that declare it.
+	jwkUseSig = "sig"
 )
 
 // jwksEntry is a cached key set.
@@ -179,4 +182,29 @@ func (j *jwksFetcher) evictLocked(location string, now time.Time) {
 
 		delete(j.cache, oldestKey)
 	}
+}
+
+// keepSignatureKeys drops the keys of set meant for another use than
+// signatures and rewrites an omitted use to "sig": RFC 7517 makes use
+// optional, but fosite ignores every key whose use is not "sig". A set with
+// no signature key left is refused.
+func keepSignatureKeys(set *jose.JSONWebKeySet) error {
+	kept := make([]jose.JSONWebKey, 0, len(set.Keys))
+
+	for _, k := range set.Keys {
+		if k.Use != "" && k.Use != jwkUseSig {
+			continue
+		}
+
+		k.Use = jwkUseSig
+		kept = append(kept, k)
+	}
+
+	if len(kept) == 0 {
+		return errors.New("oauth: client metadata: jwks holds no signature key")
+	}
+
+	set.Keys = kept
+
+	return nil
 }
