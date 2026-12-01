@@ -39004,6 +39004,18 @@ type ClientInterface interface {
 	// Corresponds with GET /users/{id}/smart-lists (the `GetUsersSmartListsPersonal` operationId).
 	GetUsersSmartListsPersonal(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// GetUsersStats Get stats
+	//
+	// #### 🔥 VIP Only 🔓 OAuth Optional
+	// Returns stats about the movies, shows, and episodes a user has watched, collected, and rated.
+	//
+	// Stats are only available for VIP users. Check the `vip` flag on the user and only use the response body when the user is VIP.
+	//
+	// > **Temporary behavior:** for non-VIP users the API currently returns `200` with every count set to `0`, to avoid breaking existing integrations. These zeros are placeholders, not real data, and this response will change. Treat any response for a non-VIP user as "no stats available", whatever its status or body.
+	//
+	// Corresponds with GET /users/{id}/stats (the `GetUsersStats` operationId).
+	GetUsersStats(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// GetWatchnowSourcesAll Get watch now sources
 	//
 	// #### 🫣 Limited Access
@@ -42725,6 +42737,28 @@ func (c *Client) GetUsersNotes(ctx context.Context, id string, pType string, par
 // Corresponds with GET /users/{id}/smart-lists (the `GetUsersSmartListsPersonal` operationId).
 func (c *Client) GetUsersSmartListsPersonal(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewGetUsersSmartListsPersonalRequest(c.Server, id)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetUsersStats Get stats
+//
+// #### 🔥 VIP Only 🔓 OAuth Optional
+// Returns stats about the movies, shows, and episodes a user has watched, collected, and rated.
+//
+// Stats are only available for VIP users. Check the `vip` flag on the user and only use the response body when the user is VIP.
+//
+// > **Temporary behavior:** for non-VIP users the API currently returns `200` with every count set to `0`, to avoid breaking existing integrations. These zeros are placeholders, not real data, and this response will change. Treat any response for a non-VIP user as "no stats available", whatever its status or body.
+//
+// Corresponds with GET /users/{id}/stats (the `GetUsersStats` operationId).
+func (c *Client) GetUsersStats(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetUsersStatsRequest(c.Server, id)
 	if err != nil {
 		return nil, err
 	}
@@ -58798,6 +58832,40 @@ func NewGetUsersSmartListsPersonalRequest(server string, id string) (*http.Reque
 	return req, nil
 }
 
+// NewGetUsersStatsRequest constructs an http.Request for the GetUsersStats method
+func NewGetUsersStatsRequest(server string, id string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/users/%s/stats", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
 // NewGetWatchnowSourcesAllRequest constructs an http.Request for the GetWatchnowSourcesAll method
 func NewGetWatchnowSourcesAllRequest(server string) (*http.Request, error) {
 	var err error
@@ -61196,6 +61264,20 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with GET /users/{id}/smart-lists (the `GetUsersSmartListsPersonal` operationId).
 	GetUsersSmartListsPersonalWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*GetUsersSmartListsPersonalResponse, error)
+
+	// GetUsersStatsWithResponse Get stats
+	//
+	// #### 🔥 VIP Only 🔓 OAuth Optional
+	// Returns stats about the movies, shows, and episodes a user has watched, collected, and rated.
+	//
+	// Stats are only available for VIP users. Check the `vip` flag on the user and only use the response body when the user is VIP.
+	//
+	// > **Temporary behavior:** for non-VIP users the API currently returns `200` with every count set to `0`, to avoid breaking existing integrations. These zeros are placeholders, not real data, and this response will change. Treat any response for a non-VIP user as "no stats available", whatever its status or body.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /users/{id}/stats (the `GetUsersStats` operationId).
+	GetUsersStatsWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*GetUsersStatsResponse, error)
 
 	// GetWatchnowSourcesAllWithResponse Get watch now sources
 	//
@@ -81855,6 +81937,166 @@ func (r GetUsersSmartListsPersonalResponse) ContentType() string {
 	return ""
 }
 
+type GetUsersStatsResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *struct {
+		Episodes struct {
+			Collected int `json:"collected"`
+			Comments  int `json:"comments"`
+			Minutes   int `json:"minutes"`
+			Plays     int `json:"plays"`
+			Ratings   int `json:"ratings"`
+			Watched   int `json:"watched"`
+		} `json:"episodes"`
+		ListComments *int `json:"list_comments,omitempty"`
+		Lists        *int `json:"lists,omitempty"`
+		Movies       struct {
+			Collected int `json:"collected"`
+			Comments  int `json:"comments"`
+			Minutes   int `json:"minutes"`
+			Plays     int `json:"plays"`
+			Ratings   int `json:"ratings"`
+			Watched   int `json:"watched"`
+		} `json:"movies"`
+		Network struct {
+			Followers int `json:"followers"`
+			Following int `json:"following"`
+			Friends   int `json:"friends"`
+		} `json:"network"`
+		Progress *struct {
+			Dropped  int `json:"dropped"`
+			Finished int `json:"finished"`
+			Started  int `json:"started"`
+		} `json:"progress,omitempty"`
+		Ratings struct {
+			Distribution struct {
+				N1  float32 `json:"1"`
+				N10 float32 `json:"10"`
+				N2  float32 `json:"2"`
+				N3  float32 `json:"3"`
+				N4  float32 `json:"4"`
+				N5  float32 `json:"5"`
+				N6  float32 `json:"6"`
+				N7  float32 `json:"7"`
+				N8  float32 `json:"8"`
+				N9  float32 `json:"9"`
+			} `json:"distribution"`
+			Total int `json:"total"`
+		} `json:"ratings"`
+		Seasons struct {
+			Comments int `json:"comments"`
+			Ratings  int `json:"ratings"`
+		} `json:"seasons"`
+		Shows struct {
+			Collected int `json:"collected"`
+			Comments  int `json:"comments"`
+			Ratings   int `json:"ratings"`
+			Watched   int `json:"watched"`
+		} `json:"shows"`
+		TotalMinutes *int `json:"total_minutes,omitempty"`
+		TotalPlays   *int `json:"total_plays,omitempty"`
+	}
+	// JSON204 the response for an HTTP 204 `application/json` response
+	JSON204 *interface{}
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetUsersStatsResponse) GetJSON200() *struct {
+	Episodes struct {
+		Collected int `json:"collected"`
+		Comments  int `json:"comments"`
+		Minutes   int `json:"minutes"`
+		Plays     int `json:"plays"`
+		Ratings   int `json:"ratings"`
+		Watched   int `json:"watched"`
+	} `json:"episodes"`
+	ListComments *int `json:"list_comments,omitempty"`
+	Lists        *int `json:"lists,omitempty"`
+	Movies       struct {
+		Collected int `json:"collected"`
+		Comments  int `json:"comments"`
+		Minutes   int `json:"minutes"`
+		Plays     int `json:"plays"`
+		Ratings   int `json:"ratings"`
+		Watched   int `json:"watched"`
+	} `json:"movies"`
+	Network struct {
+		Followers int `json:"followers"`
+		Following int `json:"following"`
+		Friends   int `json:"friends"`
+	} `json:"network"`
+	Progress *struct {
+		Dropped  int `json:"dropped"`
+		Finished int `json:"finished"`
+		Started  int `json:"started"`
+	} `json:"progress,omitempty"`
+	Ratings struct {
+		Distribution struct {
+			N1  float32 `json:"1"`
+			N10 float32 `json:"10"`
+			N2  float32 `json:"2"`
+			N3  float32 `json:"3"`
+			N4  float32 `json:"4"`
+			N5  float32 `json:"5"`
+			N6  float32 `json:"6"`
+			N7  float32 `json:"7"`
+			N8  float32 `json:"8"`
+			N9  float32 `json:"9"`
+		} `json:"distribution"`
+		Total int `json:"total"`
+	} `json:"ratings"`
+	Seasons struct {
+		Comments int `json:"comments"`
+		Ratings  int `json:"ratings"`
+	} `json:"seasons"`
+	Shows struct {
+		Collected int `json:"collected"`
+		Comments  int `json:"comments"`
+		Ratings   int `json:"ratings"`
+		Watched   int `json:"watched"`
+	} `json:"shows"`
+	TotalMinutes *int `json:"total_minutes,omitempty"`
+	TotalPlays   *int `json:"total_plays,omitempty"`
+} {
+	return r.JSON200
+}
+
+// GetJSON204 returns the response for an HTTP 204 `application/json` response
+func (r GetUsersStatsResponse) GetJSON204() *interface{} {
+	return r.JSON204
+}
+
+// GetBody returns the raw response body bytes
+func (r GetUsersStatsResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetUsersStatsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetUsersStatsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetUsersStatsResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type GetWatchnowSourcesAllResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -85214,6 +85456,26 @@ func (c *ClientWithResponses) GetUsersSmartListsPersonalWithResponse(ctx context
 		return nil, err
 	}
 	return ParseGetUsersSmartListsPersonalResponse(rsp)
+}
+
+// GetUsersStatsWithResponse Get stats
+//
+// #### 🔥 VIP Only 🔓 OAuth Optional
+// Returns stats about the movies, shows, and episodes a user has watched, collected, and rated.
+//
+// Stats are only available for VIP users. Check the `vip` flag on the user and only use the response body when the user is VIP.
+//
+// > **Temporary behavior:** for non-VIP users the API currently returns `200` with every count set to `0`, to avoid breaking existing integrations. These zeros are placeholders, not real data, and this response will change. Treat any response for a non-VIP user as "no stats available", whatever its status or body.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /users/{id}/stats (the `GetUsersStats` operationId).
+func (c *ClientWithResponses) GetUsersStatsWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*GetUsersStatsResponse, error) {
+	rsp, err := c.GetUsersStats(ctx, id, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetUsersStatsResponse(rsp)
 }
 
 // GetWatchnowSourcesAllWithResponse Get watch now sources
@@ -96321,6 +96583,95 @@ func ParseGetUsersSmartListsPersonalResponse(rsp *http.Response) (*GetUsersSmart
 			return nil, err
 		}
 		response.JSON200 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGetUsersStatsResponse parses an HTTP response from a GetUsersStatsWithResponse call
+func ParseGetUsersStatsResponse(rsp *http.Response) (*GetUsersStatsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetUsersStatsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest struct {
+			Episodes struct {
+				Collected int `json:"collected"`
+				Comments  int `json:"comments"`
+				Minutes   int `json:"minutes"`
+				Plays     int `json:"plays"`
+				Ratings   int `json:"ratings"`
+				Watched   int `json:"watched"`
+			} `json:"episodes"`
+			ListComments *int `json:"list_comments,omitempty"`
+			Lists        *int `json:"lists,omitempty"`
+			Movies       struct {
+				Collected int `json:"collected"`
+				Comments  int `json:"comments"`
+				Minutes   int `json:"minutes"`
+				Plays     int `json:"plays"`
+				Ratings   int `json:"ratings"`
+				Watched   int `json:"watched"`
+			} `json:"movies"`
+			Network struct {
+				Followers int `json:"followers"`
+				Following int `json:"following"`
+				Friends   int `json:"friends"`
+			} `json:"network"`
+			Progress *struct {
+				Dropped  int `json:"dropped"`
+				Finished int `json:"finished"`
+				Started  int `json:"started"`
+			} `json:"progress,omitempty"`
+			Ratings struct {
+				Distribution struct {
+					N1  float32 `json:"1"`
+					N10 float32 `json:"10"`
+					N2  float32 `json:"2"`
+					N3  float32 `json:"3"`
+					N4  float32 `json:"4"`
+					N5  float32 `json:"5"`
+					N6  float32 `json:"6"`
+					N7  float32 `json:"7"`
+					N8  float32 `json:"8"`
+					N9  float32 `json:"9"`
+				} `json:"distribution"`
+				Total int `json:"total"`
+			} `json:"ratings"`
+			Seasons struct {
+				Comments int `json:"comments"`
+				Ratings  int `json:"ratings"`
+			} `json:"seasons"`
+			Shows struct {
+				Collected int `json:"collected"`
+				Comments  int `json:"comments"`
+				Ratings   int `json:"ratings"`
+				Watched   int `json:"watched"`
+			} `json:"shows"`
+			TotalMinutes *int `json:"total_minutes,omitempty"`
+			TotalPlays   *int `json:"total_plays,omitempty"`
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 204:
+		var dest interface{}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON204 = &dest
 
 	}
 

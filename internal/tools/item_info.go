@@ -77,7 +77,7 @@ func registerItemInfoTools(s *Server) {
 	Register(s, Spec{
 		Name: "get_stats", Title: "Get stats", Access: Read,
 		Description: "Get a movie's, TV show's, TV show season's or TV show episode's counters: watchers, plays, " +
-			"collectors, comments, lists and votes, over every Trakt user, not the user's own. " + itemTypesNote,
+			"collectors, comments, lists and votes, over every Trakt user, not the user's own. The user's own totals are in get_user_stats. " + itemTypesNote,
 	}, getStats)
 }
 
