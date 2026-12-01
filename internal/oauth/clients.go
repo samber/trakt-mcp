@@ -86,6 +86,8 @@ type ClientResolver struct {
 	// dcrLimit and cimdLimit are the global budgets of DCR registrations and
 	// CIMD fetches, the two ways an unauthenticated caller writes a client row.
 	dcrLimit, cimdLimit *bucket
+	// jwks resolves the keys that verify private_key_jwt assertions.
+	jwks *jwksFetcher
 	// now is replaced in tests.
 	now func() time.Time
 }
@@ -93,7 +95,7 @@ type ClientResolver struct {
 // NewClientResolver returns a resolver backed by st and f.
 func NewClientResolver(st *store.Store, f *CIMDFetcher) *ClientResolver {
 	return &ClientResolver{
-		st: st, f: f, log: slog.Default(), now: time.Now,
+		st: st, f: f, log: slog.Default(), now: time.Now, jwks: newJWKSFetcher(f),
 		dcrLimit:  newBucket(clientCreateRate, clientCreateBurst),
 		cimdLimit: newBucket(clientCreateRate, clientCreateBurst),
 	}

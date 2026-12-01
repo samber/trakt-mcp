@@ -5,6 +5,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"io/fs"
 	"path/filepath"
 	"strconv"
 	"sync"
@@ -80,8 +81,14 @@ func TestOpen_MigratesTwiceIdempotent(t *testing.T) {
 		t.Fatalf("count migrations: %v", err)
 	}
 
-	if n != 1 {
-		t.Errorf("schema_migrations rows = %d, want 1", n)
+	// Reopening applies nothing twice: one row per embedded migration file.
+	files, err := fs.ReadDir(migrationsFS, migrationsDir)
+	if err != nil {
+		t.Fatalf("list migrations: %v", err)
+	}
+
+	if n != len(files) {
+		t.Errorf("schema_migrations rows = %d, want %d", n, len(files))
 	}
 
 	if _, err := s2.UserBySlugOrTraktID(ctx, "1001"); err != nil {

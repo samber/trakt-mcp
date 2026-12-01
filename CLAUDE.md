@@ -12,13 +12,15 @@
 - `cmd/trakt-mcp`: subcommands `serve`, `genkey`, `rekey`, `disconnect <trakt slug or numeric trakt id>`, `version`; wiring.
 - `internal/config`: flags plus unprefixed env (flag name uppercased, dashes to underscores), per-command required values.
 - `internal/crypto`: rotatable AES-256-GCM keyring (`keyid:base64`).
-- `internal/jobs`: per-minute flush of batched `last_seen_at` (`Store.Close` flushes too), hourly expired-row cleanup.
+- `internal/jobs`: per-minute flush of batched `last_seen_at` (`Store.Close` flushes too), hourly expired-row cleanup (tokens, pending authorizations, spent client assertions).
   - Daily purge of users inactive 180 days: delete rows first, then revoke at Trakt; guarded against reconnects.
   - Purge of clients unused 180 days or never used after 24 h.
 - `internal/limits`: per-user read/write token buckets (burst = per-minute count), global Trakt budget bucket, per-user write lock.
 - `internal/oauth`: authorization server: metadata, CIMD, DCR, consent, Trakt callback (`/oauth/trakt/callback`), token, revoke. HTML in `templates/`.
+  - `jwks.go`: SSRF-guarded, cached fetcher of the key sets that verify `private_key_jwt` assertions; fosite's default fetcher is never used.
+  - `provider.go` `providerClient` delegates the `fosite.OpenIDConnectClient` methods; without that fosite refuses `private_key_jwt`.
 - `internal/obs`: Prometheus metrics (namespace `trakt_mcp`), per-call tool logging.
-- `internal/store`: SQLite store, embedded migrations (`migrations/001_init.sql`), fosite storage, users and encrypted Trakt tokens.
+- `internal/store`: SQLite store, embedded migrations (`migrations/*.sql`), fosite storage, replay table for client assertions (`jti`), users and encrypted Trakt tokens.
 - `internal/trakt`: hand-written wrapper.
   - `client.go`: headers, timeouts, retries, pagination; error kinds in `errors.go`.
   - `upstream.go`: OAuth exchange, single-use refresh, revoke, profile.
@@ -71,6 +73,10 @@ Other `make` targets: `build`, `coverage` (writes `cover.out`, `cover.html`), `b
 - **Codegen pipeline**: `endpoints.txt` -> `filterspec` (+ overlay) -> `openapi.filtered.json` -> `oapi-codegen` -> `api/api.gen.go`. Patch the filtered spec, never generated code.
 - **CIMD**: Client ID Metadata Document. `client_id` is `https://` URL; server fetches JSON (SSRF guard, 5 s, 64 KiB, cached up to 24 h, served stale max 7 days, dropped on 404/410/400).
 - **DCR**: Dynamic Client Registration (RFC 7591), `POST /oauth/register`, public clients only, `--enable-dcr`.
+- **`private_key_jwt`**: CIMD client authentication at the token and revoke endpoints (RFC 7523). The client signs a short-lived JWT (`RS256`, `PS256` or `ES256`); keys come from the document's `jwks_uri` or inline `jwks`. PKCE stays mandatory.
+  - Method choice: the document's singular `token_endpoint_auth_method` wins when supported and listed in `token_endpoint_auth_methods_supported`; otherwise the list decides, `none` before `private_key_jwt`.
+  - `aud` must equal the token endpoint URL. Assertions live at most 15 min; each `jti` is accepted once.
+  - A key-set refetch forced by an unknown `kid` runs at most once a minute per URL.
 - **PKCE**: S256 only, toward clients and toward Trakt.
 - **RFC 9207 `iss`**: issuer parameter added to every authorization response.
 - **RFC 8707 `resource`**: must equal `<base-url>/mcp`; tokens get that audience. Scope is `trakt`.
