@@ -69,10 +69,6 @@ func movieShowCases() []movieShowCase {
 				path: tc.base + routeSuffixWatchNowFR, status: http.StatusOK, body: emptyObject,
 			},
 			movieShowCase{
-				tool: toolListRecommendations, typ: tc.typ, args: typeArg(tc.typ), method: http.MethodGet,
-				path: "/recommendations/" + tc.typ + "s/", status: http.StatusOK, body: emptyList,
-			},
-			movieShowCase{
 				tool: toolHideRecommendation, typ: tc.typ, args: tc.item(tc.id), method: http.MethodDelete,
 				path: tc.recs + tc.id, status: http.StatusNoContent,
 			},
@@ -161,7 +157,6 @@ func TestMovieShowToolsRefuseOtherTypes(t *testing.T) {
 		toolListStudios:          movieItem(testMovieSlug),
 		toolGetSentiments:        movieItem(testMovieSlug),
 		toolListRelated:          movieItem(testMovieSlug),
-		toolListRecommendations:  {},
 		toolHideRecommendation:   movieItem(testMovieSlug),
 		toolUnhideRecommendation: movieItem(testMovieSlug),
 		toolGetWatchNow:          withCountry(movieItem(testMovieSlug), testCountry),

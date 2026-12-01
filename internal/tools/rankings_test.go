@@ -158,9 +158,9 @@ func TestBareTypeToolsRefuseSeasonAndEpisode(t *testing.T) {
 	const schemaRejection = "unexpected additional properties"
 
 	bare := map[string]map[string]any{
-		toolListRecommendations: {},
-		toolSearch:              {fieldQuery: "matrix"},
-		toolListPersonCredits:   {argID: testPersonSlug},
+		toolWhatToWatch:       {},
+		toolSearch:            {fieldQuery: "matrix"},
+		toolListPersonCredits: {argID: testPersonSlug},
 	}
 	for _, r := range rankingTools {
 		bare[r.tool] = map[string]any{}
