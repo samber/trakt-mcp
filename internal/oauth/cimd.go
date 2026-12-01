@@ -2,6 +2,8 @@ package oauth
 
 import (
 	"context"
+	"crypto/ecdsa"
+	"crypto/rsa"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -11,11 +13,14 @@ import (
 	"net/http"
 	"net/netip"
 	"net/url"
+	"slices"
 	"strconv"
 	"strings"
 	"syscall"
 	"time"
 	"unicode/utf8"
+
+	"github.com/go-jose/go-jose/v3"
 
 	"github.com/samber/trakt-mcp/internal/store"
 )
@@ -40,11 +45,26 @@ const (
 	schemeHTTPS = "https"
 	// mediaTypeJSON is the only accepted document Content-Type.
 	mediaTypeJSON = "application/json"
-	// authMethodNone is the only token endpoint auth method: clients are public.
-	authMethodNone = "none"
+	// authMethodNone and authMethodPrivateKeyJWT are the two token endpoint
+	// auth methods a client may use: PKCE alone, or PKCE plus a signed JWT
+	// assertion. Shared secret methods are never supported.
+	authMethodNone          = store.AuthMethodNone
+	authMethodPrivateKeyJWT = store.AuthMethodPrivateKeyJWT
+	// maxJWKSKeys bounds an inline key set: real clients publish one or two
+	// keys (a current key plus one in rotation).
+	maxJWKSKeys = 10
+	// minRSAKeyBits is the weakest RSA modulus accepted for client assertions.
+	minRSAKeyBits = 2048
 	// cacheControlMaxAge is the Cache-Control directive honored for expiry.
 	cacheControlMaxAge = "max-age"
+	// jsonNull is how an explicit null field reaches a json.RawMessage.
+	jsonNull = "null"
 )
+
+// allowedSigningAlgs are the JWS algorithms a client may sign its assertions
+// with: one per key family, all with SHA-256. HMAC algorithms are excluded
+// (they need a shared secret) and so is "none".
+var allowedSigningAlgs = []string{string(jose.RS256), string(jose.PS256), string(jose.ES256)}
 
 // ErrForbiddenAddress reports a metadata URL or redirect that resolves to a
 // non-public address (SSRF guard).
@@ -104,10 +124,26 @@ type CIMDFetcher struct {
 
 // clientMetadataDocument holds the CIMD fields this server reads.
 type clientMetadataDocument struct {
-	ClientID                string   `json:"client_id"`
-	ClientName              string   `json:"client_name"`
-	RedirectURIs            []string `json:"redirect_uris"`
-	TokenEndpointAuthMethod string   `json:"token_endpoint_auth_method"`
+	ClientID     string   `json:"client_id"`
+	ClientName   string   `json:"client_name"`
+	RedirectURIs []string `json:"redirect_uris"`
+	// TokenEndpointAuthMethod is the legacy singular preference;
+	// TokenEndpointAuthMethods is the list of methods the client can use.
+	TokenEndpointAuthMethod     string          `json:"token_endpoint_auth_method"`
+	TokenEndpointAuthMethods    []string        `json:"token_endpoint_auth_methods_supported"`
+	TokenEndpointAuthSigningAlg string          `json:"token_endpoint_auth_signing_alg"`
+	JWKSURI                     string          `json:"jwks_uri"`
+	JWKS                        json.RawMessage `json:"jwks"`
+}
+
+// clientAuth is the token endpoint authentication a document selects.
+type clientAuth struct {
+	method     string
+	signingAlg string
+	// jwksURI and jwks hold the key source; exactly one is set for
+	// private_key_jwt, none for none.
+	jwksURI string
+	jwks    *jose.JSONWebKeySet
 }
 
 // NewCIMDFetcher returns a fetcher with an SSRF-guarded HTTP client.
@@ -232,6 +268,11 @@ func (f *CIMDFetcher) Fetch(ctx context.Context, clientID string) (*store.OAuthC
 		return nil, time.Time{}, err
 	}
 
+	auth, err := f.resolveClientAuth(&doc)
+	if err != nil {
+		return nil, time.Time{}, err
+	}
+
 	name := strings.TrimSpace(doc.ClientName)
 	if name == "" {
 		name = u.Hostname()
@@ -245,6 +286,10 @@ func (f *CIMDFetcher) Fetch(ctx context.Context, clientID string) (*store.OAuthC
 		Name:         name,
 		RedirectURIs: doc.RedirectURIs,
 		ExpiresAt:    expires,
+		AuthMethod:   auth.method,
+		SigningAlg:   auth.signingAlg,
+		JWKSURI:      auth.jwksURI,
+		JWKS:         auth.jwks,
 	}, expires, nil
 }
 
@@ -276,41 +321,172 @@ func readMetadataBody(resp *http.Response, maxBytes int64) ([]byte, error) {
 // validateClientIDURL enforces the CIMD client_id URL rules: https, a host,
 // a path other than "/", no dot segments, no fragment and no userinfo.
 func validateClientIDURL(id string) error {
-	u, err := url.Parse(id)
+	_, err := parseHTTPSURL(id, "client_id URL")
+
+	return err
+}
+
+// parseHTTPSURL parses raw and applies the URL rules shared by client_id and
+// jwks_uri: what names the field in error messages.
+func parseHTTPSURL(raw, what string) (*url.URL, error) {
+	u, err := url.Parse(raw)
 	if err != nil {
-		return fmt.Errorf("oauth: client_id is not a URL: %w", err)
+		return nil, fmt.Errorf("oauth: %s is not a URL: %w", what, err)
 	}
 
 	switch {
 	case u.Scheme != schemeHTTPS:
-		return errors.New("oauth: client_id URL must use https")
+		return nil, fmt.Errorf("oauth: %s must use https", what)
 	case u.Host == "" || u.Hostname() == "":
-		return errors.New("oauth: client_id URL has no host")
+		return nil, fmt.Errorf("oauth: %s has no host", what)
 	case u.User != nil:
-		return errors.New("oauth: client_id URL must not contain userinfo")
-	case u.Fragment != "" || strings.Contains(id, "#"):
-		return errors.New("oauth: client_id URL must not contain a fragment")
+		return nil, fmt.Errorf("oauth: %s must not contain userinfo", what)
+	case u.Fragment != "" || strings.Contains(raw, "#"):
+		return nil, fmt.Errorf("oauth: %s must not contain a fragment", what)
 	case u.Path == "" || u.Path == "/":
-		return errors.New("oauth: client_id URL must have a path")
+		return nil, fmt.Errorf("oauth: %s must have a path", what)
 	}
 
 	for seg := range strings.SplitSeq(u.Path, "/") {
 		if seg == "." || seg == ".." {
-			return errors.New("oauth: client_id URL must not contain dot segments")
+			return nil, fmt.Errorf("oauth: %s must not contain dot segments", what)
 		}
 	}
 
-	return nil
+	return u, nil
+}
+
+// resolveClientAuth decides how the client authenticates at the token endpoint
+// and validates the key material that method needs. A none client keeps no
+// key fields, even when its document lists some.
+func (f *CIMDFetcher) resolveClientAuth(doc *clientMetadataDocument) (clientAuth, error) {
+	method, err := selectAuthMethod(doc.TokenEndpointAuthMethod, doc.TokenEndpointAuthMethods)
+	if err != nil {
+		return clientAuth{}, err
+	}
+
+	if method == authMethodNone {
+		return clientAuth{method: authMethodNone}, nil
+	}
+
+	if !slices.Contains(allowedSigningAlgs, doc.TokenEndpointAuthSigningAlg) {
+		return clientAuth{}, fmt.Errorf("oauth: client metadata: token_endpoint_auth_signing_alg %q not supported, use one of %s",
+			doc.TokenEndpointAuthSigningAlg, strings.Join(allowedSigningAlgs, ", "))
+	}
+
+	auth := clientAuth{method: method, signingAlg: doc.TokenEndpointAuthSigningAlg}
+
+	hasInline := len(doc.JWKS) > 0 && string(doc.JWKS) != jsonNull
+
+	switch {
+	case hasInline == (doc.JWKSURI != ""):
+		return clientAuth{}, errors.New("oauth: client metadata: private_key_jwt needs exactly one of jwks_uri and jwks")
+	case hasInline:
+		auth.jwks, err = parseInlineJWKS(doc.JWKS)
+	default:
+		err = f.validateJWKSURI(doc.JWKSURI)
+		auth.jwksURI = doc.JWKSURI
+	}
+
+	if err != nil {
+		return clientAuth{}, err
+	}
+
+	return auth, nil
+}
+
+// validateJWKSURI applies the client_id URL rules to raw, bounds its length
+// and refuses an IP-literal host that is not public. A DNS name is checked
+// when the key set is fetched.
+func (f *CIMDFetcher) validateJWKSURI(raw string) error {
+	if len(raw) > maxRedirectURIBytes {
+		return fmt.Errorf("oauth: client metadata: jwks_uri is longer than %d bytes", maxRedirectURIBytes)
+	}
+
+	u, err := parseHTTPSURL(raw, "jwks_uri")
+	if err != nil {
+		return err
+	}
+
+	return f.checkLiteralHost(u)
+}
+
+// selectAuthMethod picks the auth method from a document's singular
+// preference and its list of usable methods, following the CIMD transition
+// rules: the singular field wins when this server supports it, otherwise the
+// list decides. Without a preference, none is chosen over private_key_jwt so
+// a client that lists both is not forced to hold a key.
+func selectAuthMethod(singular string, listed []string) (string, error) {
+	supported := func(m string) bool { return m == authMethodNone || m == authMethodPrivateKeyJWT }
+
+	if len(listed) == 0 {
+		switch {
+		case singular == "":
+			return authMethodNone, nil
+		case supported(singular):
+			return singular, nil
+		default:
+			return "", fmt.Errorf("oauth: client metadata: token_endpoint_auth_method %q not supported, use %q or %q",
+				singular, authMethodNone, authMethodPrivateKeyJWT)
+		}
+	}
+
+	if supported(singular) {
+		if !slices.Contains(listed, singular) {
+			return "", fmt.Errorf("oauth: client metadata: token_endpoint_auth_method %q is missing from token_endpoint_auth_methods_supported",
+				singular)
+		}
+
+		return singular, nil
+	}
+
+	for _, m := range []string{authMethodNone, authMethodPrivateKeyJWT} {
+		if slices.Contains(listed, m) {
+			return m, nil
+		}
+	}
+
+	return "", fmt.Errorf("oauth: client metadata: token_endpoint_auth_methods_supported lists no supported method, use %q or %q",
+		authMethodNone, authMethodPrivateKeyJWT)
+}
+
+// parseInlineJWKS decodes an inline key set and keeps it only if every key is
+// a usable public RSA or EC key: private or symmetric key material in a
+// public document is refused, as the CIMD draft requires.
+func parseInlineJWKS(raw json.RawMessage) (*jose.JSONWebKeySet, error) {
+	var set jose.JSONWebKeySet
+	if err := json.Unmarshal(raw, &set); err != nil {
+		return nil, fmt.Errorf("oauth: client metadata: jwks is not a key set: %w", err)
+	}
+
+	if len(set.Keys) == 0 || len(set.Keys) > maxJWKSKeys {
+		return nil, fmt.Errorf("oauth: client metadata: jwks must hold 1 to %d keys", maxJWKSKeys)
+	}
+
+	for i := range set.Keys {
+		k := &set.Keys[i]
+
+		if !k.Valid() || !k.IsPublic() {
+			return nil, errors.New("oauth: client metadata: jwks holds an invalid key, or key material that is not public")
+		}
+
+		switch pub := k.Key.(type) {
+		case *rsa.PublicKey:
+			if pub.N.BitLen() < minRSAKeyBits {
+				return nil, fmt.Errorf("oauth: client metadata: jwks holds an RSA key under %d bits", minRSAKeyBits)
+			}
+		case *ecdsa.PublicKey:
+		default:
+			return nil, errors.New("oauth: client metadata: jwks keys must be RSA or EC")
+		}
+	}
+
+	return &set, nil
 }
 
 func validateDocument(clientID string, doc *clientMetadataDocument) error {
 	if doc.ClientID != clientID {
 		return fmt.Errorf("oauth: client metadata client_id %q does not match its URL", doc.ClientID)
-	}
-
-	if doc.TokenEndpointAuthMethod != "" && doc.TokenEndpointAuthMethod != authMethodNone {
-		return fmt.Errorf("oauth: client metadata: token_endpoint_auth_method %q not supported, only %q",
-			doc.TokenEndpointAuthMethod, authMethodNone)
 	}
 
 	if utf8.RuneCountInString(strings.TrimSpace(doc.ClientName)) > maxClientNameRunes {
