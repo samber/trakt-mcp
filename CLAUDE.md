@@ -72,7 +72,7 @@ Other `make` targets: `build`, `coverage` (writes `cover.out`, `cover.html`), `b
 - **Collection**: media the user owns. **Watchlist** (singular in Trakt enums): to watch later. **History**: watched plays.
 - **Smart list**: Trakt saved filter list; 2 tools shipped, live behavior unverified (spec 17).
 - **Codegen pipeline**: `endpoints.txt` -> `filterspec` (+ overlay) -> `openapi.filtered.json` -> `oapi-codegen` -> `api/api.gen.go`. Patch the filtered spec, never generated code.
-- **CIMD**: Client ID Metadata Document. `client_id` is `https://` URL; server fetches JSON (SSRF guard, 5 s, 64 KiB, cached up to 24 h, served stale max 7 days, dropped on 404/410/400).
+- **CIMD**: Client ID Metadata Document. `client_id` is `https://` URL; server fetches JSON (SSRF guard, 5 s, 64 KiB, cached up to 24 h, served stale max 7 days on an outage, dropped on 404/410/400 or on a 200 with an invalid document).
 - **DCR**: Dynamic Client Registration (RFC 7591), `POST /oauth/register`, public clients only, `--enable-dcr`.
 - **`private_key_jwt`**: CIMD client authentication at the token and revoke endpoints (RFC 7523). The client signs a short-lived JWT (`RS256`, `PS256` or `ES256`); keys come from the document's `jwks_uri` or inline `jwks`. PKCE stays mandatory.
   - Method choice: the document's singular `token_endpoint_auth_method` wins when supported and listed in `token_endpoint_auth_methods_supported`; otherwise the list decides, `none` before `private_key_jwt`.
