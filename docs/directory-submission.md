@@ -59,7 +59,7 @@ Claude's OAuth callback is `https://claude.ai/api/mcp/auth_callback`. The server
    curl -s https://mcp.trakt-mcp.samber.dev/.well-known/openai-apps-challenge
    ```
 
-3. Bump `version` in `plugin/openai/plugin.json`, then build the package and upload it:
+3. Bump `version` in `plugin/openai/.agent-plugin/plugin.json`, then build the package and upload it:
 
    ```sh
    make plugin-openai   # writes dist/trakt-openai-plugin.zip
@@ -67,11 +67,11 @@ Claude's OAuth callback is `https://claude.ai/api/mcp/auth_callback`. The server
 
 4. Fix validation findings, fill the review details, submit.
 
-Both listings are named `Trakt MCP` and say the project is independent. Either review may still flag the name as implying affiliation with Trakt; rename it in `plugin.json` (bump `version`) and in the Claude portal if so. Never use the Trakt logo.
+Both listings are named `Trakt MCP` and say the project is independent. Either review may still flag the name as implying affiliation with Trakt; rename it in `.agent-plugin/plugin.json` (bump `version`) and in the Claude portal if so. Never use the Trakt logo.
 
-Package rules worth remembering: one remote MCP server, no `headers`, no credentials in the ZIP, no `.app.json`. The MCP URL cannot change through the update flow, so the host stays `mcp.trakt-mcp.samber.dev`. A change to the package needs a new `version` in `plugin/openai/plugin.json`.
+Package rules worth remembering: one remote MCP server, no `headers`, no credentials in the ZIP, no `.app.json`. The ZIP must use the Agent Plugins layout (`.agent-plugin/plugin.json`, `mcp.json`, `assets/`): the portal rejects a root `plugin.json`. The MCP URL cannot change through the update flow, so the host stays `mcp.trakt-mcp.samber.dev`. A change to the package needs a new `version` in `plugin/openai/.agent-plugin/plugin.json`.
 
-`publication.countries` is `[]`, which OpenAI documents as "no country restriction". Omitting the field does not mean the same: it keeps existing targeting. List uppercase country codes in `plugin.json` to restrict availability. Projects with EU data residency cannot submit MCP plugins today.
+`extensions.com.openai.publication.countries` is `[]`, which OpenAI documents as "no country restriction". Omitting the field does not mean the same: it keeps existing targeting. List uppercase country codes in `extensions.com.openai.publication.countries` of `.agent-plugin/plugin.json` to restrict availability. Projects with EU data residency cannot submit MCP plugins today.
 
 ### Test cases
 
