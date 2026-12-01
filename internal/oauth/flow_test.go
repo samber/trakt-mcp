@@ -179,6 +179,9 @@ type env struct {
 	// reg holds the metrics of every server of this env.
 	reg     *prometheus.Registry
 	metrics *obs.Metrics
+	// fetcher replaces the default CIMD fetcher when set before newServer, so
+	// a test can reach a loopback jwks_uri.
+	fetcher *CIMDFetcher
 }
 
 type envOption func(cfg *config.Config)
@@ -245,9 +248,14 @@ func (e *env) newServer(base string, opts ...envOption) (*Server, *http.ServeMux
 		HTTP:         f.srv.Client(),
 	}, e.st)
 
+	fetcher := e.fetcher
+	if fetcher == nil {
+		fetcher = NewCIMDFetcher(CIMDOptions{})
+	}
+
 	srv, err := New(cfg, Deps{
 		Store:    e.st,
-		Clients:  NewClientResolver(e.st, NewCIMDFetcher(CIMDOptions{})),
+		Clients:  NewClientResolver(e.st, fetcher),
 		Upstream: up,
 		Keyring:  e.kr,
 		Metrics:  e.metrics,
