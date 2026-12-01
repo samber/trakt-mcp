@@ -223,13 +223,23 @@ func inferOutputSchema[Out any]() *jsonschema.Schema {
 
 // handle wraps a tool body with the per-call middleware described on Register.
 func handle[In, Out any](deps Deps, spec Spec, h func(context.Context, *trakt.UserClient, In) (Out, error)) mcp.ToolHandlerFor[In, Out] {
-	return func(ctx context.Context, _ *mcp.CallToolRequest, in In) (*mcp.CallToolResult, Out, error) {
+	return func(ctx context.Context, _ *mcp.CallToolRequest, in In) (res *mcp.CallToolResult, out Out, err error) {
+		// runTool recovers a panic in the call itself; this recover covers
+		// the call log, the metrics and the error mapping after it.
+		defer func() {
+			if r := recover(); r != nil {
+				var zero Out
+
+				res, out, err = nil, zero, deps.recoverHandler(ctx, spec.Name, r)
+			}
+		}()
+
 		markHandlerRan(ctx)
 
 		start := time.Now()
 		ctx, traktStatus := obs.WithCallRecorder(ctx)
 		userID, _ := oauth.UserID(ctx)
-		res, out, err := runTool(ctx, deps, userID, spec.Access, h, in)
+		res, out, err = runTool(ctx, deps, userID, spec.Access, h, in)
 		deps.finishCall(ctx, callRecord{
 			tool:        spec.Name,
 			userID:      userID,
@@ -247,6 +257,26 @@ func handle[In, Out any](deps Deps, spec Spec, h func(context.Context, *trakt.Us
 
 		return res, out, nil
 	}
+}
+
+// recoverHandler answers a call whose handler panicked after runTool returned:
+// in the call log, the metrics or the error mapping. go-sdk runs handlers in
+// goroutines without a recover, so the panic would otherwise crash the server
+// for every user. Only the panic's type and stack are logged, never its value,
+// which could embed arguments or results.
+func (d Deps) recoverHandler(ctx context.Context, tool string, r any) error {
+	d.logHandlerPanic(ctx, tool, r)
+
+	return &toolError{msg: msgInternal}
+}
+
+// logHandlerPanic logs a panic recovered in handle. The logger may be what
+// panicked: a panic while logging is dropped, as nothing is left to report it.
+func (d Deps) logHandlerPanic(ctx context.Context, tool string, r any) {
+	defer func() { _ = recover() }()
+
+	d.logger().ErrorContext(ctx, msgHandlerPanicLog, slog.String("tool", tool),
+		slog.String("panic_type", fmt.Sprintf("%T", r)), slog.String("stack", string(debug.Stack())))
 }
 
 // runTool is the body of handle. Its errors are mapped by mapError but may
@@ -457,8 +487,13 @@ func failureAttrs(err error) (slog.Level, []slog.Attr) {
 	return level, attrs
 }
 
-// msgToolCallLog is the message of the one log line each tool call writes.
-const msgToolCallLog = "tool call"
+// Log messages of a finished call: msgToolCallLog is the one line each tool
+// call writes, msgHandlerPanicLog the line of a panic that handle recovered
+// after runTool returned.
+const (
+	msgToolCallLog     = "tool call"
+	msgHandlerPanicLog = "tools: tool call handler panicked"
+)
 
 // Log keys of a failed call besides keyErrorClass: the Go type of the
 // underlying error or panic value (bounded by the code, never data), and a
