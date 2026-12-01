@@ -551,18 +551,19 @@ func TestMetadata_Fields(t *testing.T) {
 		}
 
 		want := map[string]any{
-			"issuer":                                         testBaseURL,
-			"authorization_endpoint":                         testBaseURL + "/oauth/authorize",
-			"token_endpoint":                                 testBaseURL + "/oauth/token",
-			"revocation_endpoint":                            testBaseURL + "/oauth/revoke",
-			"response_types_supported":                       []any{paramCode},
-			"grant_types_supported":                          []any{"authorization_code", "refresh_token"},
-			"code_challenge_methods_supported":               []any{"S256"},
-			"token_endpoint_auth_methods_supported":          []any{authMethodNone},
-			"revocation_endpoint_auth_methods_supported":     []any{"none"},
-			"client_id_metadata_document_supported":          true,
-			"authorization_response_iss_parameter_supported": true,
-			"scopes_supported":                               []any{MCPScope},
+			"issuer":                                           testBaseURL,
+			"authorization_endpoint":                           testBaseURL + "/oauth/authorize",
+			"token_endpoint":                                   testBaseURL + "/oauth/token",
+			"revocation_endpoint":                              testBaseURL + "/oauth/revoke",
+			"response_types_supported":                         []any{paramCode},
+			"grant_types_supported":                            []any{"authorization_code", "refresh_token"},
+			"code_challenge_methods_supported":                 []any{"S256"},
+			"token_endpoint_auth_methods_supported":            []any{authMethodNone, authMethodPrivateKeyJWT},
+			"token_endpoint_auth_signing_alg_values_supported": []any{"RS256", "PS256", "ES256"},
+			"revocation_endpoint_auth_methods_supported":       []any{authMethodNone, authMethodPrivateKeyJWT},
+			"client_id_metadata_document_supported":            true,
+			"authorization_response_iss_parameter_supported":   true,
+			"scopes_supported":                                 []any{MCPScope},
 		}
 		if dcr {
 			want["registration_endpoint"] = testBaseURL + "/oauth/register"

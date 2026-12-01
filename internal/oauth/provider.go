@@ -14,6 +14,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/go-jose/go-jose/v3"
 	"github.com/modelcontextprotocol/go-sdk/auth"
 	"github.com/ory/fosite"
 	"github.com/ory/fosite/compose"
@@ -162,6 +163,9 @@ func New(cfg config.Config, deps Deps) (*Server, error) {
 		RedirectSecureChecker: func(_ context.Context, u *url.URL) bool { return isAllowedRedirect(u) },
 		TokenURL:              issuer + pathToken,
 		AccessTokenIssuer:     issuer,
+		// Never left nil: fosite would fall back to a fetcher with no address
+		// guard, so a private_key_jwt client could aim it at internal hosts.
+		JWKSFetcherStrategy: deps.Clients.jwks,
 	}
 	s.fositeConfig = fcfg
 	storage := &fositeStorage{Store: deps.Store, clients: deps.Clients, audience: s.resource}
@@ -322,6 +326,46 @@ type providerClient struct {
 	fosite.Client
 	audience         string
 	approvedRedirect string
+}
+
+// Embedding the fosite.Client interface hides every method outside it, and
+// fosite looks for OpenIDConnectClient on the client it authenticates: without
+// the delegation below it refuses private_key_jwt as unsupported.
+var _ fosite.OpenIDConnectClient = (*providerClient)(nil)
+
+// oidc returns the wrapped client's token endpoint authentication settings. A
+// client without any is a public none client, which is what a zero
+// store.OAuthClient reports.
+func (c *providerClient) oidc() fosite.OpenIDConnectClient {
+	if oc, ok := c.Client.(fosite.OpenIDConnectClient); ok {
+		return oc
+	}
+
+	return &store.OAuthClient{}
+}
+
+// GetTokenEndpointAuthMethod implements fosite.OpenIDConnectClient.
+func (c *providerClient) GetTokenEndpointAuthMethod() string {
+	return c.oidc().GetTokenEndpointAuthMethod()
+}
+
+// GetTokenEndpointAuthSigningAlgorithm implements fosite.OpenIDConnectClient.
+func (c *providerClient) GetTokenEndpointAuthSigningAlgorithm() string {
+	return c.oidc().GetTokenEndpointAuthSigningAlgorithm()
+}
+
+// GetJSONWebKeys implements fosite.OpenIDConnectClient.
+func (c *providerClient) GetJSONWebKeys() *jose.JSONWebKeySet { return c.oidc().GetJSONWebKeys() }
+
+// GetJSONWebKeysURI implements fosite.OpenIDConnectClient.
+func (c *providerClient) GetJSONWebKeysURI() string { return c.oidc().GetJSONWebKeysURI() }
+
+// GetRequestURIs implements fosite.OpenIDConnectClient.
+func (c *providerClient) GetRequestURIs() []string { return c.oidc().GetRequestURIs() }
+
+// GetRequestObjectSigningAlgorithm implements fosite.OpenIDConnectClient.
+func (c *providerClient) GetRequestObjectSigningAlgorithm() string {
+	return c.oidc().GetRequestObjectSigningAlgorithm()
 }
 
 // GetAudience implements fosite.Client.
