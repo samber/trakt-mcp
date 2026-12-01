@@ -40,6 +40,8 @@ const ALLOWED_HOSTS = new Set([
   'github.com',
   // The operator's LinkedIn profile, linked from the footer (outbound link only).
   'www.linkedin.com',
+  // The operator's Ko-fi page, linked from the header and the footer (outbound link only).
+  'ko-fi.com',
   // Trakt's connected-apps page, linked from the privacy policy so users can revoke the app.
   'trakt.tv',
   'modelcontextprotocol.io',
