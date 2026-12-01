@@ -20,7 +20,7 @@
   - `jwks.go`: SSRF-guarded, cached fetcher of the key sets that verify `private_key_jwt` assertions; fosite's default fetcher is never used.
   - `provider.go` `providerClient` delegates the `fosite.OpenIDConnectClient` methods; without that fosite refuses `private_key_jwt`.
 - `internal/obs`: Prometheus metrics (namespace `trakt_mcp`), per-call tool logging.
-- `internal/store`: SQLite store, embedded migrations (`migrations/*.sql`), fosite storage, replay table for client assertions (`jti`), users and encrypted Trakt tokens.
+- `internal/store`: SQLite store, embedded migrations (`migrations/*.sql`), fosite storage, replay table for client assertions (`jti`), users and encrypted Trakt tokens. `Open` refuses, before migrating, a database recording a migration this binary does not embed (`ErrUnknownMigration`); such a file is never deleted.
 - `internal/trakt`: hand-written wrapper.
   - `client.go`: headers, timeouts, retries, pagination; error kinds in `errors.go`.
   - `upstream.go`: OAuth exchange, single-use refresh, revoke, profile.
