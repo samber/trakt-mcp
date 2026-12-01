@@ -135,7 +135,7 @@ func registerHistoryTools(s *Server) {
 	Register(s, Spec{
 		Name:        "list_user_watched",
 		Title:       "List my watched movies and TV shows",
-		Description: "List every movie or TV show the user has watched, most recently watched first, with play count and last watch time. This is the user's own watched history; Trakt-wide charts are in list_watched.",
+		Description: "List every movie or TV show the user has watched, most recently watched first, with play count and last watch time. This is the user's own watched history; Trakt-wide charts are in list_popular with metric watched.",
 		Access:      Read,
 	}, fetchUserWatched)
 	Register(s, Spec{

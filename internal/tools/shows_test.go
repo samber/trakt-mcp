@@ -183,7 +183,7 @@ var showCases = []catalogCase{
 	{
 		tool: toolListPopular, args: typeArg(typeShow), route: "GET /shows/popular", fixture: "show_popular",
 		wantQuery: map[string]string{queryExtended: extendedFull},
-		want: merge(map[string]any{argType: typeShow}, inItem(map[string]any{
+		want: merge(map[string]any{argType: typeShow, fieldMetric: metricPopular}, inItem(map[string]any{
 			pathFirstTitle: testShowTitle, "items.0.ids.slug": testShowSlug, "items.0.first_aired": testFirstAired,
 			"items.0.runtime": 45, "items.0.certification": "TV-MA", "items.0.aired_episodes": 62, pathSecondGenres: []any{},
 		})),
@@ -193,19 +193,19 @@ var showCases = []catalogCase{
 		want: merge(map[string]any{argType: typeShow}, inItem(map[string]any{"items.0.list_count": 4000, pathFirstShowTitle: testShowTitle, pathSecondShowGenres: []any{}})),
 	},
 	{
-		tool: toolListFavorited, args: merge(typeArg(typeShow), map[string]any{fieldPeriod: periodMonthly}), route: "GET /shows/favorited/monthly", fixture: "show_favorited",
-		want: merge(map[string]any{argType: typeShow}, inItem(map[string]any{"items.0.user_count": 900, "items.0.show.ids.slug": testShowSlug, pathSecondShowGenres: []any{}})),
+		tool: toolListPopular, args: chartArgs(metricFavorited, merge(typeArg(typeShow), map[string]any{fieldPeriod: periodMonthly})), route: "GET /shows/favorited/monthly", fixture: "show_favorited",
+		want: merge(map[string]any{argType: typeShow, fieldMetric: metricFavorited}, inItem(map[string]any{"items.0.user_count": 900, "items.0.show.ids.slug": testShowSlug, pathSecondShowGenres: []any{}})),
 	},
 	{
-		tool: toolListPlayed, args: merge(typeArg(typeShow), map[string]any{fieldPeriod: periodDaily}), route: "GET /shows/played/daily", fixture: "show_played",
-		want: merge(map[string]any{argType: typeShow}, inItem(map[string]any{
+		tool: toolListPopular, args: chartArgs(metricPlayed, merge(typeArg(typeShow), map[string]any{fieldPeriod: periodDaily})), route: "GET /shows/played/daily", fixture: "show_played",
+		want: merge(map[string]any{argType: typeShow, fieldMetric: metricPlayed}, inItem(map[string]any{
 			"items.0.watcher_count": 70, "items.0.play_count": 500, "items.0.collected_count": 40, "items.0.collector_count": 30,
 			pathFirstShowTitle: testShowTitle, pathSecondShowGenres: []any{},
 		})),
 	},
 	{
-		tool: toolListWatched, args: typeArg(typeShow), route: "GET /shows/watched/weekly", fixture: "show_watched",
-		want: merge(map[string]any{argType: typeShow}, inItem(map[string]any{"items.0.watcher_count": 80, "items.0.play_count": 600, "items.0.show.ids.imdb": testShowIMDb, pathSecondShowGenres: []any{}})),
+		tool: toolListPopular, args: chartArgs(metricWatched, typeArg(typeShow)), route: "GET /shows/watched/weekly", fixture: "show_watched",
+		want: merge(map[string]any{argType: typeShow, fieldMetric: metricWatched}, inItem(map[string]any{"items.0.watcher_count": 80, "items.0.play_count": 600, "items.0.show.ids.imdb": testShowIMDb, pathSecondShowGenres: []any{}})),
 	},
 	{
 		tool: toolSearch, args: merge(typeArg(typeShow), map[string]any{fieldQuery: "  breaking  "}), route: routeSearchShow, fixture: "show_search",
@@ -454,12 +454,12 @@ func TestShowToolArguments(t *testing.T) {
 	t.Parallel()
 
 	cases := []argCase{
-		{name: "period default is weekly", tool: toolListFavorited, args: typeArg(typeShow), route: "GET /shows/favorited/weekly", body: emptyList},
-		{name: "period yearly", tool: toolListPlayed, args: merge(typeArg(typeShow), map[string]any{fieldPeriod: periodYearly}), route: "GET /shows/played/yearly", body: emptyList},
-		{name: "period all", tool: toolListWatched, args: merge(typeArg(typeShow), map[string]any{fieldPeriod: periodAll}), route: "GET /shows/watched/all", body: emptyList},
-		{name: "period unknown", tool: toolListPlayed, args: merge(typeArg(typeShow), map[string]any{fieldPeriod: "hourly"}), wantErr: invalid(fieldPeriod)},
-		{name: "period wrong case", tool: toolListFavorited, args: merge(typeArg(typeShow), map[string]any{fieldPeriod: "Weekly"}), wantErr: invalid(fieldPeriod)},
-		{name: "period path injection", tool: toolListWatched, args: merge(typeArg(typeShow), map[string]any{fieldPeriod: traversalID}), wantErr: invalid(fieldPeriod)},
+		{name: "period default is weekly", tool: toolListPopular, args: chartArgs(metricFavorited, typeArg(typeShow)), route: "GET /shows/favorited/weekly", body: emptyList},
+		{name: "period yearly", tool: toolListPopular, args: chartArgs(metricPlayed, merge(typeArg(typeShow), map[string]any{fieldPeriod: periodYearly})), route: "GET /shows/played/yearly", body: emptyList},
+		{name: "period all", tool: toolListPopular, args: chartArgs(metricWatched, merge(typeArg(typeShow), map[string]any{fieldPeriod: periodAll})), route: "GET /shows/watched/all", body: emptyList},
+		{name: "period unknown", tool: toolListPopular, args: chartArgs(metricPlayed, merge(typeArg(typeShow), map[string]any{fieldPeriod: "hourly"})), wantErr: invalid(fieldPeriod)},
+		{name: "period wrong case", tool: toolListPopular, args: chartArgs(metricFavorited, merge(typeArg(typeShow), map[string]any{fieldPeriod: "Weekly"})), wantErr: invalid(fieldPeriod)},
+		{name: "period path injection", tool: toolListPopular, args: chartArgs(metricWatched, merge(typeArg(typeShow), map[string]any{fieldPeriod: traversalID})), wantErr: invalid(fieldPeriod)},
 		{name: "limit 0 is the default", tool: toolListPopular, args: merge(typeArg(typeShow), map[string]any{fieldLimit: 0}), route: "GET /shows/popular", body: emptyList, wantQuery: map[string]string{"limit": "10"}},
 		{name: "limit 101", tool: toolListPopular, args: merge(typeArg(typeShow), map[string]any{fieldLimit: 101}), wantErr: invalid(fieldLimit)},
 		{name: "limit negative", tool: toolListPopular, args: merge(typeArg(typeShow), map[string]any{fieldLimit: -1}), wantErr: invalid(fieldLimit)},

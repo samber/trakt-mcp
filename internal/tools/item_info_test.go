@@ -109,12 +109,14 @@ func TestLegacyItemInfoToolsRemoved(t *testing.T) {
 }
 
 // TestTrimmedToolsRemoved requires the reference data, translation, alias,
-// watcher and playback tools to be gone.
+// watcher and playback tools, and the charts merged into list_popular, to be
+// gone.
 func TestTrimmedToolsRemoved(t *testing.T) {
 	t.Parallel()
 
 	requireToolsRemoved(t, "list_genres", "list_countries", "list_languages", "list_certifications", "list_networks",
-		"list_translations", "list_aliases", "list_watching", "list_playback_progress", "remove_playback_item")
+		"list_translations", "list_aliases", "list_watching", "list_playback_progress", "remove_playback_item",
+		"list_favorited", "list_played", "list_watched")
 }
 
 // requireLegacyToolsRemoved requires the fetch_<type>_<suffix> tools to be

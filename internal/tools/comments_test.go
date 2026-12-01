@@ -33,7 +33,7 @@ const (
 
 // newToolNames are the tools of the movie, people and comment groups.
 var newToolNames = []string{
-	toolListPopular, toolListAnticipated, toolListFavorited, toolListPlayed, toolListWatched,
+	toolListPopular, toolListAnticipated,
 	toolFetchBoxofficeMovies, toolSearch, toolGetRatings, toolListVideos, toolListRelated, toolListPeople,
 	toolListComments,
 	toolFetchPersonSummary, toolListPersonCredits,
@@ -620,8 +620,8 @@ func TestNewToolsAreAllReadOnly(t *testing.T) {
 		}
 	}
 
-	if len(newToolNames) != 16 {
-		t.Errorf("newToolNames holds %d tools, want 16", len(newToolNames))
+	if len(newToolNames) != 13 {
+		t.Errorf("newToolNames holds %d tools, want 13", len(newToolNames))
 	}
 }
 
