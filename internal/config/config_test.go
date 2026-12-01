@@ -732,3 +732,25 @@ func TestLoad_TraktCredentialsTrimmed(t *testing.T) {
 		t.Errorf("whitespace-only secret = %q, want empty", cfg.TraktClientSecret)
 	}
 }
+
+// TestLoad_EncryptionKeysTrimmed checks that whitespace around ENCRYPTION_KEYS
+// is dropped at load, so a whitespace-only value fails as missing instead of
+// passing the required check and failing later at keyring parse.
+func TestLoad_EncryptionKeysTrimmed(t *testing.T) {
+	t.Parallel()
+
+	cfg, err := Load(CmdServe, withArgs(), envFunc(map[string]string{envEncryptionKeys: " " + testEncryptionKeys + "\n"}))
+	if err != nil {
+		t.Fatalf("Load: %v", err)
+	}
+
+	if cfg.EncryptionKeys != testEncryptionKeys {
+		t.Errorf("EncryptionKeys = %q, want trimmed", cfg.EncryptionKeys)
+	}
+
+	want := reqEncryptionKeys + " is required"
+	if _, err := Load(CmdServe, withArgs(), envFunc(map[string]string{envEncryptionKeys: " \n"})); err == nil ||
+		!strings.Contains(err.Error(), want) {
+		t.Errorf("whitespace-only keys: err = %v, want %q", err, want)
+	}
+}
