@@ -17,15 +17,17 @@ const (
 
 // asMetadata is the RFC 8414 document, with the fields of spec §6.1.
 type asMetadata struct {
-	Issuer                                     string   `json:"issuer"`
-	AuthorizationEndpoint                      string   `json:"authorization_endpoint"`
-	TokenEndpoint                              string   `json:"token_endpoint"`
-	RevocationEndpoint                         string   `json:"revocation_endpoint"`
-	RegistrationEndpoint                       string   `json:"registration_endpoint,omitempty"`
-	ResponseTypesSupported                     []string `json:"response_types_supported"`
-	GrantTypesSupported                        []string `json:"grant_types_supported"`
-	CodeChallengeMethodsSupported              []string `json:"code_challenge_methods_supported"`
-	TokenEndpointAuthMethodsSupported          []string `json:"token_endpoint_auth_methods_supported"`
+	Issuer                            string   `json:"issuer"`
+	AuthorizationEndpoint             string   `json:"authorization_endpoint"`
+	TokenEndpoint                     string   `json:"token_endpoint"`
+	RevocationEndpoint                string   `json:"revocation_endpoint"`
+	RegistrationEndpoint              string   `json:"registration_endpoint,omitempty"`
+	ResponseTypesSupported            []string `json:"response_types_supported"`
+	GrantTypesSupported               []string `json:"grant_types_supported"`
+	CodeChallengeMethodsSupported     []string `json:"code_challenge_methods_supported"`
+	TokenEndpointAuthMethodsSupported []string `json:"token_endpoint_auth_methods_supported"`
+	// RFC 8414 requires the algorithm list whenever private_key_jwt is offered.
+	TokenEndpointAuthSigningAlgValuesSupported []string `json:"token_endpoint_auth_signing_alg_values_supported"`
 	RevocationEndpointAuthMethodsSupported     []string `json:"revocation_endpoint_auth_methods_supported"`
 	ClientIDMetadataDocumentSupported          bool     `json:"client_id_metadata_document_supported"`
 	AuthorizationResponseIssParameterSupported bool     `json:"authorization_response_iss_parameter_supported"`
@@ -44,10 +46,14 @@ func (s *Server) asMetadata() asMetadata {
 		ResponseTypesSupported:            supportedResponseTypes,
 		GrantTypesSupported:               supportedGrantTypes,
 		CodeChallengeMethodsSupported:     []string{pkceMethodS256},
-		TokenEndpointAuthMethodsSupported: []string{authMethodNone},
+		TokenEndpointAuthMethodsSupported: []string{authMethodNone, authMethodPrivateKeyJWT},
 		ScopesSupported:                   []string{MCPScope},
-		// RFC 8414 defaults this to client_secret_basic, which public clients lack.
-		RevocationEndpointAuthMethodsSupported:     []string{authMethodNone},
+
+		TokenEndpointAuthSigningAlgValuesSupported: allowedSigningAlgs,
+		// RFC 8414 defaults this to client_secret_basic, which no client here
+		// uses. Revocation authenticates a client the way the token endpoint
+		// does, so a private_key_jwt client must be able to sign there too.
+		RevocationEndpointAuthMethodsSupported:     []string{authMethodNone, authMethodPrivateKeyJWT},
 		ClientIDMetadataDocumentSupported:          true,
 		AuthorizationResponseIssParameterSupported: true,
 	}

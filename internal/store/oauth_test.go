@@ -177,21 +177,6 @@ func assertClientLookupFailures(t *testing.T, s *Store) {
 	}
 }
 
-func TestClientAssertionJWT_NoOp(t *testing.T) {
-	t.Parallel()
-
-	ctx := context.Background()
-
-	s, _ := setupOAuth(t)
-	if err := s.SetClientAssertionJWT(ctx, "jti", testNow); err != nil {
-		t.Errorf("SetClientAssertionJWT: %v", err)
-	}
-
-	if err := s.ClientAssertionJWTValid(ctx, "jti"); err != nil {
-		t.Errorf("ClientAssertionJWTValid: %v", err)
-	}
-}
-
 func TestAuthorizeCode_RoundTrip(t *testing.T) {
 	t.Parallel()
 

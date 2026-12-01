@@ -43,6 +43,14 @@ const (
 	grantRefreshToken      = "refresh_token"
 	// responseTypeCode is the only response type: implicit and hybrid flows are not offered.
 	responseTypeCode = "code"
+
+	// maxAssertionLifetime caps how far ahead a client assertion may expire.
+	// Real clients sign for a minute or less; the cap bounds how long a
+	// replay row lives and how far a client can push one.
+	maxAssertionLifetime = 15 * time.Minute
+	// maxAssertionIDBytes bounds a jti: UUIDs are 36 bytes, and the value is
+	// stored once per accepted assertion.
+	maxAssertionIDBytes = 256
 )
 
 // Values of oauth_tokens.kind.
@@ -284,12 +292,65 @@ func (s *Store) GetClient(ctx context.Context, id string) (fosite.Client, error)
 	return c, nil
 }
 
-// ClientAssertionJWTValid implements fosite.ClientManager. No client
-// authenticates with a JWT assertion, so there is no JTI to track.
-func (s *Store) ClientAssertionJWTValid(context.Context, string) error { return nil }
+// ClientAssertionJWTValid implements fosite.ClientManager: it returns
+// fosite.ErrJTIKnown while jti belongs to an assertion that has not expired.
+// The check is advisory; SetClientAssertionJWT is what makes reuse impossible.
+func (s *Store) ClientAssertionJWTValid(ctx context.Context, jti string) error {
+	n := 0
 
-// SetClientAssertionJWT implements fosite.ClientManager; see ClientAssertionJWTValid.
-func (s *Store) SetClientAssertionJWT(context.Context, string, time.Time) error { return nil }
+	err := s.db.QueryRowContext(ctx,
+		`SELECT count(*) FROM oauth_client_assertions WHERE jti = ? AND expires_at >= ?`,
+		jti, s.now().Unix()).Scan(&n)
+	if err != nil {
+		return fmt.Errorf("store: check client assertion: %w", err)
+	}
+
+	if n > 0 {
+		return fosite.ErrJTIKnown
+	}
+
+	return nil
+}
+
+// SetClientAssertionJWT implements fosite.ClientManager: it records jti until
+// exp so the same assertion cannot be presented twice. The insert is atomic, so
+// of several concurrent replays exactly one succeeds and the others get
+// fosite.ErrJTIKnown. An expiry past maxAssertionLifetime is refused: it would
+// pin a row for as long as a client chooses to sign for.
+func (s *Store) SetClientAssertionJWT(ctx context.Context, jti string, exp time.Time) error {
+	now := s.now()
+
+	switch {
+	case jti == "" || len(jti) > maxAssertionIDBytes:
+		return fmt.Errorf("store: client assertion jti must be 1 to %d bytes", maxAssertionIDBytes)
+	case !exp.After(now):
+		return errors.New("store: client assertion already expired")
+	case exp.After(now.Add(maxAssertionLifetime)):
+		return fmt.Errorf("store: client assertion lives longer than %s", maxAssertionLifetime)
+	}
+
+	// An expired row for the same jti is replaced; a live one makes the update
+	// a no-op, which reports zero rows changed.
+	res, err := s.db.ExecContext(ctx, `
+		INSERT INTO oauth_client_assertions (jti, expires_at) VALUES (?, ?)
+		ON CONFLICT (jti) DO UPDATE SET expires_at = excluded.expires_at
+		WHERE oauth_client_assertions.expires_at < ?`,
+		jti, exp.Unix(), now.Unix())
+	if err != nil {
+		return fmt.Errorf("store: record client assertion: %w", err)
+	}
+
+	n, err := rowsAffected(res, "record client assertion")
+	if err != nil {
+		return err
+	}
+
+	if n == 0 {
+		return fosite.ErrJTIKnown
+	}
+
+	return nil
+}
 
 // PurgeUnusedClients deletes clients last used before usedBefore, and clients
 // never used at all and created before neverUsedBefore, keeping any client
@@ -765,6 +826,19 @@ func (s *Store) DeleteExpired(ctx context.Context, now time.Time) (int, error) {
 	}
 
 	n, err = rowsAffected(res, "delete expired pending_authorizations")
+	if err != nil {
+		return total, err
+	}
+
+	total += n
+
+	// bearer:disable go_gosec_sql_concat_sqli
+	res, err = s.db.ExecContext(ctx, `DELETE FROM oauth_client_assertions WHERE expires_at < ?`, now.Unix())
+	if err != nil {
+		return total, fmt.Errorf("store: delete expired oauth_client_assertions: %w", err)
+	}
+
+	n, err = rowsAffected(res, "delete expired oauth_client_assertions")
 	if err != nil {
 		return total, err
 	}

@@ -236,25 +236,7 @@ func (f *CIMDFetcher) Fetch(ctx context.Context, clientID string) (*store.OAuthC
 		return nil, time.Time{}, err
 	}
 
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, clientID, nil)
-	if err != nil {
-		return nil, time.Time{}, fmt.Errorf("oauth: client metadata: %w", err)
-	}
-
-	req.Header.Set("Accept", mediaTypeJSON)
-
-	resp, err := f.client.Do(req)
-	if err != nil {
-		return nil, time.Time{}, fmt.Errorf("oauth: fetch client metadata: %w", err)
-	}
-
-	defer func() { _ = resp.Body.Close() }() // read-only body; a close error changes nothing
-
-	if resp.StatusCode != http.StatusOK {
-		return nil, time.Time{}, &fetchStatusError{status: resp.StatusCode}
-	}
-
-	body, err := readMetadataBody(resp, f.opts.MaxBytes)
+	body, header, err := f.getBody(ctx, clientID, mediaTypeJSON)
 	if err != nil {
 		return nil, time.Time{}, err
 	}
@@ -278,7 +260,7 @@ func (f *CIMDFetcher) Fetch(ctx context.Context, clientID string) (*store.OAuthC
 		name = u.Hostname()
 	}
 
-	expires := f.now().Add(cacheTTL(resp.Header.Get("Cache-Control"), f.opts.MaxCache))
+	expires := f.now().Add(cacheTTL(header.Get("Cache-Control"), f.opts.MaxCache))
 
 	return &store.OAuthClient{
 		ID:           clientID,
@@ -293,13 +275,48 @@ func (f *CIMDFetcher) Fetch(ctx context.Context, clientID string) (*store.OAuthC
 	}, expires, nil
 }
 
-// readMetadataBody checks that resp carries a JSON document no larger than
-// maxBytes and returns its body.
-func readMetadataBody(resp *http.Response, maxBytes int64) ([]byte, error) {
+// getBody GETs rawURL through the guarded client and returns the response
+// headers and body. It insists on a 200 status, one of mediaTypes and a body
+// no larger than MaxBytes. The caller must have validated rawURL's shape;
+// the dial-time address guard applies to every hop.
+func (f *CIMDFetcher) getBody(ctx context.Context, rawURL string, mediaTypes ...string) ([]byte, http.Header, error) {
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, rawURL, nil)
+	if err != nil {
+		return nil, nil, fmt.Errorf("oauth: client metadata: %w", err)
+	}
+
+	req.Header.Set("Accept", strings.Join(mediaTypes, ", "))
+
+	resp, err := f.client.Do(req)
+	if err != nil {
+		return nil, nil, fmt.Errorf("oauth: fetch client metadata: %w", err)
+	}
+
+	defer func() { _ = resp.Body.Close() }() // read-only body; a close error changes nothing
+
+	if resp.StatusCode != http.StatusOK {
+		return nil, nil, &fetchStatusError{status: resp.StatusCode}
+	}
+
+	body, err := readMetadataBody(resp, f.opts.MaxBytes, mediaTypes...)
+	if err != nil {
+		return nil, nil, err
+	}
+
+	return body, resp.Header, nil
+}
+
+// readMetadataBody checks that resp carries one of mediaTypes (JSON when none
+// are given) no larger than maxBytes and returns its body.
+func readMetadataBody(resp *http.Response, maxBytes int64, mediaTypes ...string) ([]byte, error) {
+	if len(mediaTypes) == 0 {
+		mediaTypes = []string{mediaTypeJSON}
+	}
+
 	mt, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
-	if err != nil || mt != mediaTypeJSON {
+	if err != nil || !slices.Contains(mediaTypes, mt) {
 		return nil, fmt.Errorf("oauth: client metadata: content-type %q is not %s",
-			resp.Header.Get("Content-Type"), mediaTypeJSON)
+			resp.Header.Get("Content-Type"), strings.Join(mediaTypes, " or "))
 	}
 
 	if resp.ContentLength > maxBytes {
