@@ -265,6 +265,8 @@ type harnessConfig struct {
 	// wrap, when set, wraps the MCP handler.
 	wrap     func(http.Handler) http.Handler
 	logLevel slog.Level
+	// logHandler, when set, wraps the JSON log handler.
+	logHandler func(slog.Handler) slog.Handler
 	// apiBaseURL overrides the fake Trakt URL, to reach a closed port.
 	apiBaseURL string
 }
@@ -291,6 +293,10 @@ func withOnlyTools(names ...string) harnessOption {
 
 func withLogLevel(level slog.Level) harnessOption {
 	return func(c *harnessConfig) { c.logLevel = level }
+}
+
+func withLogHandler(wrap func(slog.Handler) slog.Handler) harnessOption {
+	return func(c *harnessConfig) { c.logHandler = wrap }
 }
 
 func withWrap(wrap func(http.Handler) http.Handler) harnessOption {
@@ -321,7 +327,12 @@ func newHarness(t *testing.T, opts ...harnessOption) *harness {
 		o(&cfg)
 	}
 
-	cfg.deps.Logger = slog.New(slog.NewJSONHandler(h.logs, &slog.HandlerOptions{Level: cfg.logLevel}))
+	var logHandler slog.Handler = slog.NewJSONHandler(h.logs, &slog.HandlerOptions{Level: cfg.logLevel})
+	if cfg.logHandler != nil {
+		logHandler = cfg.logHandler(logHandler)
+	}
+
+	cfg.deps.Logger = slog.New(logHandler)
 	h.clients = &fakeClients{api: trakt.New(trakt.Config{
 		BaseURL: cfg.apiBaseURL,
 		APIKey:  "test-client-id",
