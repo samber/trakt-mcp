@@ -131,3 +131,5 @@ GET /sync/progress/up_next
 GET /users/hidden/progress_watched
 POST /users/hidden/{section}
 GET /users/{id}/stats
+GET /movies/{id}/sentiments
+GET /shows/{id}/sentiments

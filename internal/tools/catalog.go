@@ -31,6 +31,7 @@ var catalog = []func(*Server){
 	registerUpNextTools,
 	registerSummaryTools,
 	registerUserStatsTools,
+	registerSentimentTools,
 	registerItemInfoTools,
 	registerItemExtraTools,
 	registerMovieShowTools,

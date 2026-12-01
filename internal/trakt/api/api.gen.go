@@ -37246,6 +37246,13 @@ type ClientInterface interface {
 	// Corresponds with GET /movies/{id}/releases/{country} (the `GetMoviesReleases` operationId).
 	GetMoviesReleases(ctx context.Context, id string, country string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// GetMoviesSentiments Get movie sentiments
+	//
+	// Returns sentiment counts for comments and reactions attached to a movie.
+	//
+	// Corresponds with GET /movies/{id}/sentiments (the `GetMoviesSentiments` operationId).
+	GetMoviesSentiments(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// GetMoviesStats Get movie stats
 	//
 	// Returns lots of movie stats.
@@ -37940,6 +37947,13 @@ type ClientInterface interface {
 	//
 	// Corresponds with GET /shows/{id}/seasons/{season}/videos (the `GetShowsSeasonVideos` operationId).
 	GetShowsSeasonVideos(ctx context.Context, id string, season int, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetShowsSentiments Get show sentiments
+	//
+	// Returns sentiment counts for comments and reactions attached to a show.
+	//
+	// Corresponds with GET /shows/{id}/sentiments (the `GetShowsSentiments` operationId).
+	GetShowsSentiments(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// GetShowsStats Get show stats
 	//
@@ -39699,6 +39713,23 @@ func (c *Client) GetMoviesReleases(ctx context.Context, id string, country strin
 	return c.Client.Do(req)
 }
 
+// GetMoviesSentiments Get movie sentiments
+//
+// Returns sentiment counts for comments and reactions attached to a movie.
+//
+// Corresponds with GET /movies/{id}/sentiments (the `GetMoviesSentiments` operationId).
+func (c *Client) GetMoviesSentiments(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetMoviesSentimentsRequest(c.Server, id)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // GetMoviesStats Get movie stats
 //
 // Returns lots of movie stats.
@@ -40994,6 +41025,23 @@ func (c *Client) GetShowsSeasonStats(ctx context.Context, id string, season int,
 // Corresponds with GET /shows/{id}/seasons/{season}/videos (the `GetShowsSeasonVideos` operationId).
 func (c *Client) GetShowsSeasonVideos(ctx context.Context, id string, season int, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewGetShowsSeasonVideosRequest(c.Server, id, season)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetShowsSentiments Get show sentiments
+//
+// Returns sentiment counts for comments and reactions attached to a show.
+//
+// Corresponds with GET /shows/{id}/sentiments (the `GetShowsSentiments` operationId).
+func (c *Client) GetShowsSentiments(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetShowsSentimentsRequest(c.Server, id)
 	if err != nil {
 		return nil, err
 	}
@@ -48912,6 +48960,40 @@ func NewGetMoviesReleasesRequest(server string, id string, country string) (*htt
 	return req, nil
 }
 
+// NewGetMoviesSentimentsRequest constructs an http.Request for the GetMoviesSentiments method
+func NewGetMoviesSentimentsRequest(server string, id string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/movies/%s/sentiments", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
 // NewGetMoviesStatsRequest constructs an http.Request for the GetMoviesStats method
 func NewGetMoviesStatsRequest(server string, id string) (*http.Request, error) {
 	var err error
@@ -54723,6 +54805,40 @@ func NewGetShowsSeasonVideosRequest(server string, id string, season int) (*http
 	return req, nil
 }
 
+// NewGetShowsSentimentsRequest constructs an http.Request for the GetShowsSentiments method
+func NewGetShowsSentimentsRequest(server string, id string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/shows/%s/sentiments", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
 // NewGetShowsStatsRequest constructs an http.Request for the GetShowsStats method
 func NewGetShowsStatsRequest(server string, id string) (*http.Request, error) {
 	var err error
@@ -59349,6 +59465,15 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with GET /movies/{id}/releases/{country} (the `GetMoviesReleases` operationId).
 	GetMoviesReleasesWithResponse(ctx context.Context, id string, country string, reqEditors ...RequestEditorFn) (*GetMoviesReleasesResponse, error)
 
+	// GetMoviesSentimentsWithResponse Get movie sentiments
+	//
+	// Returns sentiment counts for comments and reactions attached to a movie.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /movies/{id}/sentiments (the `GetMoviesSentiments` operationId).
+	GetMoviesSentimentsWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*GetMoviesSentimentsResponse, error)
+
 	// GetMoviesStatsWithResponse Get movie stats
 	//
 	// Returns lots of movie stats.
@@ -60145,6 +60270,15 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with GET /shows/{id}/seasons/{season}/videos (the `GetShowsSeasonVideos` operationId).
 	GetShowsSeasonVideosWithResponse(ctx context.Context, id string, season int, reqEditors ...RequestEditorFn) (*GetShowsSeasonVideosResponse, error)
+
+	// GetShowsSentimentsWithResponse Get show sentiments
+	//
+	// Returns sentiment counts for comments and reactions attached to a show.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /shows/{id}/sentiments (the `GetShowsSentiments` operationId).
+	GetShowsSentimentsWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*GetShowsSentimentsResponse, error)
 
 	// GetShowsStatsWithResponse Get show stats
 	//
@@ -66382,6 +66516,69 @@ func (r GetMoviesReleasesResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r GetMoviesReleasesResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GetMoviesSentimentsResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *struct {
+		AnalyzedAt string `json:"analyzed_at"`
+		Bad        []struct {
+			CommentIds *[]int `json:"comment_ids,omitempty"`
+			Sentiment  string `json:"sentiment"`
+		} `json:"bad"`
+		CommentCount int `json:"comment_count"`
+		Good         []struct {
+			CommentIds *[]int `json:"comment_ids,omitempty"`
+			Sentiment  string `json:"sentiment"`
+		} `json:"good"`
+	}
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetMoviesSentimentsResponse) GetJSON200() *struct {
+	AnalyzedAt string `json:"analyzed_at"`
+	Bad        []struct {
+		CommentIds *[]int `json:"comment_ids,omitempty"`
+		Sentiment  string `json:"sentiment"`
+	} `json:"bad"`
+	CommentCount int `json:"comment_count"`
+	Good         []struct {
+		CommentIds *[]int `json:"comment_ids,omitempty"`
+		Sentiment  string `json:"sentiment"`
+	} `json:"good"`
+} {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r GetMoviesSentimentsResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetMoviesSentimentsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetMoviesSentimentsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetMoviesSentimentsResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -75110,6 +75307,69 @@ func (r GetShowsSeasonVideosResponse) ContentType() string {
 	return ""
 }
 
+type GetShowsSentimentsResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *struct {
+		AnalyzedAt string `json:"analyzed_at"`
+		Bad        []struct {
+			CommentIds *[]int `json:"comment_ids,omitempty"`
+			Sentiment  string `json:"sentiment"`
+		} `json:"bad"`
+		CommentCount int `json:"comment_count"`
+		Good         []struct {
+			CommentIds *[]int `json:"comment_ids,omitempty"`
+			Sentiment  string `json:"sentiment"`
+		} `json:"good"`
+	}
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetShowsSentimentsResponse) GetJSON200() *struct {
+	AnalyzedAt string `json:"analyzed_at"`
+	Bad        []struct {
+		CommentIds *[]int `json:"comment_ids,omitempty"`
+		Sentiment  string `json:"sentiment"`
+	} `json:"bad"`
+	CommentCount int `json:"comment_count"`
+	Good         []struct {
+		CommentIds *[]int `json:"comment_ids,omitempty"`
+		Sentiment  string `json:"sentiment"`
+	} `json:"good"`
+} {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r GetShowsSentimentsResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetShowsSentimentsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetShowsSentimentsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetShowsSentimentsResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type GetShowsStatsResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -82768,6 +83028,21 @@ func (c *ClientWithResponses) GetMoviesReleasesWithResponse(ctx context.Context,
 	return ParseGetMoviesReleasesResponse(rsp)
 }
 
+// GetMoviesSentimentsWithResponse Get movie sentiments
+//
+// Returns sentiment counts for comments and reactions attached to a movie.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /movies/{id}/sentiments (the `GetMoviesSentiments` operationId).
+func (c *ClientWithResponses) GetMoviesSentimentsWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*GetMoviesSentimentsResponse, error) {
+	rsp, err := c.GetMoviesSentiments(ctx, id, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetMoviesSentimentsResponse(rsp)
+}
+
 // GetMoviesStatsWithResponse Get movie stats
 //
 // Returns lots of movie stats.
@@ -83929,6 +84204,21 @@ func (c *ClientWithResponses) GetShowsSeasonVideosWithResponse(ctx context.Conte
 		return nil, err
 	}
 	return ParseGetShowsSeasonVideosResponse(rsp)
+}
+
+// GetShowsSentimentsWithResponse Get show sentiments
+//
+// Returns sentiment counts for comments and reactions attached to a show.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /shows/{id}/sentiments (the `GetShowsSentiments` operationId).
+func (c *ClientWithResponses) GetShowsSentimentsWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*GetShowsSentimentsResponse, error) {
+	rsp, err := c.GetShowsSentiments(ctx, id, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetShowsSentimentsResponse(rsp)
 }
 
 // GetShowsStatsWithResponse Get show stats
@@ -88208,6 +88498,43 @@ func ParseGetMoviesReleasesResponse(rsp *http.Response) (*GetMoviesReleasesRespo
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
 		var dest []GetMoviesReleases200JSONResponseBody_Item
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGetMoviesSentimentsResponse parses an HTTP response from a GetMoviesSentimentsWithResponse call
+func ParseGetMoviesSentimentsResponse(rsp *http.Response) (*GetMoviesSentimentsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetMoviesSentimentsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest struct {
+			AnalyzedAt string `json:"analyzed_at"`
+			Bad        []struct {
+				CommentIds *[]int `json:"comment_ids,omitempty"`
+				Sentiment  string `json:"sentiment"`
+			} `json:"bad"`
+			CommentCount int `json:"comment_count"`
+			Good         []struct {
+				CommentIds *[]int `json:"comment_ids,omitempty"`
+				Sentiment  string `json:"sentiment"`
+			} `json:"good"`
+		}
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -92890,6 +93217,43 @@ func ParseGetShowsSeasonVideosResponse(rsp *http.Response) (*GetShowsSeasonVideo
 			Title       string `json:"title"`
 			Type        string `json:"type"`
 			Url         string `json:"url"`
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGetShowsSentimentsResponse parses an HTTP response from a GetShowsSentimentsWithResponse call
+func ParseGetShowsSentimentsResponse(rsp *http.Response) (*GetShowsSentimentsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetShowsSentimentsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest struct {
+			AnalyzedAt string `json:"analyzed_at"`
+			Bad        []struct {
+				CommentIds *[]int `json:"comment_ids,omitempty"`
+				Sentiment  string `json:"sentiment"`
+			} `json:"bad"`
+			CommentCount int `json:"comment_count"`
+			Good         []struct {
+				CommentIds *[]int `json:"comment_ids,omitempty"`
+				Sentiment  string `json:"sentiment"`
+			} `json:"good"`
 		}
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err

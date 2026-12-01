@@ -64,7 +64,7 @@ func TestTitleOnlyToolsOfferNoSeasonOrEpisode(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	titleOnly := []string{"list_studios", "list_related", "hide_recommendation", "unhide_recommendation"}
+	titleOnly := []string{"list_studios", "get_sentiments", "list_related", "hide_recommendation", "unhide_recommendation"}
 	seen := 0
 
 	for _, tool := range res.Tools {
