@@ -122,6 +122,120 @@ func TestAllowGlobal_BurstEqualsPerMinute(t *testing.T) {
 	}
 }
 
+// TestAllowN_ChargesNTokens checks a 3-token call drains 3 tokens, and that a
+// refused call takes none: one token stays for a 1-token call.
+func TestAllowN_ChargesNTokens(t *testing.T) {
+	t.Parallel()
+
+	for _, write := range []bool{false, true} {
+		clock := newFakeClock()
+		l := newTestLimiter(7, 7, clock)
+
+		for i := range 2 {
+			if ok, _ := l.AllowN("u", write, 3); !ok {
+				t.Fatalf("3-token call %d (write=%v) rejected with tokens left", i, write)
+			}
+		}
+
+		// One token left: a 3-token call must wait for two more.
+		ok, retry := l.AllowN("u", write, 3)
+		if ok {
+			t.Fatalf("3-token call (write=%v) allowed with 1 token left", write)
+		}
+
+		// 7 per minute refills one token every 60/7 s; two are missing.
+		if want := 2 * time.Minute / 7; retry != want {
+			t.Fatalf("retryAfter (write=%v) = %v, want %v", write, retry, want)
+		}
+
+		if ok, _ := l.Allow("u", write); !ok {
+			t.Fatalf("1-token call (write=%v) rejected: the refused 3-token call spent tokens", write)
+		}
+	}
+}
+
+// TestAllowN_BoundsN checks the pivots of n: 0 and negative values charge
+// one token, values above the burst charge the whole burst.
+func TestAllowN_BoundsN(t *testing.T) {
+	t.Parallel()
+
+	const perMin = 4
+
+	cases := []struct {
+		name      string
+		n         int
+		wantSpent int
+	}{
+		{name: "zero", n: 0, wantSpent: 1},
+		{name: "negative", n: -1, wantSpent: 1},
+		{name: "min int", n: -1 << 63, wantSpent: 1},
+		{name: "one", n: 1, wantSpent: 1},
+		{name: "burst", n: perMin, wantSpent: perMin},
+		{name: "above burst", n: perMin + 1, wantSpent: perMin},
+		{name: "max int", n: 1<<63 - 1, wantSpent: perMin},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+
+			l := newTestLimiter(perMin, perMin, newFakeClock())
+
+			if ok, _ := l.AllowN("u", false, tc.n); !ok {
+				t.Fatalf("AllowN(%d) rejected on a full bucket", tc.n)
+			}
+
+			left := 0
+
+			for {
+				if ok, _ := l.Allow("u", false); !ok {
+					break
+				}
+
+				left++
+			}
+
+			if spent := perMin - left; spent != tc.wantSpent {
+				t.Errorf("AllowN(%d) spent %d tokens, want %d", tc.n, spent, tc.wantSpent)
+			}
+		})
+	}
+}
+
+// TestAllowGlobalN_ChargesNTokens mirrors TestAllowN_ChargesNTokens on the
+// application-wide bucket.
+func TestAllowGlobalN_ChargesNTokens(t *testing.T) {
+	t.Parallel()
+
+	clock := newFakeClock()
+	l := New(60, 6, WithGlobal(5))
+	l.now = clock.Now
+
+	if ok, _ := l.AllowGlobalN(3); !ok {
+		t.Fatal("3-token global call rejected on a full bucket")
+	}
+
+	ok, retry := l.AllowGlobalN(3)
+	if ok {
+		t.Fatal("3-token global call allowed with 2 tokens left")
+	}
+
+	// 5 per minute refills one token every 12 s; one is missing.
+	if retry != 12*time.Second {
+		t.Fatalf("retryAfter = %v, want 12s", retry)
+	}
+
+	for i := range 2 {
+		if ok, _ := l.AllowGlobal(); !ok {
+			t.Fatalf("1-token global call %d rejected: the refused call spent tokens", i)
+		}
+	}
+
+	if ok, _ := l.AllowGlobal(); ok {
+		t.Fatal("global call allowed past 5 tokens")
+	}
+}
+
 func TestAllowGlobal_UnconfiguredAlwaysAllows(t *testing.T) {
 	t.Parallel()
 

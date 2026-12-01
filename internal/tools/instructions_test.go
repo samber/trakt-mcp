@@ -9,7 +9,7 @@ import (
 
 // toolNameInText matches the snake_case words of the server instructions
 // that look like tool names: a known verb prefix, then at least one part.
-var toolNameInText = regexp.MustCompile(`\b(?:add|cancel|checkin|create|delete|get|hide|list|remove|reorder|reset|search|undo|unhide|update)(?:_[a-z]+)+\b|\bcheckin\b|\bsearch\b`)
+var toolNameInText = regexp.MustCompile(`\b(?:add|cancel|checkin|create|delete|get|hide|list|remove|reorder|reset|search|undo|unhide|update|what)(?:_[a-z]+)+\b|\bcheckin\b|\bsearch\b`)
 
 // TestInstructionsNameOnlyRegisteredTools keeps the routing rules of the
 // server instructions in step with the registry: a renamed or removed tool

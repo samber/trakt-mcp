@@ -125,27 +125,42 @@ func (l *Limiter) entryLocked(userID string, now time.Time) *entry {
 // Allow takes one token from the user's read or write bucket. When the bucket
 // is empty it consumes nothing and returns the delay until the next token.
 func (l *Limiter) Allow(userID string, write bool) (ok bool, retryAfter time.Duration) {
+	return l.AllowN(userID, write, 1)
+}
+
+// AllowN takes n tokens from the user's read or write bucket: a tool making n
+// Trakt calls pays for each. When fewer than n tokens are available it
+// consumes nothing and returns the delay until n are. n below 1 counts as 1;
+// n above the bucket's burst is capped to the burst, so a small configured
+// rate slows such a call down instead of refusing it forever.
+func (l *Limiter) AllowN(userID string, write bool, n int) (ok bool, retryAfter time.Duration) {
 	l.mu.Lock()
 	e := l.entryLocked(userID, l.now())
 	l.mu.Unlock()
 
-	bucket := e.reads
+	bucket, burst := e.reads, l.readBurst
 	if write {
-		bucket = e.writes
+		bucket, burst = e.writes, l.writeBurst
 	}
 
 	e.bucketMu.Lock()
 	defer e.bucketMu.Unlock()
 
-	return l.take(bucket)
+	return l.take(bucket, tokens(n, burst))
 }
 
 // AllowGlobal takes one token from the application-wide bucket. When the
 // bucket is empty it consumes nothing and returns the delay until the next
-// token. Without WithGlobal it always allows. Callers charge one token per
-// tool call: the Trakt client's retries (after a 401 or a 5xx) are extra
-// upstream requests this bucket does not count.
+// token. Without WithGlobal it always allows.
 func (l *Limiter) AllowGlobal() (ok bool, retryAfter time.Duration) {
+	return l.AllowGlobalN(1)
+}
+
+// AllowGlobalN takes n tokens from the application-wide bucket, with the same
+// rules for n as AllowN. Without WithGlobal it always allows. Callers charge
+// one token per Trakt call a tool makes: the Trakt client's retries (after a
+// 401 or a 5xx) are extra upstream requests this bucket does not count.
+func (l *Limiter) AllowGlobalN(n int) (ok bool, retryAfter time.Duration) {
 	if l.global == nil {
 		return true, 0
 	}
@@ -153,17 +168,25 @@ func (l *Limiter) AllowGlobal() (ok bool, retryAfter time.Duration) {
 	l.globalMu.Lock()
 	defer l.globalMu.Unlock()
 
-	return l.take(l.global)
+	return l.take(l.global, tokens(n, l.globalBurst))
 }
 
-// take reserves one token from bucket, or cancels the reservation and returns
-// the wait when none is available. Callers must hold the bucket's mutex.
-func (l *Limiter) take(bucket *rate.Limiter) (ok bool, retryAfter time.Duration) {
+// tokens bounds a requested token count to [1, burst]: rate.Limiter never
+// grants more than burst at once, so an uncapped n > burst would be refused
+// on every call.
+func tokens(n, burst int) int {
+	return min(max(n, 1), burst)
+}
+
+// take reserves n tokens from bucket, or cancels the reservation and returns
+// the wait when they are not available. n must be in [1, burst]. Callers must
+// hold the bucket's mutex.
+func (l *Limiter) take(bucket *rate.Limiter, n int) (ok bool, retryAfter time.Duration) {
 	// now is read inside the critical section so reservations stay in time order.
 	now := l.now()
-	// A reservation always succeeds for n=1 because burst >= 1; it reports the
-	// wait, and cancelling it returns the token so rejections stay free.
-	r := bucket.ReserveN(now, 1)
+	// A reservation always succeeds for n <= burst; it reports the wait, and
+	// cancelling it returns the tokens so rejections stay free.
+	r := bucket.ReserveN(now, n)
 
 	delay := r.DelayFrom(now)
 	if delay == 0 {
