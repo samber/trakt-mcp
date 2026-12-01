@@ -18,6 +18,7 @@
 - `internal/limits`: per-user read/write token buckets (burst = per-minute count), global Trakt budget bucket, per-user write lock.
 - `internal/oauth`: authorization server: metadata, CIMD, DCR, consent, Trakt callback (`/oauth/trakt/callback`), token, revoke. HTML in `templates/`.
   - `jwks.go`: SSRF-guarded, cached fetcher of the key sets that verify `private_key_jwt` assertions; fosite's default fetcher is never used.
+  - `flow.go` `checkAuthorizeShape`: refuses a repeated or oversized authorization parameter before anything is stored.
   - `provider.go` `providerClient` delegates the `fosite.OpenIDConnectClient` methods; without that fosite refuses `private_key_jwt`.
 - `internal/obs`: Prometheus metrics (namespace `trakt_mcp`), per-call tool logging.
 - `internal/store`: SQLite store, embedded migrations (`migrations/*.sql`), fosite storage, replay table for client assertions (`jti`), users and encrypted Trakt tokens. `Open` refuses, before migrating, a database recording a migration this binary does not embed (`ErrUnknownMigration`); such a file is never deleted.
