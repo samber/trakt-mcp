@@ -555,3 +555,6 @@ func offlineDeps() Deps {
 func trendingArgs(extra map[string]any) map[string]any {
 	return merge(typeArg(typeMovie), extra)
 }
+
+// typeArg builds the arguments of a tool whose only argument is type.
+func typeArg(v string) map[string]any { return map[string]any{fieldType: v} }

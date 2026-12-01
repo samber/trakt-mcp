@@ -676,78 +676,6 @@ func (e GetCalendarsStreamingParamsTarget) Valid() bool {
 	}
 }
 
-// Defines values for GetCertificationsListParamsType.
-const (
-	GetCertificationsListParamsTypeMovies GetCertificationsListParamsType = "movies"
-	GetCertificationsListParamsTypeShows  GetCertificationsListParamsType = "shows"
-)
-
-// Valid indicates whether the value is a known member of the GetCertificationsListParamsType enum.
-func (e GetCertificationsListParamsType) Valid() bool {
-	switch e {
-	case GetCertificationsListParamsTypeMovies:
-		return true
-	case GetCertificationsListParamsTypeShows:
-		return true
-	default:
-		return false
-	}
-}
-
-// Defines values for GetCountriesListParamsType.
-const (
-	GetCountriesListParamsTypeMovies GetCountriesListParamsType = "movies"
-	GetCountriesListParamsTypeShows  GetCountriesListParamsType = "shows"
-)
-
-// Valid indicates whether the value is a known member of the GetCountriesListParamsType enum.
-func (e GetCountriesListParamsType) Valid() bool {
-	switch e {
-	case GetCountriesListParamsTypeMovies:
-		return true
-	case GetCountriesListParamsTypeShows:
-		return true
-	default:
-		return false
-	}
-}
-
-// Defines values for GetGenresListParamsType.
-const (
-	GetGenresListParamsTypeMovies GetGenresListParamsType = "movies"
-	GetGenresListParamsTypeShows  GetGenresListParamsType = "shows"
-)
-
-// Valid indicates whether the value is a known member of the GetGenresListParamsType enum.
-func (e GetGenresListParamsType) Valid() bool {
-	switch e {
-	case GetGenresListParamsTypeMovies:
-		return true
-	case GetGenresListParamsTypeShows:
-		return true
-	default:
-		return false
-	}
-}
-
-// Defines values for GetLanguagesListParamsType.
-const (
-	GetLanguagesListParamsTypeMovies GetLanguagesListParamsType = "movies"
-	GetLanguagesListParamsTypeShows  GetLanguagesListParamsType = "shows"
-)
-
-// Valid indicates whether the value is a known member of the GetLanguagesListParamsType enum.
-func (e GetLanguagesListParamsType) Valid() bool {
-	switch e {
-	case GetLanguagesListParamsTypeMovies:
-		return true
-	case GetLanguagesListParamsTypeShows:
-		return true
-	default:
-		return false
-	}
-}
-
 // Defines values for GetListsPopularParamsWatchnow.
 const (
 	GetListsPopularParamsWatchnowAny              GetListsPopularParamsWatchnow = "any"
@@ -6727,120 +6655,6 @@ func (e GetSyncCollectionAll200JSONResponseBody2Type) Valid() bool {
 	}
 }
 
-// Defines values for GetSyncProgressPlayback200JSONResponseBodyEpisodeEpisodeType.
-const (
-	GetSyncProgressPlayback200JSONResponseBodyEpisodeEpisodeTypeMidSeasonFinale   GetSyncProgressPlayback200JSONResponseBodyEpisodeEpisodeType = "mid_season_finale"
-	GetSyncProgressPlayback200JSONResponseBodyEpisodeEpisodeTypeMidSeasonPremiere GetSyncProgressPlayback200JSONResponseBodyEpisodeEpisodeType = "mid_season_premiere"
-	GetSyncProgressPlayback200JSONResponseBodyEpisodeEpisodeTypeSeasonFinale      GetSyncProgressPlayback200JSONResponseBodyEpisodeEpisodeType = "season_finale"
-	GetSyncProgressPlayback200JSONResponseBodyEpisodeEpisodeTypeSeasonPremiere    GetSyncProgressPlayback200JSONResponseBodyEpisodeEpisodeType = "season_premiere"
-	GetSyncProgressPlayback200JSONResponseBodyEpisodeEpisodeTypeSeriesFinale      GetSyncProgressPlayback200JSONResponseBodyEpisodeEpisodeType = "series_finale"
-	GetSyncProgressPlayback200JSONResponseBodyEpisodeEpisodeTypeSeriesPremiere    GetSyncProgressPlayback200JSONResponseBodyEpisodeEpisodeType = "series_premiere"
-	GetSyncProgressPlayback200JSONResponseBodyEpisodeEpisodeTypeStandard          GetSyncProgressPlayback200JSONResponseBodyEpisodeEpisodeType = "standard"
-)
-
-// Valid indicates whether the value is a known member of the GetSyncProgressPlayback200JSONResponseBodyEpisodeEpisodeType enum.
-func (e GetSyncProgressPlayback200JSONResponseBodyEpisodeEpisodeType) Valid() bool {
-	switch e {
-	case GetSyncProgressPlayback200JSONResponseBodyEpisodeEpisodeTypeMidSeasonFinale:
-		return true
-	case GetSyncProgressPlayback200JSONResponseBodyEpisodeEpisodeTypeMidSeasonPremiere:
-		return true
-	case GetSyncProgressPlayback200JSONResponseBodyEpisodeEpisodeTypeSeasonFinale:
-		return true
-	case GetSyncProgressPlayback200JSONResponseBodyEpisodeEpisodeTypeSeasonPremiere:
-		return true
-	case GetSyncProgressPlayback200JSONResponseBodyEpisodeEpisodeTypeSeriesFinale:
-		return true
-	case GetSyncProgressPlayback200JSONResponseBodyEpisodeEpisodeTypeSeriesPremiere:
-		return true
-	case GetSyncProgressPlayback200JSONResponseBodyEpisodeEpisodeTypeStandard:
-		return true
-	default:
-		return false
-	}
-}
-
-// Defines values for GetSyncProgressPlayback200JSONResponseBodyType.
-const (
-	GetSyncProgressPlayback200JSONResponseBodyTypeEpisode GetSyncProgressPlayback200JSONResponseBodyType = "episode"
-	GetSyncProgressPlayback200JSONResponseBodyTypeMovie   GetSyncProgressPlayback200JSONResponseBodyType = "movie"
-)
-
-// Valid indicates whether the value is a known member of the GetSyncProgressPlayback200JSONResponseBodyType enum.
-func (e GetSyncProgressPlayback200JSONResponseBodyType) Valid() bool {
-	switch e {
-	case GetSyncProgressPlayback200JSONResponseBodyTypeEpisode:
-		return true
-	case GetSyncProgressPlayback200JSONResponseBodyTypeMovie:
-		return true
-	default:
-		return false
-	}
-}
-
-// Defines values for GetSyncProgressEpisodes200JSONResponseBodyEpisodeEpisodeType.
-const (
-	GetSyncProgressEpisodes200JSONResponseBodyEpisodeEpisodeTypeMidSeasonFinale   GetSyncProgressEpisodes200JSONResponseBodyEpisodeEpisodeType = "mid_season_finale"
-	GetSyncProgressEpisodes200JSONResponseBodyEpisodeEpisodeTypeMidSeasonPremiere GetSyncProgressEpisodes200JSONResponseBodyEpisodeEpisodeType = "mid_season_premiere"
-	GetSyncProgressEpisodes200JSONResponseBodyEpisodeEpisodeTypeSeasonFinale      GetSyncProgressEpisodes200JSONResponseBodyEpisodeEpisodeType = "season_finale"
-	GetSyncProgressEpisodes200JSONResponseBodyEpisodeEpisodeTypeSeasonPremiere    GetSyncProgressEpisodes200JSONResponseBodyEpisodeEpisodeType = "season_premiere"
-	GetSyncProgressEpisodes200JSONResponseBodyEpisodeEpisodeTypeSeriesFinale      GetSyncProgressEpisodes200JSONResponseBodyEpisodeEpisodeType = "series_finale"
-	GetSyncProgressEpisodes200JSONResponseBodyEpisodeEpisodeTypeSeriesPremiere    GetSyncProgressEpisodes200JSONResponseBodyEpisodeEpisodeType = "series_premiere"
-	GetSyncProgressEpisodes200JSONResponseBodyEpisodeEpisodeTypeStandard          GetSyncProgressEpisodes200JSONResponseBodyEpisodeEpisodeType = "standard"
-)
-
-// Valid indicates whether the value is a known member of the GetSyncProgressEpisodes200JSONResponseBodyEpisodeEpisodeType enum.
-func (e GetSyncProgressEpisodes200JSONResponseBodyEpisodeEpisodeType) Valid() bool {
-	switch e {
-	case GetSyncProgressEpisodes200JSONResponseBodyEpisodeEpisodeTypeMidSeasonFinale:
-		return true
-	case GetSyncProgressEpisodes200JSONResponseBodyEpisodeEpisodeTypeMidSeasonPremiere:
-		return true
-	case GetSyncProgressEpisodes200JSONResponseBodyEpisodeEpisodeTypeSeasonFinale:
-		return true
-	case GetSyncProgressEpisodes200JSONResponseBodyEpisodeEpisodeTypeSeasonPremiere:
-		return true
-	case GetSyncProgressEpisodes200JSONResponseBodyEpisodeEpisodeTypeSeriesFinale:
-		return true
-	case GetSyncProgressEpisodes200JSONResponseBodyEpisodeEpisodeTypeSeriesPremiere:
-		return true
-	case GetSyncProgressEpisodes200JSONResponseBodyEpisodeEpisodeTypeStandard:
-		return true
-	default:
-		return false
-	}
-}
-
-// Defines values for GetSyncProgressEpisodes200JSONResponseBodyType.
-const (
-	GetSyncProgressEpisodes200JSONResponseBodyTypeEpisode GetSyncProgressEpisodes200JSONResponseBodyType = "episode"
-)
-
-// Valid indicates whether the value is a known member of the GetSyncProgressEpisodes200JSONResponseBodyType enum.
-func (e GetSyncProgressEpisodes200JSONResponseBodyType) Valid() bool {
-	switch e {
-	case GetSyncProgressEpisodes200JSONResponseBodyTypeEpisode:
-		return true
-	default:
-		return false
-	}
-}
-
-// Defines values for GetSyncProgressMovies200JSONResponseBodyType.
-const (
-	GetSyncProgressMovies200JSONResponseBodyTypeMovie GetSyncProgressMovies200JSONResponseBodyType = "movie"
-)
-
-// Valid indicates whether the value is a known member of the GetSyncProgressMovies200JSONResponseBodyType enum.
-func (e GetSyncProgressMovies200JSONResponseBodyType) Valid() bool {
-	switch e {
-	case GetSyncProgressMovies200JSONResponseBodyTypeMovie:
-		return true
-	default:
-		return false
-	}
-}
-
 // Defines values for GetSyncProgressUpNextStandardParamsSortHow.
 const (
 	GetSyncProgressUpNextStandardParamsSortHowAsc  GetSyncProgressUpNextStandardParamsSortHow = "asc"
@@ -8135,32 +7949,6 @@ type GetCalendarsStreamingParamsWatchnow string
 // GetCalendarsStreamingParamsTarget defines parameters for GetCalendarsStreaming.
 type GetCalendarsStreamingParamsTarget string
 
-// GetCertificationsListParamsType defines parameters for GetCertificationsList.
-type GetCertificationsListParamsType string
-
-// GetCertificationsList200JSONResponseBody0 defines parameters for GetCertificationsList.
-type GetCertificationsList200JSONResponseBody0 struct {
-	Us []struct {
-		Description string `json:"description"`
-		Name        string `json:"name"`
-		Slug        string `json:"slug"`
-	} `json:"us"`
-}
-
-// GetCertificationsList200JSONResponseBody1 defines parameters for GetCertificationsList.
-type GetCertificationsList200JSONResponseBody1 struct {
-	Us []struct {
-		Description string `json:"description"`
-		Name        string `json:"name"`
-		Slug        string `json:"slug"`
-	} `json:"us"`
-}
-
-// GetCertificationsList200JSONResponseBody defines parameters for GetCertificationsList.
-type GetCertificationsList200JSONResponseBody struct {
-	union json.RawMessage
-}
-
 // PostCheckinStartJSONBody defines parameters for PostCheckinStart.
 type PostCheckinStartJSONBody struct {
 	union json.RawMessage
@@ -8654,21 +8442,6 @@ type GetCommentsRepliesParams struct {
 	// Limit The number of items per page. Defaults and maximums vary by endpoint. When pagination parameters are omitted, a low default limit is applied (often 10). When a limit is provided, it is capped at the endpoint maximum (often 250); higher values are clamped rather than rejected.
 	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
 }
-
-// GetCountriesListParamsType defines parameters for GetCountriesList.
-type GetCountriesListParamsType string
-
-// GetGenresListParams defines parameters for GetGenresList.
-type GetGenresListParams struct {
-	// Extended Extended information to include in the response.
-	Extended *string `form:"extended,omitempty" json:"extended,omitempty"`
-}
-
-// GetGenresListParamsType defines parameters for GetGenresList.
-type GetGenresListParamsType string
-
-// GetLanguagesListParamsType defines parameters for GetLanguagesList.
-type GetLanguagesListParamsType string
 
 // GetListsPopularParams defines parameters for GetListsPopular.
 type GetListsPopularParams struct {
@@ -9716,18 +9489,6 @@ type GetMoviesReleases200JSONResponseBody_Item struct {
 	ReleaseDate          string                 `json:"release_date"`
 	ReleaseType          *string                `json:"release_type,omitempty"`
 	AdditionalProperties map[string]interface{} `json:"-"`
-}
-
-// GetMoviesTranslationsParams defines parameters for GetMoviesTranslations.
-type GetMoviesTranslationsParams struct {
-	// Language Filter translations to a 2 character language code
-	Language *string `form:"language,omitempty" json:"language,omitempty"`
-}
-
-// GetMoviesWatchingParams defines parameters for GetMoviesWatching.
-type GetMoviesWatchingParams struct {
-	// Extended Extended information to include in the response.
-	Extended *string `form:"extended,omitempty" json:"extended,omitempty"`
 }
 
 // GetMoviesWatchnowParams defines parameters for GetMoviesWatchnow.
@@ -10941,18 +10702,6 @@ type GetShowsEpisodeRatingsParams struct {
 // GetShowsEpisodeRatingsParamsExtended defines parameters for GetShowsEpisodeRatings.
 type GetShowsEpisodeRatingsParamsExtended string
 
-// GetShowsEpisodeTranslationsParams defines parameters for GetShowsEpisodeTranslations.
-type GetShowsEpisodeTranslationsParams struct {
-	// Language Filter translations to a 2 character language code
-	Language *string `form:"language,omitempty" json:"language,omitempty"`
-}
-
-// GetShowsEpisodeWatchingParams defines parameters for GetShowsEpisodeWatching.
-type GetShowsEpisodeWatchingParams struct {
-	// Extended Extended information to include in the response.
-	Extended *string `form:"extended,omitempty" json:"extended,omitempty"`
-}
-
 // GetShowsEpisodeWatchnowParams defines parameters for GetShowsEpisodeWatchnow.
 type GetShowsEpisodeWatchnowParams struct {
 	Links *string `form:"links,omitempty" json:"links,omitempty"`
@@ -11002,30 +10751,6 @@ type GetShowsSeasonRatingsParams struct {
 
 // GetShowsSeasonRatingsParamsExtended defines parameters for GetShowsSeasonRatings.
 type GetShowsSeasonRatingsParamsExtended string
-
-// GetShowsSeasonTranslationsParams defines parameters for GetShowsSeasonTranslations.
-type GetShowsSeasonTranslationsParams struct {
-	// Language Filter translations to a 2 character language code
-	Language *string `form:"language,omitempty" json:"language,omitempty"`
-}
-
-// GetShowsSeasonWatchingParams defines parameters for GetShowsSeasonWatching.
-type GetShowsSeasonWatchingParams struct {
-	// Extended Extended information to include in the response.
-	Extended *string `form:"extended,omitempty" json:"extended,omitempty"`
-}
-
-// GetShowsTranslationsParams defines parameters for GetShowsTranslations.
-type GetShowsTranslationsParams struct {
-	// Language Filter translations to a 2 character language code
-	Language *string `form:"language,omitempty" json:"language,omitempty"`
-}
-
-// GetShowsWatchingParams defines parameters for GetShowsWatching.
-type GetShowsWatchingParams struct {
-	// Extended Extended information to include in the response.
-	Extended *string `form:"extended,omitempty" json:"extended,omitempty"`
-}
 
 // GetShowsWatchnowParams defines parameters for GetShowsWatchnow.
 type GetShowsWatchnowParams struct {
@@ -14887,75 +14612,6 @@ type GetSyncHistoryGet200JSONResponseBody_Item struct {
 	WatchedAt            string                 `json:"watched_at"`
 	AdditionalProperties map[string]interface{} `json:"-"`
 }
-
-// GetSyncProgressPlaybackParams defines parameters for GetSyncProgressPlayback.
-type GetSyncProgressPlaybackParams struct {
-	// Extended Extended information to include in the response.
-	Extended *string `form:"extended,omitempty" json:"extended,omitempty"`
-
-	// Page The page number to retrieve
-	Page *int `form:"page,omitempty" json:"page,omitempty"`
-
-	// Limit The number of items per page. Defaults and maximums vary by endpoint. When pagination parameters are omitted, a low default limit is applied (often 10). When a limit is provided, it is capped at the endpoint maximum (often 250); higher values are clamped rather than rejected.
-	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
-
-	// StartAt Start date for the range. Must be formatted as "YYYY-MM-DD".
-	StartAt *string `form:"start_at,omitempty" json:"start_at,omitempty"`
-
-	// EndAt End date for the range. Must be formatted as "YYYY-MM-DD".
-	EndAt *string `form:"end_at,omitempty" json:"end_at,omitempty"`
-}
-
-// GetSyncProgressPlayback200JSONResponseBodyEpisodeEpisodeType defines parameters for GetSyncProgressPlayback.
-type GetSyncProgressPlayback200JSONResponseBodyEpisodeEpisodeType string
-
-// GetSyncProgressPlayback200JSONResponseBodyType defines parameters for GetSyncProgressPlayback.
-type GetSyncProgressPlayback200JSONResponseBodyType string
-
-// GetSyncProgressEpisodesParams defines parameters for GetSyncProgressEpisodes.
-type GetSyncProgressEpisodesParams struct {
-	// Extended Extended information to include in the response.
-	Extended *string `form:"extended,omitempty" json:"extended,omitempty"`
-
-	// Page The page number to retrieve
-	Page *int `form:"page,omitempty" json:"page,omitempty"`
-
-	// Limit The number of items per page. Defaults and maximums vary by endpoint. When pagination parameters are omitted, a low default limit is applied (often 10). When a limit is provided, it is capped at the endpoint maximum (often 250); higher values are clamped rather than rejected.
-	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
-
-	// StartAt Start date for the range. Must be formatted as "YYYY-MM-DD".
-	StartAt *string `form:"start_at,omitempty" json:"start_at,omitempty"`
-
-	// EndAt End date for the range. Must be formatted as "YYYY-MM-DD".
-	EndAt *string `form:"end_at,omitempty" json:"end_at,omitempty"`
-}
-
-// GetSyncProgressEpisodes200JSONResponseBodyEpisodeEpisodeType defines parameters for GetSyncProgressEpisodes.
-type GetSyncProgressEpisodes200JSONResponseBodyEpisodeEpisodeType string
-
-// GetSyncProgressEpisodes200JSONResponseBodyType defines parameters for GetSyncProgressEpisodes.
-type GetSyncProgressEpisodes200JSONResponseBodyType string
-
-// GetSyncProgressMoviesParams defines parameters for GetSyncProgressMovies.
-type GetSyncProgressMoviesParams struct {
-	// Extended Extended information to include in the response.
-	Extended *string `form:"extended,omitempty" json:"extended,omitempty"`
-
-	// Page The page number to retrieve
-	Page *int `form:"page,omitempty" json:"page,omitempty"`
-
-	// Limit The number of items per page. Defaults and maximums vary by endpoint. When pagination parameters are omitted, a low default limit is applied (often 10). When a limit is provided, it is capped at the endpoint maximum (often 250); higher values are clamped rather than rejected.
-	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
-
-	// StartAt Start date for the range. Must be formatted as "YYYY-MM-DD".
-	StartAt *string `form:"start_at,omitempty" json:"start_at,omitempty"`
-
-	// EndAt End date for the range. Must be formatted as "YYYY-MM-DD".
-	EndAt *string `form:"end_at,omitempty" json:"end_at,omitempty"`
-}
-
-// GetSyncProgressMovies200JSONResponseBodyType defines parameters for GetSyncProgressMovies.
-type GetSyncProgressMovies200JSONResponseBodyType string
 
 // GetSyncProgressUpNextStandardParams defines parameters for GetSyncProgressUpNextStandard.
 type GetSyncProgressUpNextStandardParams struct {
@@ -22874,68 +22530,6 @@ func (a GetUsersNotes200JSONResponseBody_Note) MarshalJSON() ([]byte, error) {
 		}
 	}
 	return json.Marshal(object)
-}
-
-// AsGetCertificationsList200JSONResponseBody0 returns the union data inside the GetCertificationsList200JSONResponseBody as a GetCertificationsList200JSONResponseBody0
-func (t GetCertificationsList200JSONResponseBody) AsGetCertificationsList200JSONResponseBody0() (GetCertificationsList200JSONResponseBody0, error) {
-	var body GetCertificationsList200JSONResponseBody0
-	err := json.Unmarshal(t.union, &body)
-	return body, err
-}
-
-// FromGetCertificationsList200JSONResponseBody0 overwrites any union data inside the GetCertificationsList200JSONResponseBody as the provided GetCertificationsList200JSONResponseBody0
-func (t *GetCertificationsList200JSONResponseBody) FromGetCertificationsList200JSONResponseBody0(v GetCertificationsList200JSONResponseBody0) error {
-	b, err := json.Marshal(v)
-	t.union = b
-	return err
-}
-
-// MergeGetCertificationsList200JSONResponseBody0 performs a merge with any union data inside the GetCertificationsList200JSONResponseBody, using the provided GetCertificationsList200JSONResponseBody0
-func (t *GetCertificationsList200JSONResponseBody) MergeGetCertificationsList200JSONResponseBody0(v GetCertificationsList200JSONResponseBody0) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-
-	merged, err := runtime.JSONMerge(t.union, b)
-	t.union = merged
-	return err
-}
-
-// AsGetCertificationsList200JSONResponseBody1 returns the union data inside the GetCertificationsList200JSONResponseBody as a GetCertificationsList200JSONResponseBody1
-func (t GetCertificationsList200JSONResponseBody) AsGetCertificationsList200JSONResponseBody1() (GetCertificationsList200JSONResponseBody1, error) {
-	var body GetCertificationsList200JSONResponseBody1
-	err := json.Unmarshal(t.union, &body)
-	return body, err
-}
-
-// FromGetCertificationsList200JSONResponseBody1 overwrites any union data inside the GetCertificationsList200JSONResponseBody as the provided GetCertificationsList200JSONResponseBody1
-func (t *GetCertificationsList200JSONResponseBody) FromGetCertificationsList200JSONResponseBody1(v GetCertificationsList200JSONResponseBody1) error {
-	b, err := json.Marshal(v)
-	t.union = b
-	return err
-}
-
-// MergeGetCertificationsList200JSONResponseBody1 performs a merge with any union data inside the GetCertificationsList200JSONResponseBody, using the provided GetCertificationsList200JSONResponseBody1
-func (t *GetCertificationsList200JSONResponseBody) MergeGetCertificationsList200JSONResponseBody1(v GetCertificationsList200JSONResponseBody1) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-
-	merged, err := runtime.JSONMerge(t.union, b)
-	t.union = merged
-	return err
-}
-
-func (t GetCertificationsList200JSONResponseBody) MarshalJSON() ([]byte, error) {
-	b, err := t.union.MarshalJSON()
-	return b, err
-}
-
-func (t *GetCertificationsList200JSONResponseBody) UnmarshalJSON(b []byte) error {
-	err := t.union.UnmarshalJSON(b)
-	return err
 }
 
 // AsPostCheckinStartJSONBody0 returns the union data inside the PostCheckinStartJSONBody as a PostCheckinStartJSONBody0
@@ -37384,13 +36978,6 @@ type ClientInterface interface {
 	// Corresponds with GET /calendars/{target}/streaming/{start_date}/{days} (the `GetCalendarsStreaming` operationId).
 	GetCalendarsStreaming(ctx context.Context, target GetCalendarsStreamingParamsTarget, startDate string, days int, params *GetCalendarsStreamingParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// GetCertificationsList Get certifications
-	//
-	// Get a list of all certifications, including names, slugs, and descriptions.
-	//
-	// Corresponds with GET /certifications/{type} (the `GetCertificationsList` operationId).
-	GetCertificationsList(ctx context.Context, pType GetCertificationsListParamsType, reqEditors ...RequestEditorFn) (*http.Response, error)
-
 	// DeleteCheckinDelete Delete any active checkins
 	//
 	// #### 🔒 OAuth Required
@@ -37476,31 +37063,6 @@ type ClientInterface interface {
 	//
 	// Corresponds with GET /comments/{id}/replies (the `GetCommentsReplies` operationId).
 	GetCommentsReplies(ctx context.Context, id string, params *GetCommentsRepliesParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// GetCountriesList Get countries
-	//
-	// Get a list of all countries, including names and codes.
-	//
-	// Corresponds with GET /countries/{type} (the `GetCountriesList` operationId).
-	GetCountriesList(ctx context.Context, pType GetCountriesListParamsType, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// GetGenresList Get genres
-	//
-	// Get a list of all genres, including names and slugs.
-	//
-	// #### Subgenres
-	//
-	// Send `?extended=subgenres` to get a list of subgenres for each genre. You can get more creative with advanced filters by using the subgenres in your app.
-	//
-	// Corresponds with GET /genres/{type} (the `GetGenresList` operationId).
-	GetGenresList(ctx context.Context, pType GetGenresListParamsType, params *GetGenresListParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// GetLanguagesList Get languages
-	//
-	// Get a list of all languages, including names and codes.
-	//
-	// Corresponds with GET /languages/{type} (the `GetLanguagesList` operationId).
-	GetLanguagesList(ctx context.Context, pType GetLanguagesListParamsType, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// GetListsPopular Get popular lists
 	//
@@ -37625,13 +37187,6 @@ type ClientInterface interface {
 	// Corresponds with GET /movies/{id} (the `GetMoviesSummary` operationId).
 	GetMoviesSummary(ctx context.Context, id string, params *GetMoviesSummaryParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// GetMoviesAliases Get all movie aliases
-	//
-	// Returns all title aliases for a movie. Includes localized and alternate titles when available.
-	//
-	// Corresponds with GET /movies/{id}/aliases (the `GetMoviesAliases` operationId).
-	GetMoviesAliases(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
-
 	// GetMoviesComments Get all movie comments
 	//
 	// #### 🔓 OAuth Optional 📄 Pagination 😁 Emojis
@@ -37705,13 +37260,6 @@ type ClientInterface interface {
 	// Corresponds with GET /movies/{id}/studios (the `GetMoviesStudios` operationId).
 	GetMoviesStudios(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// GetMoviesTranslations Get all movie translations
-	//
-	// Returns all translations for a movie, including language, country, and translated values for title, tagline and overview. The `country` field can be used together with `language` to identify regional variants (for example `fr`/`fr` vs `fr`/`ca`). Use the optional `language` query param to filter to a single language.
-	//
-	// Corresponds with GET /movies/{id}/translations (the `GetMoviesTranslations` operationId).
-	GetMoviesTranslations(ctx context.Context, id string, params *GetMoviesTranslationsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
 	// GetMoviesVideos Get all videos
 	//
 	// #### ✨ Extended Info
@@ -37719,14 +37267,6 @@ type ClientInterface interface {
 	//
 	// Corresponds with GET /movies/{id}/videos (the `GetMoviesVideos` operationId).
 	GetMoviesVideos(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// GetMoviesWatching Get users watching right now
-	//
-	// #### ✨ Extended Info
-	// Returns all users watching this movie right now.
-	//
-	// Corresponds with GET /movies/{id}/watching (the `GetMoviesWatching` operationId).
-	GetMoviesWatching(ctx context.Context, id string, params *GetMoviesWatchingParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// GetMoviesWatchnow Get movie watch now sources
 	//
@@ -37737,13 +37277,6 @@ type ClientInterface interface {
 	//
 	// Corresponds with GET /movies/{id}/watchnow/{country} (the `GetMoviesWatchnow` operationId).
 	GetMoviesWatchnow(ctx context.Context, id string, country string, params *GetMoviesWatchnowParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// GetNetworksList Get networks
-	//
-	// Get a list of all TV networks, including names.
-	//
-	// Corresponds with GET /networks (the `GetNetworksList` operationId).
-	GetNetworksList(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// PostNotesCreateWithBody Add notes
 	//
@@ -38100,13 +37633,6 @@ type ClientInterface interface {
 	// Corresponds with GET /shows/{id} (the `GetShowsSummary` operationId).
 	GetShowsSummary(ctx context.Context, id string, params *GetShowsSummaryParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// GetShowsAliases Get all show aliases
-	//
-	// Returns all title aliases for a show. Includes localized and alternate titles when available.
-	//
-	// Corresponds with GET /shows/{id}/aliases (the `GetShowsAliases` operationId).
-	GetShowsAliases(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
-
 	// GetShowsCertifications Get all show certifications
 	//
 	// Returns all content certifications for a show as a flat list of `certification` and `country` pairs.
@@ -38350,13 +37876,6 @@ type ClientInterface interface {
 	// Corresponds with GET /shows/{id}/seasons/{season}/episodes/{episode}/stats (the `GetShowsEpisodeStats` operationId).
 	GetShowsEpisodeStats(ctx context.Context, id string, season int, episode int, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// GetShowsEpisodeTranslations Get all episode translations
-	//
-	// Returns all translations for an episode, including language, country, and translated values for title and overview. The `country` field can be used together with `language` to identify regional variants (for example `fr`/`fr` vs `fr`/`ca`). Use the optional `language` query param to filter to a single language.
-	//
-	// Corresponds with GET /shows/{id}/seasons/{season}/episodes/{episode}/translations (the `GetShowsEpisodeTranslations` operationId).
-	GetShowsEpisodeTranslations(ctx context.Context, id string, season int, episode int, params *GetShowsEpisodeTranslationsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
 	// GetShowsEpisodeVideos Get all videos
 	//
 	// #### ✨ Extended Info
@@ -38364,14 +37883,6 @@ type ClientInterface interface {
 	//
 	// Corresponds with GET /shows/{id}/seasons/{season}/episodes/{episode}/videos (the `GetShowsEpisodeVideos` operationId).
 	GetShowsEpisodeVideos(ctx context.Context, id string, season int, episode int, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// GetShowsEpisodeWatching Get users watching right now
-	//
-	// #### ✨ Extended Info
-	// Returns all users watching this episode right now.
-	//
-	// Corresponds with GET /shows/{id}/seasons/{season}/episodes/{episode}/watching (the `GetShowsEpisodeWatching` operationId).
-	GetShowsEpisodeWatching(ctx context.Context, id string, season int, episode int, params *GetShowsEpisodeWatchingParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// GetShowsEpisodeWatchnow Get episode watch now sources
 	//
@@ -38422,13 +37933,6 @@ type ClientInterface interface {
 	// Corresponds with GET /shows/{id}/seasons/{season}/stats (the `GetShowsSeasonStats` operationId).
 	GetShowsSeasonStats(ctx context.Context, id string, season int, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// GetShowsSeasonTranslations Get all season translations
-	//
-	// Returns all translations for a season, including language, country, and translated title and overview values. Use the optional `language` query param to filter to a single language.
-	//
-	// Corresponds with GET /shows/{id}/seasons/{season}/translations (the `GetShowsSeasonTranslations` operationId).
-	GetShowsSeasonTranslations(ctx context.Context, id string, season int, params *GetShowsSeasonTranslationsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
 	// GetShowsSeasonVideos Get all videos
 	//
 	// #### ✨ Extended Info
@@ -38436,14 +37940,6 @@ type ClientInterface interface {
 	//
 	// Corresponds with GET /shows/{id}/seasons/{season}/videos (the `GetShowsSeasonVideos` operationId).
 	GetShowsSeasonVideos(ctx context.Context, id string, season int, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// GetShowsSeasonWatching Get users watching right now
-	//
-	// #### ✨ Extended Info
-	// Returns all users watching this season right now.
-	//
-	// Corresponds with GET /shows/{id}/seasons/{season}/watching (the `GetShowsSeasonWatching` operationId).
-	GetShowsSeasonWatching(ctx context.Context, id string, season int, params *GetShowsSeasonWatchingParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// GetShowsStats Get show stats
 	//
@@ -38459,13 +37955,6 @@ type ClientInterface interface {
 	// Corresponds with GET /shows/{id}/studios (the `GetShowsStudios` operationId).
 	GetShowsStudios(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// GetShowsTranslations Get all show translations
-	//
-	// Returns all translations for a show, including language, country, and translated values for title, tagline and overview. The `country` field can be used together with `language` to identify regional variants (for example `fr`/`fr` vs `fr`/`ca`). Use the optional `language` query param to filter to a single language.
-	//
-	// Corresponds with GET /shows/{id}/translations (the `GetShowsTranslations` operationId).
-	GetShowsTranslations(ctx context.Context, id string, params *GetShowsTranslationsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
 	// GetShowsVideos Get all videos
 	//
 	// #### ✨ Extended Info
@@ -38473,14 +37962,6 @@ type ClientInterface interface {
 	//
 	// Corresponds with GET /shows/{id}/videos (the `GetShowsVideos` operationId).
 	GetShowsVideos(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// GetShowsWatching Get users watching right now
-	//
-	// #### ✨ Extended Info
-	// Returns all users watching this show right now.
-	//
-	// Corresponds with GET /shows/{id}/watching (the `GetShowsWatching` operationId).
-	GetShowsWatching(ctx context.Context, id string, params *GetShowsWatchingParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// GetShowsWatchnow Get show watch now sources
 	//
@@ -38882,46 +38363,6 @@ type ClientInterface interface {
 	//
 	// Corresponds with GET /sync/history/{type}/{id} (the `GetSyncHistoryGet` operationId).
 	GetSyncHistoryGet(ctx context.Context, pType string, id string, params *GetSyncHistoryGetParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// GetSyncProgressPlayback Get playback progress
-	//
-	// #### 🔒 OAuth Required 📄 Pagination Optional ✨ Extended Info
-	// Returns in-progress movie and episode playback items for the authenticated user, most recently paused first. Use `start_at` and `end_at` to filter on `paused_at` within a UTC datetime range.
-	//
-	// Discriminate on `type`: movie items carry `movie`, episode items carry `episode` and the parent `show`.
-	//
-	// Pagination is opt-in: without `page` or `limit` the whole set is returned and no `X-Pagination-*` headers are sent. Sending either paginates and adds the headers.
-	//
-	// Corresponds with GET /sync/playback (the `GetSyncProgressPlayback` operationId).
-	GetSyncProgressPlayback(ctx context.Context, params *GetSyncProgressPlaybackParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// GetSyncProgressEpisodes Get episode playback progress
-	//
-	// #### 🔒 OAuth Required 📄 Pagination Optional ✨ Extended Info
-	// Returns in-progress episode playback items for the authenticated user, most recently paused first. Each item carries the parent `show`. Use `start_at` and `end_at` to filter on `paused_at` within a UTC datetime range.
-	//
-	// Pagination is opt-in: without `page` or `limit` the whole set is returned and no `X-Pagination-*` headers are sent. Sending either paginates and adds the headers.
-	//
-	// Corresponds with GET /sync/playback/episodes (the `GetSyncProgressEpisodes` operationId).
-	GetSyncProgressEpisodes(ctx context.Context, params *GetSyncProgressEpisodesParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// GetSyncProgressMovies Get movie playback progress
-	//
-	// #### 🔒 OAuth Required 📄 Pagination Optional ✨ Extended Info
-	// Returns in-progress movie playback items for the authenticated user, most recently paused first. Use `start_at` and `end_at` to filter on `paused_at` within a UTC datetime range.
-	//
-	// Pagination is opt-in: without `page` or `limit` the whole set is returned and no `X-Pagination-*` headers are sent. Sending either paginates and adds the headers.
-	//
-	// Corresponds with GET /sync/playback/movies (the `GetSyncProgressMovies` operationId).
-	GetSyncProgressMovies(ctx context.Context, params *GetSyncProgressMoviesParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// DeleteSyncPlaybackItem Remove a playback item
-	//
-	// #### 🔒 OAuth Required
-	// Remove a playback item from a user's playback progress list. A `404` will be returned if the `id` is invalid.
-	//
-	// Corresponds with DELETE /sync/playback/{id} (the `DeleteSyncPlaybackItem` operationId).
-	DeleteSyncPlaybackItem(ctx context.Context, id int, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// GetSyncProgressUpNextStandard Get up next
 	//
@@ -39728,23 +39169,6 @@ func (c *Client) GetCalendarsStreaming(ctx context.Context, target GetCalendarsS
 	return c.Client.Do(req)
 }
 
-// GetCertificationsList Get certifications
-//
-// Get a list of all certifications, including names, slugs, and descriptions.
-//
-// Corresponds with GET /certifications/{type} (the `GetCertificationsList` operationId).
-func (c *Client) GetCertificationsList(ctx context.Context, pType GetCertificationsListParamsType, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewGetCertificationsListRequest(c.Server, pType)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
 // DeleteCheckinDelete Delete any active checkins
 //
 // #### 🔒 OAuth Required
@@ -39871,61 +39295,6 @@ func (c *Client) GetCommentsSummary(ctx context.Context, id string, reqEditors .
 // Corresponds with GET /comments/{id}/replies (the `GetCommentsReplies` operationId).
 func (c *Client) GetCommentsReplies(ctx context.Context, id string, params *GetCommentsRepliesParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewGetCommentsRepliesRequest(c.Server, id, params)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-// GetCountriesList Get countries
-//
-// Get a list of all countries, including names and codes.
-//
-// Corresponds with GET /countries/{type} (the `GetCountriesList` operationId).
-func (c *Client) GetCountriesList(ctx context.Context, pType GetCountriesListParamsType, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewGetCountriesListRequest(c.Server, pType)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-// GetGenresList Get genres
-//
-// Get a list of all genres, including names and slugs.
-//
-// #### Subgenres
-//
-// Send `?extended=subgenres` to get a list of subgenres for each genre. You can get more creative with advanced filters by using the subgenres in your app.
-//
-// Corresponds with GET /genres/{type} (the `GetGenresList` operationId).
-func (c *Client) GetGenresList(ctx context.Context, pType GetGenresListParamsType, params *GetGenresListParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewGetGenresListRequest(c.Server, pType, params)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-// GetLanguagesList Get languages
-//
-// Get a list of all languages, including names and codes.
-//
-// Corresponds with GET /languages/{type} (the `GetLanguagesList` operationId).
-func (c *Client) GetLanguagesList(ctx context.Context, pType GetLanguagesListParamsType, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewGetLanguagesListRequest(c.Server, pType)
 	if err != nil {
 		return nil, err
 	}
@@ -40199,23 +39568,6 @@ func (c *Client) GetMoviesSummary(ctx context.Context, id string, params *GetMov
 	return c.Client.Do(req)
 }
 
-// GetMoviesAliases Get all movie aliases
-//
-// Returns all title aliases for a movie. Includes localized and alternate titles when available.
-//
-// Corresponds with GET /movies/{id}/aliases (the `GetMoviesAliases` operationId).
-func (c *Client) GetMoviesAliases(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewGetMoviesAliasesRequest(c.Server, id)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
 // GetMoviesComments Get all movie comments
 //
 // #### 🔓 OAuth Optional 📄 Pagination 😁 Emojis
@@ -40369,23 +39721,6 @@ func (c *Client) GetMoviesStudios(ctx context.Context, id string, reqEditors ...
 	return c.Client.Do(req)
 }
 
-// GetMoviesTranslations Get all movie translations
-//
-// Returns all translations for a movie, including language, country, and translated values for title, tagline and overview. The `country` field can be used together with `language` to identify regional variants (for example `fr`/`fr` vs `fr`/`ca`). Use the optional `language` query param to filter to a single language.
-//
-// Corresponds with GET /movies/{id}/translations (the `GetMoviesTranslations` operationId).
-func (c *Client) GetMoviesTranslations(ctx context.Context, id string, params *GetMoviesTranslationsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewGetMoviesTranslationsRequest(c.Server, id, params)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
 // GetMoviesVideos Get all videos
 //
 // #### ✨ Extended Info
@@ -40394,24 +39729,6 @@ func (c *Client) GetMoviesTranslations(ctx context.Context, id string, params *G
 // Corresponds with GET /movies/{id}/videos (the `GetMoviesVideos` operationId).
 func (c *Client) GetMoviesVideos(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewGetMoviesVideosRequest(c.Server, id)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-// GetMoviesWatching Get users watching right now
-//
-// #### ✨ Extended Info
-// Returns all users watching this movie right now.
-//
-// Corresponds with GET /movies/{id}/watching (the `GetMoviesWatching` operationId).
-func (c *Client) GetMoviesWatching(ctx context.Context, id string, params *GetMoviesWatchingParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewGetMoviesWatchingRequest(c.Server, id, params)
 	if err != nil {
 		return nil, err
 	}
@@ -40432,23 +39749,6 @@ func (c *Client) GetMoviesWatching(ctx context.Context, id string, params *GetMo
 // Corresponds with GET /movies/{id}/watchnow/{country} (the `GetMoviesWatchnow` operationId).
 func (c *Client) GetMoviesWatchnow(ctx context.Context, id string, country string, params *GetMoviesWatchnowParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewGetMoviesWatchnowRequest(c.Server, id, country, params)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-// GetNetworksList Get networks
-//
-// Get a list of all TV networks, including names.
-//
-// Corresponds with GET /networks (the `GetNetworksList` operationId).
-func (c *Client) GetNetworksList(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewGetNetworksListRequest(c.Server)
 	if err != nil {
 		return nil, err
 	}
@@ -41084,23 +40384,6 @@ func (c *Client) GetShowsSummary(ctx context.Context, id string, params *GetShow
 	return c.Client.Do(req)
 }
 
-// GetShowsAliases Get all show aliases
-//
-// Returns all title aliases for a show. Includes localized and alternate titles when available.
-//
-// Corresponds with GET /shows/{id}/aliases (the `GetShowsAliases` operationId).
-func (c *Client) GetShowsAliases(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewGetShowsAliasesRequest(c.Server, id)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
 // GetShowsCertifications Get all show certifications
 //
 // Returns all content certifications for a show as a flat list of `certification` and `country` pairs.
@@ -41564,23 +40847,6 @@ func (c *Client) GetShowsEpisodeStats(ctx context.Context, id string, season int
 	return c.Client.Do(req)
 }
 
-// GetShowsEpisodeTranslations Get all episode translations
-//
-// Returns all translations for an episode, including language, country, and translated values for title and overview. The `country` field can be used together with `language` to identify regional variants (for example `fr`/`fr` vs `fr`/`ca`). Use the optional `language` query param to filter to a single language.
-//
-// Corresponds with GET /shows/{id}/seasons/{season}/episodes/{episode}/translations (the `GetShowsEpisodeTranslations` operationId).
-func (c *Client) GetShowsEpisodeTranslations(ctx context.Context, id string, season int, episode int, params *GetShowsEpisodeTranslationsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewGetShowsEpisodeTranslationsRequest(c.Server, id, season, episode, params)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
 // GetShowsEpisodeVideos Get all videos
 //
 // #### ✨ Extended Info
@@ -41589,24 +40855,6 @@ func (c *Client) GetShowsEpisodeTranslations(ctx context.Context, id string, sea
 // Corresponds with GET /shows/{id}/seasons/{season}/episodes/{episode}/videos (the `GetShowsEpisodeVideos` operationId).
 func (c *Client) GetShowsEpisodeVideos(ctx context.Context, id string, season int, episode int, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewGetShowsEpisodeVideosRequest(c.Server, id, season, episode)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-// GetShowsEpisodeWatching Get users watching right now
-//
-// #### ✨ Extended Info
-// Returns all users watching this episode right now.
-//
-// Corresponds with GET /shows/{id}/seasons/{season}/episodes/{episode}/watching (the `GetShowsEpisodeWatching` operationId).
-func (c *Client) GetShowsEpisodeWatching(ctx context.Context, id string, season int, episode int, params *GetShowsEpisodeWatchingParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewGetShowsEpisodeWatchingRequest(c.Server, id, season, episode, params)
 	if err != nil {
 		return nil, err
 	}
@@ -41726,23 +40974,6 @@ func (c *Client) GetShowsSeasonStats(ctx context.Context, id string, season int,
 	return c.Client.Do(req)
 }
 
-// GetShowsSeasonTranslations Get all season translations
-//
-// Returns all translations for a season, including language, country, and translated title and overview values. Use the optional `language` query param to filter to a single language.
-//
-// Corresponds with GET /shows/{id}/seasons/{season}/translations (the `GetShowsSeasonTranslations` operationId).
-func (c *Client) GetShowsSeasonTranslations(ctx context.Context, id string, season int, params *GetShowsSeasonTranslationsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewGetShowsSeasonTranslationsRequest(c.Server, id, season, params)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
 // GetShowsSeasonVideos Get all videos
 //
 // #### ✨ Extended Info
@@ -41751,24 +40982,6 @@ func (c *Client) GetShowsSeasonTranslations(ctx context.Context, id string, seas
 // Corresponds with GET /shows/{id}/seasons/{season}/videos (the `GetShowsSeasonVideos` operationId).
 func (c *Client) GetShowsSeasonVideos(ctx context.Context, id string, season int, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewGetShowsSeasonVideosRequest(c.Server, id, season)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-// GetShowsSeasonWatching Get users watching right now
-//
-// #### ✨ Extended Info
-// Returns all users watching this season right now.
-//
-// Corresponds with GET /shows/{id}/seasons/{season}/watching (the `GetShowsSeasonWatching` operationId).
-func (c *Client) GetShowsSeasonWatching(ctx context.Context, id string, season int, params *GetShowsSeasonWatchingParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewGetShowsSeasonWatchingRequest(c.Server, id, season, params)
 	if err != nil {
 		return nil, err
 	}
@@ -41813,23 +41026,6 @@ func (c *Client) GetShowsStudios(ctx context.Context, id string, reqEditors ...R
 	return c.Client.Do(req)
 }
 
-// GetShowsTranslations Get all show translations
-//
-// Returns all translations for a show, including language, country, and translated values for title, tagline and overview. The `country` field can be used together with `language` to identify regional variants (for example `fr`/`fr` vs `fr`/`ca`). Use the optional `language` query param to filter to a single language.
-//
-// Corresponds with GET /shows/{id}/translations (the `GetShowsTranslations` operationId).
-func (c *Client) GetShowsTranslations(ctx context.Context, id string, params *GetShowsTranslationsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewGetShowsTranslationsRequest(c.Server, id, params)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
 // GetShowsVideos Get all videos
 //
 // #### ✨ Extended Info
@@ -41838,24 +41034,6 @@ func (c *Client) GetShowsTranslations(ctx context.Context, id string, params *Ge
 // Corresponds with GET /shows/{id}/videos (the `GetShowsVideos` operationId).
 func (c *Client) GetShowsVideos(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewGetShowsVideosRequest(c.Server, id)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-// GetShowsWatching Get users watching right now
-//
-// #### ✨ Extended Info
-// Returns all users watching this show right now.
-//
-// Corresponds with GET /shows/{id}/watching (the `GetShowsWatching` operationId).
-func (c *Client) GetShowsWatching(ctx context.Context, id string, params *GetShowsWatchingParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewGetShowsWatchingRequest(c.Server, id, params)
 	if err != nil {
 		return nil, err
 	}
@@ -42517,86 +41695,6 @@ func (c *Client) GetSyncHistoryByType(ctx context.Context, pType string, params 
 // Corresponds with GET /sync/history/{type}/{id} (the `GetSyncHistoryGet` operationId).
 func (c *Client) GetSyncHistoryGet(ctx context.Context, pType string, id string, params *GetSyncHistoryGetParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewGetSyncHistoryGetRequest(c.Server, pType, id, params)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-// GetSyncProgressPlayback Get playback progress
-//
-// #### 🔒 OAuth Required 📄 Pagination Optional ✨ Extended Info
-// Returns in-progress movie and episode playback items for the authenticated user, most recently paused first. Use `start_at` and `end_at` to filter on `paused_at` within a UTC datetime range.
-//
-// Discriminate on `type`: movie items carry `movie`, episode items carry `episode` and the parent `show`.
-//
-// Pagination is opt-in: without `page` or `limit` the whole set is returned and no `X-Pagination-*` headers are sent. Sending either paginates and adds the headers.
-//
-// Corresponds with GET /sync/playback (the `GetSyncProgressPlayback` operationId).
-func (c *Client) GetSyncProgressPlayback(ctx context.Context, params *GetSyncProgressPlaybackParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewGetSyncProgressPlaybackRequest(c.Server, params)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-// GetSyncProgressEpisodes Get episode playback progress
-//
-// #### 🔒 OAuth Required 📄 Pagination Optional ✨ Extended Info
-// Returns in-progress episode playback items for the authenticated user, most recently paused first. Each item carries the parent `show`. Use `start_at` and `end_at` to filter on `paused_at` within a UTC datetime range.
-//
-// Pagination is opt-in: without `page` or `limit` the whole set is returned and no `X-Pagination-*` headers are sent. Sending either paginates and adds the headers.
-//
-// Corresponds with GET /sync/playback/episodes (the `GetSyncProgressEpisodes` operationId).
-func (c *Client) GetSyncProgressEpisodes(ctx context.Context, params *GetSyncProgressEpisodesParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewGetSyncProgressEpisodesRequest(c.Server, params)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-// GetSyncProgressMovies Get movie playback progress
-//
-// #### 🔒 OAuth Required 📄 Pagination Optional ✨ Extended Info
-// Returns in-progress movie playback items for the authenticated user, most recently paused first. Use `start_at` and `end_at` to filter on `paused_at` within a UTC datetime range.
-//
-// Pagination is opt-in: without `page` or `limit` the whole set is returned and no `X-Pagination-*` headers are sent. Sending either paginates and adds the headers.
-//
-// Corresponds with GET /sync/playback/movies (the `GetSyncProgressMovies` operationId).
-func (c *Client) GetSyncProgressMovies(ctx context.Context, params *GetSyncProgressMoviesParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewGetSyncProgressMoviesRequest(c.Server, params)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-// DeleteSyncPlaybackItem Remove a playback item
-//
-// #### 🔒 OAuth Required
-// Remove a playback item from a user's playback progress list. A `404` will be returned if the `id` is invalid.
-//
-// Corresponds with DELETE /sync/playback/{id} (the `DeleteSyncPlaybackItem` operationId).
-func (c *Client) DeleteSyncPlaybackItem(ctx context.Context, id int, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewDeleteSyncPlaybackItemRequest(c.Server, id)
 	if err != nil {
 		return nil, err
 	}
@@ -45874,40 +44972,6 @@ func NewGetCalendarsStreamingRequest(server string, target GetCalendarsStreaming
 	return req, nil
 }
 
-// NewGetCertificationsListRequest constructs an http.Request for the GetCertificationsList method
-func NewGetCertificationsListRequest(server string, pType GetCertificationsListParamsType) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "type", pType, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/certifications/%s", pathParam0)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	return req, nil
-}
-
 // NewDeleteCheckinDeleteRequest constructs an http.Request for the DeleteCheckinDelete method
 func NewDeleteCheckinDeleteRequest(server string) (*http.Request, error) {
 	var err error
@@ -46084,135 +45148,6 @@ func NewGetCommentsRepliesRequest(server string, id string, params *GetCommentsR
 			rawQueryFragments = append(rawQueryFragments, encoded)
 		}
 		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
-	}
-
-	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	return req, nil
-}
-
-// NewGetCountriesListRequest constructs an http.Request for the GetCountriesList method
-func NewGetCountriesListRequest(server string, pType GetCountriesListParamsType) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "type", pType, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/countries/%s", pathParam0)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	return req, nil
-}
-
-// NewGetGenresListRequest constructs an http.Request for the GetGenresList method
-func NewGetGenresListRequest(server string, pType GetGenresListParamsType, params *GetGenresListParams) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "type", pType, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/genres/%s", pathParam0)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-		// queryValues collects non-styled parameters (passthrough, JSON)
-		// that are safe to round-trip through url.Values.Encode().
-		queryValues := queryURL.Query()
-		// rawQueryFragments collects pre-encoded query fragments from
-		// styled parameters, preserving literal commas as delimiters
-		// per the OpenAPI spec (e.g. "color=blue,black,brown").
-		var rawQueryFragments []string
-
-		if params.Extended != nil {
-
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "extended", *params.Extended, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
-				return nil, err
-			} else {
-				for _, qp := range strings.Split(queryFrag, "&") {
-					rawQueryFragments = append(rawQueryFragments, qp)
-				}
-			}
-
-		}
-
-		if encoded := queryValues.Encode(); encoded != "" {
-			rawQueryFragments = append(rawQueryFragments, encoded)
-		}
-		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
-	}
-
-	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	return req, nil
-}
-
-// NewGetLanguagesListRequest constructs an http.Request for the GetLanguagesList method
-func NewGetLanguagesListRequest(server string, pType GetLanguagesListParamsType) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "type", pType, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/languages/%s", pathParam0)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
 	}
 
 	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
@@ -49480,40 +48415,6 @@ func NewGetMoviesSummaryRequest(server string, id string, params *GetMoviesSumma
 	return req, nil
 }
 
-// NewGetMoviesAliasesRequest constructs an http.Request for the GetMoviesAliases method
-func NewGetMoviesAliasesRequest(server string, id string) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/movies/%s/aliases", pathParam0)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	return req, nil
-}
-
 // NewGetMoviesCommentsRequest constructs an http.Request for the GetMoviesComments method
 func NewGetMoviesCommentsRequest(server string, id string, sort GetMoviesCommentsParamsSort, params *GetMoviesCommentsParams) (*http.Request, error) {
 	var err error
@@ -50045,67 +48946,6 @@ func NewGetMoviesStudiosRequest(server string, id string) (*http.Request, error)
 	return req, nil
 }
 
-// NewGetMoviesTranslationsRequest constructs an http.Request for the GetMoviesTranslations method
-func NewGetMoviesTranslationsRequest(server string, id string, params *GetMoviesTranslationsParams) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/movies/%s/translations", pathParam0)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-		// queryValues collects non-styled parameters (passthrough, JSON)
-		// that are safe to round-trip through url.Values.Encode().
-		queryValues := queryURL.Query()
-		// rawQueryFragments collects pre-encoded query fragments from
-		// styled parameters, preserving literal commas as delimiters
-		// per the OpenAPI spec (e.g. "color=blue,black,brown").
-		var rawQueryFragments []string
-
-		if params.Language != nil {
-
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "language", *params.Language, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
-				return nil, err
-			} else {
-				for _, qp := range strings.Split(queryFrag, "&") {
-					rawQueryFragments = append(rawQueryFragments, qp)
-				}
-			}
-
-		}
-
-		if encoded := queryValues.Encode(); encoded != "" {
-			rawQueryFragments = append(rawQueryFragments, encoded)
-		}
-		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
-	}
-
-	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	return req, nil
-}
-
 // NewGetMoviesVideosRequest constructs an http.Request for the GetMoviesVideos method
 func NewGetMoviesVideosRequest(server string, id string) (*http.Request, error) {
 	var err error
@@ -50130,67 +48970,6 @@ func NewGetMoviesVideosRequest(server string, id string) (*http.Request, error) 
 	queryURL, err := serverURL.Parse(operationPath)
 	if err != nil {
 		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	return req, nil
-}
-
-// NewGetMoviesWatchingRequest constructs an http.Request for the GetMoviesWatching method
-func NewGetMoviesWatchingRequest(server string, id string, params *GetMoviesWatchingParams) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/movies/%s/watching", pathParam0)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-		// queryValues collects non-styled parameters (passthrough, JSON)
-		// that are safe to round-trip through url.Values.Encode().
-		queryValues := queryURL.Query()
-		// rawQueryFragments collects pre-encoded query fragments from
-		// styled parameters, preserving literal commas as delimiters
-		// per the OpenAPI spec (e.g. "color=blue,black,brown").
-		var rawQueryFragments []string
-
-		if params.Extended != nil {
-
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "extended", *params.Extended, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
-				return nil, err
-			} else {
-				for _, qp := range strings.Split(queryFrag, "&") {
-					rawQueryFragments = append(rawQueryFragments, qp)
-				}
-			}
-
-		}
-
-		if encoded := queryValues.Encode(); encoded != "" {
-			rawQueryFragments = append(rawQueryFragments, encoded)
-		}
-		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
 	}
 
 	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
@@ -50271,33 +49050,6 @@ func NewGetMoviesWatchnowRequest(server string, id string, country string, param
 			rawQueryFragments = append(rawQueryFragments, encoded)
 		}
 		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
-	}
-
-	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	return req, nil
-}
-
-// NewGetNetworksListRequest constructs an http.Request for the GetNetworksList method
-func NewGetNetworksListRequest(server string) (*http.Request, error) {
-	var err error
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/networks")
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
 	}
 
 	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
@@ -53782,40 +52534,6 @@ func NewGetShowsSummaryRequest(server string, id string, params *GetShowsSummary
 	return req, nil
 }
 
-// NewGetShowsAliasesRequest constructs an http.Request for the GetShowsAliases method
-func NewGetShowsAliasesRequest(server string, id string) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/shows/%s/aliases", pathParam0)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	return req, nil
-}
-
 // NewGetShowsCertificationsRequest constructs an http.Request for the GetShowsCertifications method
 func NewGetShowsCertificationsRequest(server string, id string) (*http.Request, error) {
 	var err error
@@ -55437,81 +54155,6 @@ func NewGetShowsEpisodeStatsRequest(server string, id string, season int, episod
 	return req, nil
 }
 
-// NewGetShowsEpisodeTranslationsRequest constructs an http.Request for the GetShowsEpisodeTranslations method
-func NewGetShowsEpisodeTranslationsRequest(server string, id string, season int, episode int, params *GetShowsEpisodeTranslationsParams) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	var pathParam1 string
-
-	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "season", season, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	var pathParam2 string
-
-	pathParam2, err = runtime.StyleParamWithOptions("simple", false, "episode", episode, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/shows/%s/seasons/%s/episodes/%s/translations", pathParam0, pathParam1, pathParam2)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-		// queryValues collects non-styled parameters (passthrough, JSON)
-		// that are safe to round-trip through url.Values.Encode().
-		queryValues := queryURL.Query()
-		// rawQueryFragments collects pre-encoded query fragments from
-		// styled parameters, preserving literal commas as delimiters
-		// per the OpenAPI spec (e.g. "color=blue,black,brown").
-		var rawQueryFragments []string
-
-		if params.Language != nil {
-
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "language", *params.Language, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
-				return nil, err
-			} else {
-				for _, qp := range strings.Split(queryFrag, "&") {
-					rawQueryFragments = append(rawQueryFragments, qp)
-				}
-			}
-
-		}
-
-		if encoded := queryValues.Encode(); encoded != "" {
-			rawQueryFragments = append(rawQueryFragments, encoded)
-		}
-		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
-	}
-
-	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	return req, nil
-}
-
 // NewGetShowsEpisodeVideosRequest constructs an http.Request for the GetShowsEpisodeVideos method
 func NewGetShowsEpisodeVideosRequest(server string, id string, season int, episode int) (*http.Request, error) {
 	var err error
@@ -55550,81 +54193,6 @@ func NewGetShowsEpisodeVideosRequest(server string, id string, season int, episo
 	queryURL, err := serverURL.Parse(operationPath)
 	if err != nil {
 		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	return req, nil
-}
-
-// NewGetShowsEpisodeWatchingRequest constructs an http.Request for the GetShowsEpisodeWatching method
-func NewGetShowsEpisodeWatchingRequest(server string, id string, season int, episode int, params *GetShowsEpisodeWatchingParams) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	var pathParam1 string
-
-	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "season", season, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	var pathParam2 string
-
-	pathParam2, err = runtime.StyleParamWithOptions("simple", false, "episode", episode, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/shows/%s/seasons/%s/episodes/%s/watching", pathParam0, pathParam1, pathParam2)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-		// queryValues collects non-styled parameters (passthrough, JSON)
-		// that are safe to round-trip through url.Values.Encode().
-		queryValues := queryURL.Query()
-		// rawQueryFragments collects pre-encoded query fragments from
-		// styled parameters, preserving literal commas as delimiters
-		// per the OpenAPI spec (e.g. "color=blue,black,brown").
-		var rawQueryFragments []string
-
-		if params.Extended != nil {
-
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "extended", *params.Extended, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
-				return nil, err
-			} else {
-				for _, qp := range strings.Split(queryFrag, "&") {
-					rawQueryFragments = append(rawQueryFragments, qp)
-				}
-			}
-
-		}
-
-		if encoded := queryValues.Encode(); encoded != "" {
-			rawQueryFragments = append(rawQueryFragments, encoded)
-		}
-		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
 	}
 
 	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
@@ -56080,74 +54648,6 @@ func NewGetShowsSeasonStatsRequest(server string, id string, season int) (*http.
 	return req, nil
 }
 
-// NewGetShowsSeasonTranslationsRequest constructs an http.Request for the GetShowsSeasonTranslations method
-func NewGetShowsSeasonTranslationsRequest(server string, id string, season int, params *GetShowsSeasonTranslationsParams) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	var pathParam1 string
-
-	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "season", season, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/shows/%s/seasons/%s/translations", pathParam0, pathParam1)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-		// queryValues collects non-styled parameters (passthrough, JSON)
-		// that are safe to round-trip through url.Values.Encode().
-		queryValues := queryURL.Query()
-		// rawQueryFragments collects pre-encoded query fragments from
-		// styled parameters, preserving literal commas as delimiters
-		// per the OpenAPI spec (e.g. "color=blue,black,brown").
-		var rawQueryFragments []string
-
-		if params.Language != nil {
-
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "language", *params.Language, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
-				return nil, err
-			} else {
-				for _, qp := range strings.Split(queryFrag, "&") {
-					rawQueryFragments = append(rawQueryFragments, qp)
-				}
-			}
-
-		}
-
-		if encoded := queryValues.Encode(); encoded != "" {
-			rawQueryFragments = append(rawQueryFragments, encoded)
-		}
-		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
-	}
-
-	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	return req, nil
-}
-
 // NewGetShowsSeasonVideosRequest constructs an http.Request for the GetShowsSeasonVideos method
 func NewGetShowsSeasonVideosRequest(server string, id string, season int) (*http.Request, error) {
 	var err error
@@ -56179,74 +54679,6 @@ func NewGetShowsSeasonVideosRequest(server string, id string, season int) (*http
 	queryURL, err := serverURL.Parse(operationPath)
 	if err != nil {
 		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	return req, nil
-}
-
-// NewGetShowsSeasonWatchingRequest constructs an http.Request for the GetShowsSeasonWatching method
-func NewGetShowsSeasonWatchingRequest(server string, id string, season int, params *GetShowsSeasonWatchingParams) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	var pathParam1 string
-
-	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "season", season, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/shows/%s/seasons/%s/watching", pathParam0, pathParam1)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-		// queryValues collects non-styled parameters (passthrough, JSON)
-		// that are safe to round-trip through url.Values.Encode().
-		queryValues := queryURL.Query()
-		// rawQueryFragments collects pre-encoded query fragments from
-		// styled parameters, preserving literal commas as delimiters
-		// per the OpenAPI spec (e.g. "color=blue,black,brown").
-		var rawQueryFragments []string
-
-		if params.Extended != nil {
-
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "extended", *params.Extended, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
-				return nil, err
-			} else {
-				for _, qp := range strings.Split(queryFrag, "&") {
-					rawQueryFragments = append(rawQueryFragments, qp)
-				}
-			}
-
-		}
-
-		if encoded := queryValues.Encode(); encoded != "" {
-			rawQueryFragments = append(rawQueryFragments, encoded)
-		}
-		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
 	}
 
 	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
@@ -56325,67 +54757,6 @@ func NewGetShowsStudiosRequest(server string, id string) (*http.Request, error) 
 	return req, nil
 }
 
-// NewGetShowsTranslationsRequest constructs an http.Request for the GetShowsTranslations method
-func NewGetShowsTranslationsRequest(server string, id string, params *GetShowsTranslationsParams) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/shows/%s/translations", pathParam0)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-		// queryValues collects non-styled parameters (passthrough, JSON)
-		// that are safe to round-trip through url.Values.Encode().
-		queryValues := queryURL.Query()
-		// rawQueryFragments collects pre-encoded query fragments from
-		// styled parameters, preserving literal commas as delimiters
-		// per the OpenAPI spec (e.g. "color=blue,black,brown").
-		var rawQueryFragments []string
-
-		if params.Language != nil {
-
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "language", *params.Language, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
-				return nil, err
-			} else {
-				for _, qp := range strings.Split(queryFrag, "&") {
-					rawQueryFragments = append(rawQueryFragments, qp)
-				}
-			}
-
-		}
-
-		if encoded := queryValues.Encode(); encoded != "" {
-			rawQueryFragments = append(rawQueryFragments, encoded)
-		}
-		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
-	}
-
-	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	return req, nil
-}
-
 // NewGetShowsVideosRequest constructs an http.Request for the GetShowsVideos method
 func NewGetShowsVideosRequest(server string, id string) (*http.Request, error) {
 	var err error
@@ -56410,67 +54781,6 @@ func NewGetShowsVideosRequest(server string, id string) (*http.Request, error) {
 	queryURL, err := serverURL.Parse(operationPath)
 	if err != nil {
 		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	return req, nil
-}
-
-// NewGetShowsWatchingRequest constructs an http.Request for the GetShowsWatching method
-func NewGetShowsWatchingRequest(server string, id string, params *GetShowsWatchingParams) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/shows/%s/watching", pathParam0)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-		// queryValues collects non-styled parameters (passthrough, JSON)
-		// that are safe to round-trip through url.Values.Encode().
-		queryValues := queryURL.Query()
-		// rawQueryFragments collects pre-encoded query fragments from
-		// styled parameters, preserving literal commas as delimiters
-		// per the OpenAPI spec (e.g. "color=blue,black,brown").
-		var rawQueryFragments []string
-
-		if params.Extended != nil {
-
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "extended", *params.Extended, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
-				return nil, err
-			} else {
-				for _, qp := range strings.Split(queryFrag, "&") {
-					rawQueryFragments = append(rawQueryFragments, qp)
-				}
-			}
-
-		}
-
-		if encoded := queryValues.Encode(); encoded != "" {
-			rawQueryFragments = append(rawQueryFragments, encoded)
-		}
-		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
 	}
 
 	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
@@ -58403,346 +56713,6 @@ func NewGetSyncHistoryGetRequest(server string, pType string, id string, params 
 	}
 
 	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	return req, nil
-}
-
-// NewGetSyncProgressPlaybackRequest constructs an http.Request for the GetSyncProgressPlayback method
-func NewGetSyncProgressPlaybackRequest(server string, params *GetSyncProgressPlaybackParams) (*http.Request, error) {
-	var err error
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/sync/playback")
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-		// queryValues collects non-styled parameters (passthrough, JSON)
-		// that are safe to round-trip through url.Values.Encode().
-		queryValues := queryURL.Query()
-		// rawQueryFragments collects pre-encoded query fragments from
-		// styled parameters, preserving literal commas as delimiters
-		// per the OpenAPI spec (e.g. "color=blue,black,brown").
-		var rawQueryFragments []string
-
-		if params.Extended != nil {
-
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "extended", *params.Extended, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
-				return nil, err
-			} else {
-				for _, qp := range strings.Split(queryFrag, "&") {
-					rawQueryFragments = append(rawQueryFragments, qp)
-				}
-			}
-
-		}
-
-		if params.Page != nil {
-
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "page", *params.Page, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
-				return nil, err
-			} else {
-				for _, qp := range strings.Split(queryFrag, "&") {
-					rawQueryFragments = append(rawQueryFragments, qp)
-				}
-			}
-
-		}
-
-		if params.Limit != nil {
-
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
-				return nil, err
-			} else {
-				for _, qp := range strings.Split(queryFrag, "&") {
-					rawQueryFragments = append(rawQueryFragments, qp)
-				}
-			}
-
-		}
-
-		if params.StartAt != nil {
-
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "start_at", *params.StartAt, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
-				return nil, err
-			} else {
-				for _, qp := range strings.Split(queryFrag, "&") {
-					rawQueryFragments = append(rawQueryFragments, qp)
-				}
-			}
-
-		}
-
-		if params.EndAt != nil {
-
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "end_at", *params.EndAt, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
-				return nil, err
-			} else {
-				for _, qp := range strings.Split(queryFrag, "&") {
-					rawQueryFragments = append(rawQueryFragments, qp)
-				}
-			}
-
-		}
-
-		if encoded := queryValues.Encode(); encoded != "" {
-			rawQueryFragments = append(rawQueryFragments, encoded)
-		}
-		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
-	}
-
-	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	return req, nil
-}
-
-// NewGetSyncProgressEpisodesRequest constructs an http.Request for the GetSyncProgressEpisodes method
-func NewGetSyncProgressEpisodesRequest(server string, params *GetSyncProgressEpisodesParams) (*http.Request, error) {
-	var err error
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/sync/playback/episodes")
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-		// queryValues collects non-styled parameters (passthrough, JSON)
-		// that are safe to round-trip through url.Values.Encode().
-		queryValues := queryURL.Query()
-		// rawQueryFragments collects pre-encoded query fragments from
-		// styled parameters, preserving literal commas as delimiters
-		// per the OpenAPI spec (e.g. "color=blue,black,brown").
-		var rawQueryFragments []string
-
-		if params.Extended != nil {
-
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "extended", *params.Extended, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
-				return nil, err
-			} else {
-				for _, qp := range strings.Split(queryFrag, "&") {
-					rawQueryFragments = append(rawQueryFragments, qp)
-				}
-			}
-
-		}
-
-		if params.Page != nil {
-
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "page", *params.Page, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
-				return nil, err
-			} else {
-				for _, qp := range strings.Split(queryFrag, "&") {
-					rawQueryFragments = append(rawQueryFragments, qp)
-				}
-			}
-
-		}
-
-		if params.Limit != nil {
-
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
-				return nil, err
-			} else {
-				for _, qp := range strings.Split(queryFrag, "&") {
-					rawQueryFragments = append(rawQueryFragments, qp)
-				}
-			}
-
-		}
-
-		if params.StartAt != nil {
-
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "start_at", *params.StartAt, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
-				return nil, err
-			} else {
-				for _, qp := range strings.Split(queryFrag, "&") {
-					rawQueryFragments = append(rawQueryFragments, qp)
-				}
-			}
-
-		}
-
-		if params.EndAt != nil {
-
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "end_at", *params.EndAt, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
-				return nil, err
-			} else {
-				for _, qp := range strings.Split(queryFrag, "&") {
-					rawQueryFragments = append(rawQueryFragments, qp)
-				}
-			}
-
-		}
-
-		if encoded := queryValues.Encode(); encoded != "" {
-			rawQueryFragments = append(rawQueryFragments, encoded)
-		}
-		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
-	}
-
-	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	return req, nil
-}
-
-// NewGetSyncProgressMoviesRequest constructs an http.Request for the GetSyncProgressMovies method
-func NewGetSyncProgressMoviesRequest(server string, params *GetSyncProgressMoviesParams) (*http.Request, error) {
-	var err error
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/sync/playback/movies")
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-		// queryValues collects non-styled parameters (passthrough, JSON)
-		// that are safe to round-trip through url.Values.Encode().
-		queryValues := queryURL.Query()
-		// rawQueryFragments collects pre-encoded query fragments from
-		// styled parameters, preserving literal commas as delimiters
-		// per the OpenAPI spec (e.g. "color=blue,black,brown").
-		var rawQueryFragments []string
-
-		if params.Extended != nil {
-
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "extended", *params.Extended, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
-				return nil, err
-			} else {
-				for _, qp := range strings.Split(queryFrag, "&") {
-					rawQueryFragments = append(rawQueryFragments, qp)
-				}
-			}
-
-		}
-
-		if params.Page != nil {
-
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "page", *params.Page, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
-				return nil, err
-			} else {
-				for _, qp := range strings.Split(queryFrag, "&") {
-					rawQueryFragments = append(rawQueryFragments, qp)
-				}
-			}
-
-		}
-
-		if params.Limit != nil {
-
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
-				return nil, err
-			} else {
-				for _, qp := range strings.Split(queryFrag, "&") {
-					rawQueryFragments = append(rawQueryFragments, qp)
-				}
-			}
-
-		}
-
-		if params.StartAt != nil {
-
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "start_at", *params.StartAt, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
-				return nil, err
-			} else {
-				for _, qp := range strings.Split(queryFrag, "&") {
-					rawQueryFragments = append(rawQueryFragments, qp)
-				}
-			}
-
-		}
-
-		if params.EndAt != nil {
-
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "end_at", *params.EndAt, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
-				return nil, err
-			} else {
-				for _, qp := range strings.Split(queryFrag, "&") {
-					rawQueryFragments = append(rawQueryFragments, qp)
-				}
-			}
-
-		}
-
-		if encoded := queryValues.Encode(); encoded != "" {
-			rawQueryFragments = append(rawQueryFragments, encoded)
-		}
-		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
-	}
-
-	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	return req, nil
-}
-
-// NewDeleteSyncPlaybackItemRequest constructs an http.Request for the DeleteSyncPlaybackItem method
-func NewDeleteSyncPlaybackItemRequest(server string, id int) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/sync/playback/%s", pathParam0)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodDelete, queryURL.String(), nil)
 	if err != nil {
 		return nil, err
 	}
@@ -60997,15 +58967,6 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with GET /calendars/{target}/streaming/{start_date}/{days} (the `GetCalendarsStreaming` operationId).
 	GetCalendarsStreamingWithResponse(ctx context.Context, target GetCalendarsStreamingParamsTarget, startDate string, days int, params *GetCalendarsStreamingParams, reqEditors ...RequestEditorFn) (*GetCalendarsStreamingResponse, error)
 
-	// GetCertificationsListWithResponse Get certifications
-	//
-	// Get a list of all certifications, including names, slugs, and descriptions.
-	//
-	// Returns a wrapper object for the known response body format(s).
-	//
-	// Corresponds with GET /certifications/{type} (the `GetCertificationsList` operationId).
-	GetCertificationsListWithResponse(ctx context.Context, pType GetCertificationsListParamsType, reqEditors ...RequestEditorFn) (*GetCertificationsListResponse, error)
-
 	// DeleteCheckinDeleteWithResponse Delete any active checkins
 	//
 	// #### 🔒 OAuth Required
@@ -61097,37 +59058,6 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with GET /comments/{id}/replies (the `GetCommentsReplies` operationId).
 	GetCommentsRepliesWithResponse(ctx context.Context, id string, params *GetCommentsRepliesParams, reqEditors ...RequestEditorFn) (*GetCommentsRepliesResponse, error)
-
-	// GetCountriesListWithResponse Get countries
-	//
-	// Get a list of all countries, including names and codes.
-	//
-	// Returns a wrapper object for the known response body format(s).
-	//
-	// Corresponds with GET /countries/{type} (the `GetCountriesList` operationId).
-	GetCountriesListWithResponse(ctx context.Context, pType GetCountriesListParamsType, reqEditors ...RequestEditorFn) (*GetCountriesListResponse, error)
-
-	// GetGenresListWithResponse Get genres
-	//
-	// Get a list of all genres, including names and slugs.
-	//
-	// #### Subgenres
-	//
-	// Send `?extended=subgenres` to get a list of subgenres for each genre. You can get more creative with advanced filters by using the subgenres in your app.
-	//
-	// Returns a wrapper object for the known response body format(s).
-	//
-	// Corresponds with GET /genres/{type} (the `GetGenresList` operationId).
-	GetGenresListWithResponse(ctx context.Context, pType GetGenresListParamsType, params *GetGenresListParams, reqEditors ...RequestEditorFn) (*GetGenresListResponse, error)
-
-	// GetLanguagesListWithResponse Get languages
-	//
-	// Get a list of all languages, including names and codes.
-	//
-	// Returns a wrapper object for the known response body format(s).
-	//
-	// Corresponds with GET /languages/{type} (the `GetLanguagesList` operationId).
-	GetLanguagesListWithResponse(ctx context.Context, pType GetLanguagesListParamsType, reqEditors ...RequestEditorFn) (*GetLanguagesListResponse, error)
 
 	// GetListsPopularWithResponse Get popular lists
 	//
@@ -61280,15 +59210,6 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with GET /movies/{id} (the `GetMoviesSummary` operationId).
 	GetMoviesSummaryWithResponse(ctx context.Context, id string, params *GetMoviesSummaryParams, reqEditors ...RequestEditorFn) (*GetMoviesSummaryResponse, error)
 
-	// GetMoviesAliasesWithResponse Get all movie aliases
-	//
-	// Returns all title aliases for a movie. Includes localized and alternate titles when available.
-	//
-	// Returns a wrapper object for the known response body format(s).
-	//
-	// Corresponds with GET /movies/{id}/aliases (the `GetMoviesAliases` operationId).
-	GetMoviesAliasesWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*GetMoviesAliasesResponse, error)
-
 	// GetMoviesCommentsWithResponse Get all movie comments
 	//
 	// #### 🔓 OAuth Optional 📄 Pagination 😁 Emojis
@@ -61378,15 +59299,6 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with GET /movies/{id}/studios (the `GetMoviesStudios` operationId).
 	GetMoviesStudiosWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*GetMoviesStudiosResponse, error)
 
-	// GetMoviesTranslationsWithResponse Get all movie translations
-	//
-	// Returns all translations for a movie, including language, country, and translated values for title, tagline and overview. The `country` field can be used together with `language` to identify regional variants (for example `fr`/`fr` vs `fr`/`ca`). Use the optional `language` query param to filter to a single language.
-	//
-	// Returns a wrapper object for the known response body format(s).
-	//
-	// Corresponds with GET /movies/{id}/translations (the `GetMoviesTranslations` operationId).
-	GetMoviesTranslationsWithResponse(ctx context.Context, id string, params *GetMoviesTranslationsParams, reqEditors ...RequestEditorFn) (*GetMoviesTranslationsResponse, error)
-
 	// GetMoviesVideosWithResponse Get all videos
 	//
 	// #### ✨ Extended Info
@@ -61396,16 +59308,6 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with GET /movies/{id}/videos (the `GetMoviesVideos` operationId).
 	GetMoviesVideosWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*GetMoviesVideosResponse, error)
-
-	// GetMoviesWatchingWithResponse Get users watching right now
-	//
-	// #### ✨ Extended Info
-	// Returns all users watching this movie right now.
-	//
-	// Returns a wrapper object for the known response body format(s).
-	//
-	// Corresponds with GET /movies/{id}/watching (the `GetMoviesWatching` operationId).
-	GetMoviesWatchingWithResponse(ctx context.Context, id string, params *GetMoviesWatchingParams, reqEditors ...RequestEditorFn) (*GetMoviesWatchingResponse, error)
 
 	// GetMoviesWatchnowWithResponse Get movie watch now sources
 	//
@@ -61418,15 +59320,6 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with GET /movies/{id}/watchnow/{country} (the `GetMoviesWatchnow` operationId).
 	GetMoviesWatchnowWithResponse(ctx context.Context, id string, country string, params *GetMoviesWatchnowParams, reqEditors ...RequestEditorFn) (*GetMoviesWatchnowResponse, error)
-
-	// GetNetworksListWithResponse Get networks
-	//
-	// Get a list of all TV networks, including names.
-	//
-	// Returns a wrapper object for the known response body format(s).
-	//
-	// Corresponds with GET /networks (the `GetNetworksList` operationId).
-	GetNetworksListWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*GetNetworksListResponse, error)
 
 	// PostNotesCreateWithBodyWithResponse Add notes
 	//
@@ -61821,15 +59714,6 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with GET /shows/{id} (the `GetShowsSummary` operationId).
 	GetShowsSummaryWithResponse(ctx context.Context, id string, params *GetShowsSummaryParams, reqEditors ...RequestEditorFn) (*GetShowsSummaryResponse, error)
 
-	// GetShowsAliasesWithResponse Get all show aliases
-	//
-	// Returns all title aliases for a show. Includes localized and alternate titles when available.
-	//
-	// Returns a wrapper object for the known response body format(s).
-	//
-	// Corresponds with GET /shows/{id}/aliases (the `GetShowsAliases` operationId).
-	GetShowsAliasesWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*GetShowsAliasesResponse, error)
-
 	// GetShowsCertificationsWithResponse Get all show certifications
 	//
 	// Returns all content certifications for a show as a flat list of `certification` and `country` pairs.
@@ -62113,15 +59997,6 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with GET /shows/{id}/seasons/{season}/episodes/{episode}/stats (the `GetShowsEpisodeStats` operationId).
 	GetShowsEpisodeStatsWithResponse(ctx context.Context, id string, season int, episode int, reqEditors ...RequestEditorFn) (*GetShowsEpisodeStatsResponse, error)
 
-	// GetShowsEpisodeTranslationsWithResponse Get all episode translations
-	//
-	// Returns all translations for an episode, including language, country, and translated values for title and overview. The `country` field can be used together with `language` to identify regional variants (for example `fr`/`fr` vs `fr`/`ca`). Use the optional `language` query param to filter to a single language.
-	//
-	// Returns a wrapper object for the known response body format(s).
-	//
-	// Corresponds with GET /shows/{id}/seasons/{season}/episodes/{episode}/translations (the `GetShowsEpisodeTranslations` operationId).
-	GetShowsEpisodeTranslationsWithResponse(ctx context.Context, id string, season int, episode int, params *GetShowsEpisodeTranslationsParams, reqEditors ...RequestEditorFn) (*GetShowsEpisodeTranslationsResponse, error)
-
 	// GetShowsEpisodeVideosWithResponse Get all videos
 	//
 	// #### ✨ Extended Info
@@ -62131,16 +60006,6 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with GET /shows/{id}/seasons/{season}/episodes/{episode}/videos (the `GetShowsEpisodeVideos` operationId).
 	GetShowsEpisodeVideosWithResponse(ctx context.Context, id string, season int, episode int, reqEditors ...RequestEditorFn) (*GetShowsEpisodeVideosResponse, error)
-
-	// GetShowsEpisodeWatchingWithResponse Get users watching right now
-	//
-	// #### ✨ Extended Info
-	// Returns all users watching this episode right now.
-	//
-	// Returns a wrapper object for the known response body format(s).
-	//
-	// Corresponds with GET /shows/{id}/seasons/{season}/episodes/{episode}/watching (the `GetShowsEpisodeWatching` operationId).
-	GetShowsEpisodeWatchingWithResponse(ctx context.Context, id string, season int, episode int, params *GetShowsEpisodeWatchingParams, reqEditors ...RequestEditorFn) (*GetShowsEpisodeWatchingResponse, error)
 
 	// GetShowsEpisodeWatchnowWithResponse Get episode watch now sources
 	//
@@ -62203,15 +60068,6 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with GET /shows/{id}/seasons/{season}/stats (the `GetShowsSeasonStats` operationId).
 	GetShowsSeasonStatsWithResponse(ctx context.Context, id string, season int, reqEditors ...RequestEditorFn) (*GetShowsSeasonStatsResponse, error)
 
-	// GetShowsSeasonTranslationsWithResponse Get all season translations
-	//
-	// Returns all translations for a season, including language, country, and translated title and overview values. Use the optional `language` query param to filter to a single language.
-	//
-	// Returns a wrapper object for the known response body format(s).
-	//
-	// Corresponds with GET /shows/{id}/seasons/{season}/translations (the `GetShowsSeasonTranslations` operationId).
-	GetShowsSeasonTranslationsWithResponse(ctx context.Context, id string, season int, params *GetShowsSeasonTranslationsParams, reqEditors ...RequestEditorFn) (*GetShowsSeasonTranslationsResponse, error)
-
 	// GetShowsSeasonVideosWithResponse Get all videos
 	//
 	// #### ✨ Extended Info
@@ -62221,16 +60077,6 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with GET /shows/{id}/seasons/{season}/videos (the `GetShowsSeasonVideos` operationId).
 	GetShowsSeasonVideosWithResponse(ctx context.Context, id string, season int, reqEditors ...RequestEditorFn) (*GetShowsSeasonVideosResponse, error)
-
-	// GetShowsSeasonWatchingWithResponse Get users watching right now
-	//
-	// #### ✨ Extended Info
-	// Returns all users watching this season right now.
-	//
-	// Returns a wrapper object for the known response body format(s).
-	//
-	// Corresponds with GET /shows/{id}/seasons/{season}/watching (the `GetShowsSeasonWatching` operationId).
-	GetShowsSeasonWatchingWithResponse(ctx context.Context, id string, season int, params *GetShowsSeasonWatchingParams, reqEditors ...RequestEditorFn) (*GetShowsSeasonWatchingResponse, error)
 
 	// GetShowsStatsWithResponse Get show stats
 	//
@@ -62250,15 +60096,6 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with GET /shows/{id}/studios (the `GetShowsStudios` operationId).
 	GetShowsStudiosWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*GetShowsStudiosResponse, error)
 
-	// GetShowsTranslationsWithResponse Get all show translations
-	//
-	// Returns all translations for a show, including language, country, and translated values for title, tagline and overview. The `country` field can be used together with `language` to identify regional variants (for example `fr`/`fr` vs `fr`/`ca`). Use the optional `language` query param to filter to a single language.
-	//
-	// Returns a wrapper object for the known response body format(s).
-	//
-	// Corresponds with GET /shows/{id}/translations (the `GetShowsTranslations` operationId).
-	GetShowsTranslationsWithResponse(ctx context.Context, id string, params *GetShowsTranslationsParams, reqEditors ...RequestEditorFn) (*GetShowsTranslationsResponse, error)
-
 	// GetShowsVideosWithResponse Get all videos
 	//
 	// #### ✨ Extended Info
@@ -62268,16 +60105,6 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with GET /shows/{id}/videos (the `GetShowsVideos` operationId).
 	GetShowsVideosWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*GetShowsVideosResponse, error)
-
-	// GetShowsWatchingWithResponse Get users watching right now
-	//
-	// #### ✨ Extended Info
-	// Returns all users watching this show right now.
-	//
-	// Returns a wrapper object for the known response body format(s).
-	//
-	// Corresponds with GET /shows/{id}/watching (the `GetShowsWatching` operationId).
-	GetShowsWatchingWithResponse(ctx context.Context, id string, params *GetShowsWatchingParams, reqEditors ...RequestEditorFn) (*GetShowsWatchingResponse, error)
 
 	// GetShowsWatchnowWithResponse Get show watch now sources
 	//
@@ -62699,54 +60526,6 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with GET /sync/history/{type}/{id} (the `GetSyncHistoryGet` operationId).
 	GetSyncHistoryGetWithResponse(ctx context.Context, pType string, id string, params *GetSyncHistoryGetParams, reqEditors ...RequestEditorFn) (*GetSyncHistoryGetResponse, error)
-
-	// GetSyncProgressPlaybackWithResponse Get playback progress
-	//
-	// #### 🔒 OAuth Required 📄 Pagination Optional ✨ Extended Info
-	// Returns in-progress movie and episode playback items for the authenticated user, most recently paused first. Use `start_at` and `end_at` to filter on `paused_at` within a UTC datetime range.
-	//
-	// Discriminate on `type`: movie items carry `movie`, episode items carry `episode` and the parent `show`.
-	//
-	// Pagination is opt-in: without `page` or `limit` the whole set is returned and no `X-Pagination-*` headers are sent. Sending either paginates and adds the headers.
-	//
-	// Returns a wrapper object for the known response body format(s).
-	//
-	// Corresponds with GET /sync/playback (the `GetSyncProgressPlayback` operationId).
-	GetSyncProgressPlaybackWithResponse(ctx context.Context, params *GetSyncProgressPlaybackParams, reqEditors ...RequestEditorFn) (*GetSyncProgressPlaybackResponse, error)
-
-	// GetSyncProgressEpisodesWithResponse Get episode playback progress
-	//
-	// #### 🔒 OAuth Required 📄 Pagination Optional ✨ Extended Info
-	// Returns in-progress episode playback items for the authenticated user, most recently paused first. Each item carries the parent `show`. Use `start_at` and `end_at` to filter on `paused_at` within a UTC datetime range.
-	//
-	// Pagination is opt-in: without `page` or `limit` the whole set is returned and no `X-Pagination-*` headers are sent. Sending either paginates and adds the headers.
-	//
-	// Returns a wrapper object for the known response body format(s).
-	//
-	// Corresponds with GET /sync/playback/episodes (the `GetSyncProgressEpisodes` operationId).
-	GetSyncProgressEpisodesWithResponse(ctx context.Context, params *GetSyncProgressEpisodesParams, reqEditors ...RequestEditorFn) (*GetSyncProgressEpisodesResponse, error)
-
-	// GetSyncProgressMoviesWithResponse Get movie playback progress
-	//
-	// #### 🔒 OAuth Required 📄 Pagination Optional ✨ Extended Info
-	// Returns in-progress movie playback items for the authenticated user, most recently paused first. Use `start_at` and `end_at` to filter on `paused_at` within a UTC datetime range.
-	//
-	// Pagination is opt-in: without `page` or `limit` the whole set is returned and no `X-Pagination-*` headers are sent. Sending either paginates and adds the headers.
-	//
-	// Returns a wrapper object for the known response body format(s).
-	//
-	// Corresponds with GET /sync/playback/movies (the `GetSyncProgressMovies` operationId).
-	GetSyncProgressMoviesWithResponse(ctx context.Context, params *GetSyncProgressMoviesParams, reqEditors ...RequestEditorFn) (*GetSyncProgressMoviesResponse, error)
-
-	// DeleteSyncPlaybackItemWithResponse Remove a playback item
-	//
-	// #### 🔒 OAuth Required
-	// Remove a playback item from a user's playback progress list. A `404` will be returned if the `id` is invalid.
-	//
-	// Returns a wrapper object for the known response body format(s).
-	//
-	// Corresponds with DELETE /sync/playback/{id} (the `DeleteSyncPlaybackItem` operationId).
-	DeleteSyncPlaybackItemWithResponse(ctx context.Context, id int, reqEditors ...RequestEditorFn) (*DeleteSyncPlaybackItemResponse, error)
 
 	// GetSyncProgressUpNextStandardWithResponse Get up next
 	//
@@ -65090,47 +62869,6 @@ func (r GetCalendarsStreamingResponse) ContentType() string {
 	return ""
 }
 
-type GetCertificationsListResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	// JSON200 the response for an HTTP 200 `application/json` response
-	JSON200 *GetCertificationsList200JSONResponseBody
-}
-
-// GetJSON200 returns the response for an HTTP 200 `application/json` response
-func (r GetCertificationsListResponse) GetJSON200() *GetCertificationsList200JSONResponseBody {
-	return r.JSON200
-}
-
-// GetBody returns the raw response body bytes
-func (r GetCertificationsListResponse) GetBody() []byte {
-	return r.Body
-}
-
-// Status returns HTTPResponse.Status
-func (r GetCertificationsListResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r GetCertificationsListResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r GetCertificationsListResponse) ContentType() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Header.Get("Content-Type")
-	}
-	return ""
-}
-
 type DeleteCheckinDeleteResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -65510,155 +63248,6 @@ func (r GetCommentsRepliesResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r GetCommentsRepliesResponse) ContentType() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Header.Get("Content-Type")
-	}
-	return ""
-}
-
-type GetCountriesListResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	// JSON200 the response for an HTTP 200 `application/json` response
-	JSON200 *[]struct {
-		Code string `json:"code"`
-		Name string `json:"name"`
-	}
-}
-
-// GetJSON200 returns the response for an HTTP 200 `application/json` response
-func (r GetCountriesListResponse) GetJSON200() *[]struct {
-	Code string `json:"code"`
-	Name string `json:"name"`
-} {
-	return r.JSON200
-}
-
-// GetBody returns the raw response body bytes
-func (r GetCountriesListResponse) GetBody() []byte {
-	return r.Body
-}
-
-// Status returns HTTPResponse.Status
-func (r GetCountriesListResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r GetCountriesListResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r GetCountriesListResponse) ContentType() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Header.Get("Content-Type")
-	}
-	return ""
-}
-
-type GetGenresListResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	// JSON200 the response for an HTTP 200 `application/json` response
-	JSON200 *[]struct {
-		Name      string `json:"name"`
-		Slug      string `json:"slug"`
-		Subgenres *[]struct {
-			Name string `json:"name"`
-			Slug string `json:"slug"`
-		} `json:"subgenres,omitempty"`
-	}
-}
-
-// GetJSON200 returns the response for an HTTP 200 `application/json` response
-func (r GetGenresListResponse) GetJSON200() *[]struct {
-	Name      string `json:"name"`
-	Slug      string `json:"slug"`
-	Subgenres *[]struct {
-		Name string `json:"name"`
-		Slug string `json:"slug"`
-	} `json:"subgenres,omitempty"`
-} {
-	return r.JSON200
-}
-
-// GetBody returns the raw response body bytes
-func (r GetGenresListResponse) GetBody() []byte {
-	return r.Body
-}
-
-// Status returns HTTPResponse.Status
-func (r GetGenresListResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r GetGenresListResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r GetGenresListResponse) ContentType() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Header.Get("Content-Type")
-	}
-	return ""
-}
-
-type GetLanguagesListResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	// JSON200 the response for an HTTP 200 `application/json` response
-	JSON200 *[]struct {
-		Code string `json:"code"`
-		Name string `json:"name"`
-	}
-}
-
-// GetJSON200 returns the response for an HTTP 200 `application/json` response
-func (r GetLanguagesListResponse) GetJSON200() *[]struct {
-	Code string `json:"code"`
-	Name string `json:"name"`
-} {
-	return r.JSON200
-}
-
-// GetBody returns the raw response body bytes
-func (r GetLanguagesListResponse) GetBody() []byte {
-	return r.Body
-}
-
-// Status returns HTTPResponse.Status
-func (r GetLanguagesListResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r GetLanguagesListResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r GetLanguagesListResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -67761,53 +65350,6 @@ func (r GetMoviesSummaryResponse) ContentType() string {
 	return ""
 }
 
-type GetMoviesAliasesResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	// JSON200 the response for an HTTP 200 `application/json` response
-	JSON200 *[]struct {
-		Country *string `json:"country,omitempty"`
-		Title   string  `json:"title"`
-	}
-}
-
-// GetJSON200 returns the response for an HTTP 200 `application/json` response
-func (r GetMoviesAliasesResponse) GetJSON200() *[]struct {
-	Country *string `json:"country,omitempty"`
-	Title   string  `json:"title"`
-} {
-	return r.JSON200
-}
-
-// GetBody returns the raw response body bytes
-func (r GetMoviesAliasesResponse) GetBody() []byte {
-	return r.Body
-}
-
-// Status returns HTTPResponse.Status
-func (r GetMoviesAliasesResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r GetMoviesAliasesResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r GetMoviesAliasesResponse) ContentType() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Header.Get("Content-Type")
-	}
-	return ""
-}
-
 type GetMoviesCommentsResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -68880,59 +66422,6 @@ func (r GetMoviesStudiosResponse) ContentType() string {
 	return ""
 }
 
-type GetMoviesTranslationsResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	// JSON200 the response for an HTTP 200 `application/json` response
-	JSON200 *[]struct {
-		Country  *string `json:"country,omitempty"`
-		Language string  `json:"language"`
-		Overview *string `json:"overview,omitempty"`
-		Tagline  *string `json:"tagline,omitempty"`
-		Title    *string `json:"title,omitempty"`
-	}
-}
-
-// GetJSON200 returns the response for an HTTP 200 `application/json` response
-func (r GetMoviesTranslationsResponse) GetJSON200() *[]struct {
-	Country  *string `json:"country,omitempty"`
-	Language string  `json:"language"`
-	Overview *string `json:"overview,omitempty"`
-	Tagline  *string `json:"tagline,omitempty"`
-	Title    *string `json:"title,omitempty"`
-} {
-	return r.JSON200
-}
-
-// GetBody returns the raw response body bytes
-func (r GetMoviesTranslationsResponse) GetBody() []byte {
-	return r.Body
-}
-
-// Status returns HTTPResponse.Status
-func (r GetMoviesTranslationsResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r GetMoviesTranslationsResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r GetMoviesTranslationsResponse) ContentType() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Header.Get("Content-Type")
-	}
-	return ""
-}
-
 type GetMoviesVideosResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -68988,107 +66477,6 @@ func (r GetMoviesVideosResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r GetMoviesVideosResponse) ContentType() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Header.Get("Content-Type")
-	}
-	return ""
-}
-
-type GetMoviesWatchingResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	// JSON200 the response for an HTTP 200 `application/json` response
-	JSON200 *[]struct {
-		About    *string `json:"about,omitempty"`
-		Age      *int    `json:"age,omitempty"`
-		Deleted  bool    `json:"deleted"`
-		Director *bool   `json:"director,omitempty"`
-		Gender   *string `json:"gender,omitempty"`
-		Ids      struct {
-			Slug  *string `json:"slug,omitempty"`
-			Trakt int     `json:"trakt"`
-		} `json:"ids"`
-		Images *struct {
-			Avatar struct {
-				Full string `json:"full"`
-			} `json:"avatar"`
-		} `json:"images,omitempty"`
-		JoinedAt        *string `json:"joined_at,omitempty"`
-		Location        *string `json:"location,omitempty"`
-		Name            *string `json:"name,omitempty"`
-		Private         bool    `json:"private"`
-		Username        string  `json:"username"`
-		Vip             *bool   `json:"vip,omitempty"`
-		VipCoverImage   *string `json:"vip_cover_image,omitempty"`
-		VipEp           *bool   `json:"vip_ep,omitempty"`
-		VipGraceEndsAt  *string `json:"vip_grace_ends_at,omitempty"`
-		VipOg           *bool   `json:"vip_og,omitempty"`
-		VipVeteranSince *string `json:"vip_veteran_since,omitempty"`
-		VipVeteranTier  *int    `json:"vip_veteran_tier,omitempty"`
-		VipVeteranTitle *string `json:"vip_veteran_title,omitempty"`
-		VipVeteranYears *int    `json:"vip_veteran_years,omitempty"`
-		VipYears        *int    `json:"vip_years,omitempty"`
-	}
-}
-
-// GetJSON200 returns the response for an HTTP 200 `application/json` response
-func (r GetMoviesWatchingResponse) GetJSON200() *[]struct {
-	About    *string `json:"about,omitempty"`
-	Age      *int    `json:"age,omitempty"`
-	Deleted  bool    `json:"deleted"`
-	Director *bool   `json:"director,omitempty"`
-	Gender   *string `json:"gender,omitempty"`
-	Ids      struct {
-		Slug  *string `json:"slug,omitempty"`
-		Trakt int     `json:"trakt"`
-	} `json:"ids"`
-	Images *struct {
-		Avatar struct {
-			Full string `json:"full"`
-		} `json:"avatar"`
-	} `json:"images,omitempty"`
-	JoinedAt        *string `json:"joined_at,omitempty"`
-	Location        *string `json:"location,omitempty"`
-	Name            *string `json:"name,omitempty"`
-	Private         bool    `json:"private"`
-	Username        string  `json:"username"`
-	Vip             *bool   `json:"vip,omitempty"`
-	VipCoverImage   *string `json:"vip_cover_image,omitempty"`
-	VipEp           *bool   `json:"vip_ep,omitempty"`
-	VipGraceEndsAt  *string `json:"vip_grace_ends_at,omitempty"`
-	VipOg           *bool   `json:"vip_og,omitempty"`
-	VipVeteranSince *string `json:"vip_veteran_since,omitempty"`
-	VipVeteranTier  *int    `json:"vip_veteran_tier,omitempty"`
-	VipVeteranTitle *string `json:"vip_veteran_title,omitempty"`
-	VipVeteranYears *int    `json:"vip_veteran_years,omitempty"`
-	VipYears        *int    `json:"vip_years,omitempty"`
-} {
-	return r.JSON200
-}
-
-// GetBody returns the raw response body bytes
-func (r GetMoviesWatchingResponse) GetBody() []byte {
-	return r.Body
-}
-
-// Status returns HTTPResponse.Status
-func (r GetMoviesWatchingResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r GetMoviesWatchingResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r GetMoviesWatchingResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -69332,53 +66720,6 @@ func (r GetMoviesWatchnowResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r GetMoviesWatchnowResponse) ContentType() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Header.Get("Content-Type")
-	}
-	return ""
-}
-
-type GetNetworksListResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	// JSON200 the response for an HTTP 200 `application/json` response
-	JSON200 *[]struct {
-		Country *string `json:"country,omitempty"`
-		Name    string  `json:"name"`
-	}
-}
-
-// GetJSON200 returns the response for an HTTP 200 `application/json` response
-func (r GetNetworksListResponse) GetJSON200() *[]struct {
-	Country *string `json:"country,omitempty"`
-	Name    string  `json:"name"`
-} {
-	return r.JSON200
-}
-
-// GetBody returns the raw response body bytes
-func (r GetNetworksListResponse) GetBody() []byte {
-	return r.Body
-}
-
-// Status returns HTTPResponse.Status
-func (r GetNetworksListResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r GetNetworksListResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r GetNetworksListResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -73826,53 +71167,6 @@ func (r GetShowsSummaryResponse) ContentType() string {
 	return ""
 }
 
-type GetShowsAliasesResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	// JSON200 the response for an HTTP 200 `application/json` response
-	JSON200 *[]struct {
-		Country *string `json:"country,omitempty"`
-		Title   string  `json:"title"`
-	}
-}
-
-// GetJSON200 returns the response for an HTTP 200 `application/json` response
-func (r GetShowsAliasesResponse) GetJSON200() *[]struct {
-	Country *string `json:"country,omitempty"`
-	Title   string  `json:"title"`
-} {
-	return r.JSON200
-}
-
-// GetBody returns the raw response body bytes
-func (r GetShowsAliasesResponse) GetBody() []byte {
-	return r.Body
-}
-
-// Status returns HTTPResponse.Status
-func (r GetShowsAliasesResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r GetShowsAliasesResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r GetShowsAliasesResponse) ContentType() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Header.Get("Content-Type")
-	}
-	return ""
-}
-
 type GetShowsCertificationsResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -76620,57 +73914,6 @@ func (r GetShowsEpisodeStatsResponse) ContentType() string {
 	return ""
 }
 
-type GetShowsEpisodeTranslationsResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	// JSON200 the response for an HTTP 200 `application/json` response
-	JSON200 *[]struct {
-		Country  *string `json:"country,omitempty"`
-		Language string  `json:"language"`
-		Overview *string `json:"overview,omitempty"`
-		Title    *string `json:"title,omitempty"`
-	}
-}
-
-// GetJSON200 returns the response for an HTTP 200 `application/json` response
-func (r GetShowsEpisodeTranslationsResponse) GetJSON200() *[]struct {
-	Country  *string `json:"country,omitempty"`
-	Language string  `json:"language"`
-	Overview *string `json:"overview,omitempty"`
-	Title    *string `json:"title,omitempty"`
-} {
-	return r.JSON200
-}
-
-// GetBody returns the raw response body bytes
-func (r GetShowsEpisodeTranslationsResponse) GetBody() []byte {
-	return r.Body
-}
-
-// Status returns HTTPResponse.Status
-func (r GetShowsEpisodeTranslationsResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r GetShowsEpisodeTranslationsResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r GetShowsEpisodeTranslationsResponse) ContentType() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Header.Get("Content-Type")
-	}
-	return ""
-}
-
 type GetShowsEpisodeVideosResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -76726,107 +73969,6 @@ func (r GetShowsEpisodeVideosResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r GetShowsEpisodeVideosResponse) ContentType() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Header.Get("Content-Type")
-	}
-	return ""
-}
-
-type GetShowsEpisodeWatchingResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	// JSON200 the response for an HTTP 200 `application/json` response
-	JSON200 *[]struct {
-		About    *string `json:"about,omitempty"`
-		Age      *int    `json:"age,omitempty"`
-		Deleted  bool    `json:"deleted"`
-		Director *bool   `json:"director,omitempty"`
-		Gender   *string `json:"gender,omitempty"`
-		Ids      struct {
-			Slug  *string `json:"slug,omitempty"`
-			Trakt int     `json:"trakt"`
-		} `json:"ids"`
-		Images *struct {
-			Avatar struct {
-				Full string `json:"full"`
-			} `json:"avatar"`
-		} `json:"images,omitempty"`
-		JoinedAt        *string `json:"joined_at,omitempty"`
-		Location        *string `json:"location,omitempty"`
-		Name            *string `json:"name,omitempty"`
-		Private         bool    `json:"private"`
-		Username        string  `json:"username"`
-		Vip             *bool   `json:"vip,omitempty"`
-		VipCoverImage   *string `json:"vip_cover_image,omitempty"`
-		VipEp           *bool   `json:"vip_ep,omitempty"`
-		VipGraceEndsAt  *string `json:"vip_grace_ends_at,omitempty"`
-		VipOg           *bool   `json:"vip_og,omitempty"`
-		VipVeteranSince *string `json:"vip_veteran_since,omitempty"`
-		VipVeteranTier  *int    `json:"vip_veteran_tier,omitempty"`
-		VipVeteranTitle *string `json:"vip_veteran_title,omitempty"`
-		VipVeteranYears *int    `json:"vip_veteran_years,omitempty"`
-		VipYears        *int    `json:"vip_years,omitempty"`
-	}
-}
-
-// GetJSON200 returns the response for an HTTP 200 `application/json` response
-func (r GetShowsEpisodeWatchingResponse) GetJSON200() *[]struct {
-	About    *string `json:"about,omitempty"`
-	Age      *int    `json:"age,omitempty"`
-	Deleted  bool    `json:"deleted"`
-	Director *bool   `json:"director,omitempty"`
-	Gender   *string `json:"gender,omitempty"`
-	Ids      struct {
-		Slug  *string `json:"slug,omitempty"`
-		Trakt int     `json:"trakt"`
-	} `json:"ids"`
-	Images *struct {
-		Avatar struct {
-			Full string `json:"full"`
-		} `json:"avatar"`
-	} `json:"images,omitempty"`
-	JoinedAt        *string `json:"joined_at,omitempty"`
-	Location        *string `json:"location,omitempty"`
-	Name            *string `json:"name,omitempty"`
-	Private         bool    `json:"private"`
-	Username        string  `json:"username"`
-	Vip             *bool   `json:"vip,omitempty"`
-	VipCoverImage   *string `json:"vip_cover_image,omitempty"`
-	VipEp           *bool   `json:"vip_ep,omitempty"`
-	VipGraceEndsAt  *string `json:"vip_grace_ends_at,omitempty"`
-	VipOg           *bool   `json:"vip_og,omitempty"`
-	VipVeteranSince *string `json:"vip_veteran_since,omitempty"`
-	VipVeteranTier  *int    `json:"vip_veteran_tier,omitempty"`
-	VipVeteranTitle *string `json:"vip_veteran_title,omitempty"`
-	VipVeteranYears *int    `json:"vip_veteran_years,omitempty"`
-	VipYears        *int    `json:"vip_years,omitempty"`
-} {
-	return r.JSON200
-}
-
-// GetBody returns the raw response body bytes
-func (r GetShowsEpisodeWatchingResponse) GetBody() []byte {
-	return r.Body
-}
-
-// Status returns HTTPResponse.Status
-func (r GetShowsEpisodeWatchingResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r GetShowsEpisodeWatchingResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r GetShowsEpisodeWatchingResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -77825,59 +74967,6 @@ func (r GetShowsSeasonStatsResponse) ContentType() string {
 	return ""
 }
 
-type GetShowsSeasonTranslationsResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	// JSON200 the response for an HTTP 200 `application/json` response
-	JSON200 *[]struct {
-		Country  *string `json:"country,omitempty"`
-		Language string  `json:"language"`
-		Overview *string `json:"overview,omitempty"`
-		Tagline  *string `json:"tagline,omitempty"`
-		Title    *string `json:"title,omitempty"`
-	}
-}
-
-// GetJSON200 returns the response for an HTTP 200 `application/json` response
-func (r GetShowsSeasonTranslationsResponse) GetJSON200() *[]struct {
-	Country  *string `json:"country,omitempty"`
-	Language string  `json:"language"`
-	Overview *string `json:"overview,omitempty"`
-	Tagline  *string `json:"tagline,omitempty"`
-	Title    *string `json:"title,omitempty"`
-} {
-	return r.JSON200
-}
-
-// GetBody returns the raw response body bytes
-func (r GetShowsSeasonTranslationsResponse) GetBody() []byte {
-	return r.Body
-}
-
-// Status returns HTTPResponse.Status
-func (r GetShowsSeasonTranslationsResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r GetShowsSeasonTranslationsResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r GetShowsSeasonTranslationsResponse) ContentType() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Header.Get("Content-Type")
-	}
-	return ""
-}
-
 type GetShowsSeasonVideosResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -77933,107 +75022,6 @@ func (r GetShowsSeasonVideosResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r GetShowsSeasonVideosResponse) ContentType() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Header.Get("Content-Type")
-	}
-	return ""
-}
-
-type GetShowsSeasonWatchingResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	// JSON200 the response for an HTTP 200 `application/json` response
-	JSON200 *[]struct {
-		About    *string `json:"about,omitempty"`
-		Age      *int    `json:"age,omitempty"`
-		Deleted  bool    `json:"deleted"`
-		Director *bool   `json:"director,omitempty"`
-		Gender   *string `json:"gender,omitempty"`
-		Ids      struct {
-			Slug  *string `json:"slug,omitempty"`
-			Trakt int     `json:"trakt"`
-		} `json:"ids"`
-		Images *struct {
-			Avatar struct {
-				Full string `json:"full"`
-			} `json:"avatar"`
-		} `json:"images,omitempty"`
-		JoinedAt        *string `json:"joined_at,omitempty"`
-		Location        *string `json:"location,omitempty"`
-		Name            *string `json:"name,omitempty"`
-		Private         bool    `json:"private"`
-		Username        string  `json:"username"`
-		Vip             *bool   `json:"vip,omitempty"`
-		VipCoverImage   *string `json:"vip_cover_image,omitempty"`
-		VipEp           *bool   `json:"vip_ep,omitempty"`
-		VipGraceEndsAt  *string `json:"vip_grace_ends_at,omitempty"`
-		VipOg           *bool   `json:"vip_og,omitempty"`
-		VipVeteranSince *string `json:"vip_veteran_since,omitempty"`
-		VipVeteranTier  *int    `json:"vip_veteran_tier,omitempty"`
-		VipVeteranTitle *string `json:"vip_veteran_title,omitempty"`
-		VipVeteranYears *int    `json:"vip_veteran_years,omitempty"`
-		VipYears        *int    `json:"vip_years,omitempty"`
-	}
-}
-
-// GetJSON200 returns the response for an HTTP 200 `application/json` response
-func (r GetShowsSeasonWatchingResponse) GetJSON200() *[]struct {
-	About    *string `json:"about,omitempty"`
-	Age      *int    `json:"age,omitempty"`
-	Deleted  bool    `json:"deleted"`
-	Director *bool   `json:"director,omitempty"`
-	Gender   *string `json:"gender,omitempty"`
-	Ids      struct {
-		Slug  *string `json:"slug,omitempty"`
-		Trakt int     `json:"trakt"`
-	} `json:"ids"`
-	Images *struct {
-		Avatar struct {
-			Full string `json:"full"`
-		} `json:"avatar"`
-	} `json:"images,omitempty"`
-	JoinedAt        *string `json:"joined_at,omitempty"`
-	Location        *string `json:"location,omitempty"`
-	Name            *string `json:"name,omitempty"`
-	Private         bool    `json:"private"`
-	Username        string  `json:"username"`
-	Vip             *bool   `json:"vip,omitempty"`
-	VipCoverImage   *string `json:"vip_cover_image,omitempty"`
-	VipEp           *bool   `json:"vip_ep,omitempty"`
-	VipGraceEndsAt  *string `json:"vip_grace_ends_at,omitempty"`
-	VipOg           *bool   `json:"vip_og,omitempty"`
-	VipVeteranSince *string `json:"vip_veteran_since,omitempty"`
-	VipVeteranTier  *int    `json:"vip_veteran_tier,omitempty"`
-	VipVeteranTitle *string `json:"vip_veteran_title,omitempty"`
-	VipVeteranYears *int    `json:"vip_veteran_years,omitempty"`
-	VipYears        *int    `json:"vip_years,omitempty"`
-} {
-	return r.JSON200
-}
-
-// GetBody returns the raw response body bytes
-func (r GetShowsSeasonWatchingResponse) GetBody() []byte {
-	return r.Body
-}
-
-// Status returns HTTPResponse.Status
-func (r GetShowsSeasonWatchingResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r GetShowsSeasonWatchingResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r GetShowsSeasonWatchingResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -78156,59 +75144,6 @@ func (r GetShowsStudiosResponse) ContentType() string {
 	return ""
 }
 
-type GetShowsTranslationsResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	// JSON200 the response for an HTTP 200 `application/json` response
-	JSON200 *[]struct {
-		Country  *string `json:"country,omitempty"`
-		Language string  `json:"language"`
-		Overview *string `json:"overview,omitempty"`
-		Tagline  *string `json:"tagline,omitempty"`
-		Title    *string `json:"title,omitempty"`
-	}
-}
-
-// GetJSON200 returns the response for an HTTP 200 `application/json` response
-func (r GetShowsTranslationsResponse) GetJSON200() *[]struct {
-	Country  *string `json:"country,omitempty"`
-	Language string  `json:"language"`
-	Overview *string `json:"overview,omitempty"`
-	Tagline  *string `json:"tagline,omitempty"`
-	Title    *string `json:"title,omitempty"`
-} {
-	return r.JSON200
-}
-
-// GetBody returns the raw response body bytes
-func (r GetShowsTranslationsResponse) GetBody() []byte {
-	return r.Body
-}
-
-// Status returns HTTPResponse.Status
-func (r GetShowsTranslationsResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r GetShowsTranslationsResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r GetShowsTranslationsResponse) ContentType() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Header.Get("Content-Type")
-	}
-	return ""
-}
-
 type GetShowsVideosResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -78264,107 +75199,6 @@ func (r GetShowsVideosResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r GetShowsVideosResponse) ContentType() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Header.Get("Content-Type")
-	}
-	return ""
-}
-
-type GetShowsWatchingResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	// JSON200 the response for an HTTP 200 `application/json` response
-	JSON200 *[]struct {
-		About    *string `json:"about,omitempty"`
-		Age      *int    `json:"age,omitempty"`
-		Deleted  bool    `json:"deleted"`
-		Director *bool   `json:"director,omitempty"`
-		Gender   *string `json:"gender,omitempty"`
-		Ids      struct {
-			Slug  *string `json:"slug,omitempty"`
-			Trakt int     `json:"trakt"`
-		} `json:"ids"`
-		Images *struct {
-			Avatar struct {
-				Full string `json:"full"`
-			} `json:"avatar"`
-		} `json:"images,omitempty"`
-		JoinedAt        *string `json:"joined_at,omitempty"`
-		Location        *string `json:"location,omitempty"`
-		Name            *string `json:"name,omitempty"`
-		Private         bool    `json:"private"`
-		Username        string  `json:"username"`
-		Vip             *bool   `json:"vip,omitempty"`
-		VipCoverImage   *string `json:"vip_cover_image,omitempty"`
-		VipEp           *bool   `json:"vip_ep,omitempty"`
-		VipGraceEndsAt  *string `json:"vip_grace_ends_at,omitempty"`
-		VipOg           *bool   `json:"vip_og,omitempty"`
-		VipVeteranSince *string `json:"vip_veteran_since,omitempty"`
-		VipVeteranTier  *int    `json:"vip_veteran_tier,omitempty"`
-		VipVeteranTitle *string `json:"vip_veteran_title,omitempty"`
-		VipVeteranYears *int    `json:"vip_veteran_years,omitempty"`
-		VipYears        *int    `json:"vip_years,omitempty"`
-	}
-}
-
-// GetJSON200 returns the response for an HTTP 200 `application/json` response
-func (r GetShowsWatchingResponse) GetJSON200() *[]struct {
-	About    *string `json:"about,omitempty"`
-	Age      *int    `json:"age,omitempty"`
-	Deleted  bool    `json:"deleted"`
-	Director *bool   `json:"director,omitempty"`
-	Gender   *string `json:"gender,omitempty"`
-	Ids      struct {
-		Slug  *string `json:"slug,omitempty"`
-		Trakt int     `json:"trakt"`
-	} `json:"ids"`
-	Images *struct {
-		Avatar struct {
-			Full string `json:"full"`
-		} `json:"avatar"`
-	} `json:"images,omitempty"`
-	JoinedAt        *string `json:"joined_at,omitempty"`
-	Location        *string `json:"location,omitempty"`
-	Name            *string `json:"name,omitempty"`
-	Private         bool    `json:"private"`
-	Username        string  `json:"username"`
-	Vip             *bool   `json:"vip,omitempty"`
-	VipCoverImage   *string `json:"vip_cover_image,omitempty"`
-	VipEp           *bool   `json:"vip_ep,omitempty"`
-	VipGraceEndsAt  *string `json:"vip_grace_ends_at,omitempty"`
-	VipOg           *bool   `json:"vip_og,omitempty"`
-	VipVeteranSince *string `json:"vip_veteran_since,omitempty"`
-	VipVeteranTier  *int    `json:"vip_veteran_tier,omitempty"`
-	VipVeteranTitle *string `json:"vip_veteran_title,omitempty"`
-	VipVeteranYears *int    `json:"vip_veteran_years,omitempty"`
-	VipYears        *int    `json:"vip_years,omitempty"`
-} {
-	return r.JSON200
-}
-
-// GetBody returns the raw response body bytes
-func (r GetShowsWatchingResponse) GetBody() []byte {
-	return r.Body
-}
-
-// Status returns HTTPResponse.Status
-func (r GetShowsWatchingResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r GetShowsWatchingResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r GetShowsWatchingResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -81028,792 +77862,6 @@ func (r GetSyncHistoryGetResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r GetSyncHistoryGetResponse) ContentType() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Header.Get("Content-Type")
-	}
-	return ""
-}
-
-type GetSyncProgressPlaybackResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	// JSON200 the response for an HTTP 200 `application/json` response
-	JSON200 *[]struct {
-		Episode *struct {
-			AfterCredits          *bool                                                         `json:"after_credits,omitempty"`
-			AvailableTranslations *[]string                                                     `json:"available_translations,omitempty"`
-			CommentCount          *int                                                          `json:"comment_count,omitempty"`
-			DuringCredits         *bool                                                         `json:"during_credits,omitempty"`
-			EffectiveReleaseDate  *string                                                       `json:"effective_release_date,omitempty"`
-			EpisodeType           *GetSyncProgressPlayback200JSONResponseBodyEpisodeEpisodeType `json:"episode_type,omitempty"`
-			FirstAired            *string                                                       `json:"first_aired,omitempty"`
-			Ids                   struct {
-				Imdb *string `json:"imdb,omitempty"`
-				Plex *struct {
-					Guid *string `json:"guid,omitempty"`
-					Slug *string `json:"slug,omitempty"`
-				} `json:"plex,omitempty"`
-				Tmdb  *int `json:"tmdb,omitempty"`
-				Trakt int  `json:"trakt"`
-				Tvdb  *int `json:"tvdb,omitempty"`
-			} `json:"ids"`
-			Images *struct {
-				Screenshot []string `json:"screenshot"`
-			} `json:"images,omitempty"`
-			Number        int      `json:"number"`
-			NumberAbs     *int     `json:"number_abs,omitempty"`
-			OriginalTitle *string  `json:"original_title,omitempty"`
-			Overview      *string  `json:"overview,omitempty"`
-			Rating        *float32 `json:"rating,omitempty"`
-			Released      *string  `json:"released,omitempty"`
-			Runtime       *int     `json:"runtime,omitempty"`
-			Season        int      `json:"season"`
-			Title         *string  `json:"title,omitempty"`
-			UpdatedAt     *string  `json:"updated_at,omitempty"`
-			Votes         *int     `json:"votes,omitempty"`
-		} `json:"episode,omitempty"`
-		Id    float32 `json:"id"`
-		Movie *struct {
-			AfterCredits          *bool     `json:"after_credits,omitempty"`
-			AvailableTranslations *[]string `json:"available_translations,omitempty"`
-			Certification         *string   `json:"certification,omitempty"`
-			Colors                *struct {
-				Poster *[]string `json:"poster,omitempty"`
-			} `json:"colors,omitempty"`
-			CommentCount  *int      `json:"comment_count,omitempty"`
-			Country       *string   `json:"country,omitempty"`
-			DuringCredits *bool     `json:"during_credits,omitempty"`
-			Genres        *[]string `json:"genres,omitempty"`
-			Homepage      *string   `json:"homepage,omitempty"`
-			Ids           struct {
-				Imdb *string `json:"imdb,omitempty"`
-				Plex *struct {
-					Guid *string `json:"guid,omitempty"`
-					Slug *string `json:"slug,omitempty"`
-				} `json:"plex,omitempty"`
-				Slug  string `json:"slug"`
-				Tmdb  *int   `json:"tmdb,omitempty"`
-				Trakt int    `json:"trakt"`
-			} `json:"ids"`
-			Images *struct {
-				Banner   []string `json:"banner"`
-				Clearart []string `json:"clearart"`
-				Fanart   []string `json:"fanart"`
-				Logo     []string `json:"logo"`
-				Poster   []string `json:"poster"`
-				Thumb    []string `json:"thumb"`
-			} `json:"images,omitempty"`
-			Language      *string   `json:"language,omitempty"`
-			Languages     *[]string `json:"languages,omitempty"`
-			OriginalTitle *string   `json:"original_title,omitempty"`
-			Overview      *string   `json:"overview,omitempty"`
-			Rating        *float32  `json:"rating,omitempty"`
-			Released      *string   `json:"released,omitempty"`
-			Runtime       *int      `json:"runtime,omitempty"`
-			SocialIds     *struct {
-				Facebook  *string `json:"facebook,omitempty"`
-				Instagram *string `json:"instagram,omitempty"`
-				Twitter   *string `json:"twitter,omitempty"`
-				Wikipedia *string `json:"wikipedia,omitempty"`
-			} `json:"social_ids,omitempty"`
-			Status    *string   `json:"status,omitempty"`
-			Subgenres *[]string `json:"subgenres,omitempty"`
-			Tagline   *string   `json:"tagline,omitempty"`
-			Title     string    `json:"title"`
-			Trailer   *string   `json:"trailer,omitempty"`
-			UpdatedAt *string   `json:"updated_at,omitempty"`
-			Votes     *int      `json:"votes,omitempty"`
-			Year      *int      `json:"year,omitempty"`
-		} `json:"movie,omitempty"`
-		PausedAt string  `json:"paused_at"`
-		Progress float32 `json:"progress"`
-		Show     *struct {
-			AiredEpisodes *int `json:"aired_episodes,omitempty"`
-			Airs          *struct {
-				Day      *string `json:"day,omitempty"`
-				Time     *string `json:"time,omitempty"`
-				Timezone *string `json:"timezone,omitempty"`
-			} `json:"airs,omitempty"`
-			AvailableTranslations *[]string `json:"available_translations,omitempty"`
-			Certification         *string   `json:"certification,omitempty"`
-			Colors                *struct {
-				Poster *[]string `json:"poster,omitempty"`
-			} `json:"colors,omitempty"`
-			CommentCount *int      `json:"comment_count,omitempty"`
-			Country      *string   `json:"country,omitempty"`
-			Ending       *string   `json:"ending,omitempty"`
-			FirstAired   *string   `json:"first_aired,omitempty"`
-			Genres       *[]string `json:"genres,omitempty"`
-			Homepage     *string   `json:"homepage,omitempty"`
-			Ids          struct {
-				Imdb *string `json:"imdb,omitempty"`
-				Plex *struct {
-					Guid *string `json:"guid,omitempty"`
-					Slug *string `json:"slug,omitempty"`
-				} `json:"plex,omitempty"`
-				Slug  string `json:"slug"`
-				Tmdb  *int   `json:"tmdb,omitempty"`
-				Trakt int    `json:"trakt"`
-				Tvdb  *int   `json:"tvdb,omitempty"`
-			} `json:"ids"`
-			Images *struct {
-				Banner   []string `json:"banner"`
-				Clearart []string `json:"clearart"`
-				Fanart   []string `json:"fanart"`
-				Logo     []string `json:"logo"`
-				Poster   []string `json:"poster"`
-				Thumb    []string `json:"thumb"`
-			} `json:"images,omitempty"`
-			Language      *string   `json:"language,omitempty"`
-			Languages     *[]string `json:"languages,omitempty"`
-			LastAired     *string   `json:"last_aired,omitempty"`
-			Network       *string   `json:"network,omitempty"`
-			OriginalTitle *string   `json:"original_title,omitempty"`
-			Overview      *string   `json:"overview,omitempty"`
-			Rating        *float32  `json:"rating,omitempty"`
-			Runtime       *int      `json:"runtime,omitempty"`
-			SocialIds     *struct {
-				Facebook  *string `json:"facebook,omitempty"`
-				Instagram *string `json:"instagram,omitempty"`
-				Twitter   *string `json:"twitter,omitempty"`
-				Wikipedia *string `json:"wikipedia,omitempty"`
-			} `json:"social_ids,omitempty"`
-			Status    *string   `json:"status,omitempty"`
-			Subgenres *[]string `json:"subgenres,omitempty"`
-			Tagline   *string   `json:"tagline,omitempty"`
-			Title     string    `json:"title"`
-
-			// TotalRuntime Total runtime in minutes. When exact runtime data is unavailable, this value may include estimated fallback runtimes and should be treated as an approximation.
-			TotalRuntime *int    `json:"total_runtime,omitempty"`
-			Trailer      *string `json:"trailer,omitempty"`
-			UpdatedAt    *string `json:"updated_at,omitempty"`
-			Votes        *int    `json:"votes,omitempty"`
-			Year         *int    `json:"year,omitempty"`
-		} `json:"show,omitempty"`
-		Type GetSyncProgressPlayback200JSONResponseBodyType `json:"type"`
-	}
-}
-
-// GetJSON200 returns the response for an HTTP 200 `application/json` response
-func (r GetSyncProgressPlaybackResponse) GetJSON200() *[]struct {
-	Episode *struct {
-		AfterCredits          *bool                                                         `json:"after_credits,omitempty"`
-		AvailableTranslations *[]string                                                     `json:"available_translations,omitempty"`
-		CommentCount          *int                                                          `json:"comment_count,omitempty"`
-		DuringCredits         *bool                                                         `json:"during_credits,omitempty"`
-		EffectiveReleaseDate  *string                                                       `json:"effective_release_date,omitempty"`
-		EpisodeType           *GetSyncProgressPlayback200JSONResponseBodyEpisodeEpisodeType `json:"episode_type,omitempty"`
-		FirstAired            *string                                                       `json:"first_aired,omitempty"`
-		Ids                   struct {
-			Imdb *string `json:"imdb,omitempty"`
-			Plex *struct {
-				Guid *string `json:"guid,omitempty"`
-				Slug *string `json:"slug,omitempty"`
-			} `json:"plex,omitempty"`
-			Tmdb  *int `json:"tmdb,omitempty"`
-			Trakt int  `json:"trakt"`
-			Tvdb  *int `json:"tvdb,omitempty"`
-		} `json:"ids"`
-		Images *struct {
-			Screenshot []string `json:"screenshot"`
-		} `json:"images,omitempty"`
-		Number        int      `json:"number"`
-		NumberAbs     *int     `json:"number_abs,omitempty"`
-		OriginalTitle *string  `json:"original_title,omitempty"`
-		Overview      *string  `json:"overview,omitempty"`
-		Rating        *float32 `json:"rating,omitempty"`
-		Released      *string  `json:"released,omitempty"`
-		Runtime       *int     `json:"runtime,omitempty"`
-		Season        int      `json:"season"`
-		Title         *string  `json:"title,omitempty"`
-		UpdatedAt     *string  `json:"updated_at,omitempty"`
-		Votes         *int     `json:"votes,omitempty"`
-	} `json:"episode,omitempty"`
-	Id    float32 `json:"id"`
-	Movie *struct {
-		AfterCredits          *bool     `json:"after_credits,omitempty"`
-		AvailableTranslations *[]string `json:"available_translations,omitempty"`
-		Certification         *string   `json:"certification,omitempty"`
-		Colors                *struct {
-			Poster *[]string `json:"poster,omitempty"`
-		} `json:"colors,omitempty"`
-		CommentCount  *int      `json:"comment_count,omitempty"`
-		Country       *string   `json:"country,omitempty"`
-		DuringCredits *bool     `json:"during_credits,omitempty"`
-		Genres        *[]string `json:"genres,omitempty"`
-		Homepage      *string   `json:"homepage,omitempty"`
-		Ids           struct {
-			Imdb *string `json:"imdb,omitempty"`
-			Plex *struct {
-				Guid *string `json:"guid,omitempty"`
-				Slug *string `json:"slug,omitempty"`
-			} `json:"plex,omitempty"`
-			Slug  string `json:"slug"`
-			Tmdb  *int   `json:"tmdb,omitempty"`
-			Trakt int    `json:"trakt"`
-		} `json:"ids"`
-		Images *struct {
-			Banner   []string `json:"banner"`
-			Clearart []string `json:"clearart"`
-			Fanart   []string `json:"fanart"`
-			Logo     []string `json:"logo"`
-			Poster   []string `json:"poster"`
-			Thumb    []string `json:"thumb"`
-		} `json:"images,omitempty"`
-		Language      *string   `json:"language,omitempty"`
-		Languages     *[]string `json:"languages,omitempty"`
-		OriginalTitle *string   `json:"original_title,omitempty"`
-		Overview      *string   `json:"overview,omitempty"`
-		Rating        *float32  `json:"rating,omitempty"`
-		Released      *string   `json:"released,omitempty"`
-		Runtime       *int      `json:"runtime,omitempty"`
-		SocialIds     *struct {
-			Facebook  *string `json:"facebook,omitempty"`
-			Instagram *string `json:"instagram,omitempty"`
-			Twitter   *string `json:"twitter,omitempty"`
-			Wikipedia *string `json:"wikipedia,omitempty"`
-		} `json:"social_ids,omitempty"`
-		Status    *string   `json:"status,omitempty"`
-		Subgenres *[]string `json:"subgenres,omitempty"`
-		Tagline   *string   `json:"tagline,omitempty"`
-		Title     string    `json:"title"`
-		Trailer   *string   `json:"trailer,omitempty"`
-		UpdatedAt *string   `json:"updated_at,omitempty"`
-		Votes     *int      `json:"votes,omitempty"`
-		Year      *int      `json:"year,omitempty"`
-	} `json:"movie,omitempty"`
-	PausedAt string  `json:"paused_at"`
-	Progress float32 `json:"progress"`
-	Show     *struct {
-		AiredEpisodes *int `json:"aired_episodes,omitempty"`
-		Airs          *struct {
-			Day      *string `json:"day,omitempty"`
-			Time     *string `json:"time,omitempty"`
-			Timezone *string `json:"timezone,omitempty"`
-		} `json:"airs,omitempty"`
-		AvailableTranslations *[]string `json:"available_translations,omitempty"`
-		Certification         *string   `json:"certification,omitempty"`
-		Colors                *struct {
-			Poster *[]string `json:"poster,omitempty"`
-		} `json:"colors,omitempty"`
-		CommentCount *int      `json:"comment_count,omitempty"`
-		Country      *string   `json:"country,omitempty"`
-		Ending       *string   `json:"ending,omitempty"`
-		FirstAired   *string   `json:"first_aired,omitempty"`
-		Genres       *[]string `json:"genres,omitempty"`
-		Homepage     *string   `json:"homepage,omitempty"`
-		Ids          struct {
-			Imdb *string `json:"imdb,omitempty"`
-			Plex *struct {
-				Guid *string `json:"guid,omitempty"`
-				Slug *string `json:"slug,omitempty"`
-			} `json:"plex,omitempty"`
-			Slug  string `json:"slug"`
-			Tmdb  *int   `json:"tmdb,omitempty"`
-			Trakt int    `json:"trakt"`
-			Tvdb  *int   `json:"tvdb,omitempty"`
-		} `json:"ids"`
-		Images *struct {
-			Banner   []string `json:"banner"`
-			Clearart []string `json:"clearart"`
-			Fanart   []string `json:"fanart"`
-			Logo     []string `json:"logo"`
-			Poster   []string `json:"poster"`
-			Thumb    []string `json:"thumb"`
-		} `json:"images,omitempty"`
-		Language      *string   `json:"language,omitempty"`
-		Languages     *[]string `json:"languages,omitempty"`
-		LastAired     *string   `json:"last_aired,omitempty"`
-		Network       *string   `json:"network,omitempty"`
-		OriginalTitle *string   `json:"original_title,omitempty"`
-		Overview      *string   `json:"overview,omitempty"`
-		Rating        *float32  `json:"rating,omitempty"`
-		Runtime       *int      `json:"runtime,omitempty"`
-		SocialIds     *struct {
-			Facebook  *string `json:"facebook,omitempty"`
-			Instagram *string `json:"instagram,omitempty"`
-			Twitter   *string `json:"twitter,omitempty"`
-			Wikipedia *string `json:"wikipedia,omitempty"`
-		} `json:"social_ids,omitempty"`
-		Status    *string   `json:"status,omitempty"`
-		Subgenres *[]string `json:"subgenres,omitempty"`
-		Tagline   *string   `json:"tagline,omitempty"`
-		Title     string    `json:"title"`
-
-		// TotalRuntime Total runtime in minutes. When exact runtime data is unavailable, this value may include estimated fallback runtimes and should be treated as an approximation.
-		TotalRuntime *int    `json:"total_runtime,omitempty"`
-		Trailer      *string `json:"trailer,omitempty"`
-		UpdatedAt    *string `json:"updated_at,omitempty"`
-		Votes        *int    `json:"votes,omitempty"`
-		Year         *int    `json:"year,omitempty"`
-	} `json:"show,omitempty"`
-	Type GetSyncProgressPlayback200JSONResponseBodyType `json:"type"`
-} {
-	return r.JSON200
-}
-
-// GetBody returns the raw response body bytes
-func (r GetSyncProgressPlaybackResponse) GetBody() []byte {
-	return r.Body
-}
-
-// Status returns HTTPResponse.Status
-func (r GetSyncProgressPlaybackResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r GetSyncProgressPlaybackResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r GetSyncProgressPlaybackResponse) ContentType() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Header.Get("Content-Type")
-	}
-	return ""
-}
-
-type GetSyncProgressEpisodesResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	// JSON200 the response for an HTTP 200 `application/json` response
-	JSON200 *[]struct {
-		Episode struct {
-			AfterCredits          *bool                                                         `json:"after_credits,omitempty"`
-			AvailableTranslations *[]string                                                     `json:"available_translations,omitempty"`
-			CommentCount          *int                                                          `json:"comment_count,omitempty"`
-			DuringCredits         *bool                                                         `json:"during_credits,omitempty"`
-			EffectiveReleaseDate  *string                                                       `json:"effective_release_date,omitempty"`
-			EpisodeType           *GetSyncProgressEpisodes200JSONResponseBodyEpisodeEpisodeType `json:"episode_type,omitempty"`
-			FirstAired            *string                                                       `json:"first_aired,omitempty"`
-			Ids                   struct {
-				Imdb *string `json:"imdb,omitempty"`
-				Plex *struct {
-					Guid *string `json:"guid,omitempty"`
-					Slug *string `json:"slug,omitempty"`
-				} `json:"plex,omitempty"`
-				Tmdb  *int `json:"tmdb,omitempty"`
-				Trakt int  `json:"trakt"`
-				Tvdb  *int `json:"tvdb,omitempty"`
-			} `json:"ids"`
-			Images *struct {
-				Screenshot []string `json:"screenshot"`
-			} `json:"images,omitempty"`
-			Number        int      `json:"number"`
-			NumberAbs     *int     `json:"number_abs,omitempty"`
-			OriginalTitle *string  `json:"original_title,omitempty"`
-			Overview      *string  `json:"overview,omitempty"`
-			Rating        *float32 `json:"rating,omitempty"`
-			Released      *string  `json:"released,omitempty"`
-			Runtime       *int     `json:"runtime,omitempty"`
-			Season        int      `json:"season"`
-			Title         *string  `json:"title,omitempty"`
-			UpdatedAt     *string  `json:"updated_at,omitempty"`
-			Votes         *int     `json:"votes,omitempty"`
-		} `json:"episode"`
-		Id       float32 `json:"id"`
-		PausedAt string  `json:"paused_at"`
-		Progress float32 `json:"progress"`
-		Show     struct {
-			AiredEpisodes *int `json:"aired_episodes,omitempty"`
-			Airs          *struct {
-				Day      *string `json:"day,omitempty"`
-				Time     *string `json:"time,omitempty"`
-				Timezone *string `json:"timezone,omitempty"`
-			} `json:"airs,omitempty"`
-			AvailableTranslations *[]string `json:"available_translations,omitempty"`
-			Certification         *string   `json:"certification,omitempty"`
-			Colors                *struct {
-				Poster *[]string `json:"poster,omitempty"`
-			} `json:"colors,omitempty"`
-			CommentCount *int      `json:"comment_count,omitempty"`
-			Country      *string   `json:"country,omitempty"`
-			Ending       *string   `json:"ending,omitempty"`
-			FirstAired   *string   `json:"first_aired,omitempty"`
-			Genres       *[]string `json:"genres,omitempty"`
-			Homepage     *string   `json:"homepage,omitempty"`
-			Ids          struct {
-				Imdb *string `json:"imdb,omitempty"`
-				Plex *struct {
-					Guid *string `json:"guid,omitempty"`
-					Slug *string `json:"slug,omitempty"`
-				} `json:"plex,omitempty"`
-				Slug  string `json:"slug"`
-				Tmdb  *int   `json:"tmdb,omitempty"`
-				Trakt int    `json:"trakt"`
-				Tvdb  *int   `json:"tvdb,omitempty"`
-			} `json:"ids"`
-			Images *struct {
-				Banner   []string `json:"banner"`
-				Clearart []string `json:"clearart"`
-				Fanart   []string `json:"fanart"`
-				Logo     []string `json:"logo"`
-				Poster   []string `json:"poster"`
-				Thumb    []string `json:"thumb"`
-			} `json:"images,omitempty"`
-			Language      *string   `json:"language,omitempty"`
-			Languages     *[]string `json:"languages,omitempty"`
-			LastAired     *string   `json:"last_aired,omitempty"`
-			Network       *string   `json:"network,omitempty"`
-			OriginalTitle *string   `json:"original_title,omitempty"`
-			Overview      *string   `json:"overview,omitempty"`
-			Rating        *float32  `json:"rating,omitempty"`
-			Runtime       *int      `json:"runtime,omitempty"`
-			SocialIds     *struct {
-				Facebook  *string `json:"facebook,omitempty"`
-				Instagram *string `json:"instagram,omitempty"`
-				Twitter   *string `json:"twitter,omitempty"`
-				Wikipedia *string `json:"wikipedia,omitempty"`
-			} `json:"social_ids,omitempty"`
-			Status    *string   `json:"status,omitempty"`
-			Subgenres *[]string `json:"subgenres,omitempty"`
-			Tagline   *string   `json:"tagline,omitempty"`
-			Title     string    `json:"title"`
-
-			// TotalRuntime Total runtime in minutes. When exact runtime data is unavailable, this value may include estimated fallback runtimes and should be treated as an approximation.
-			TotalRuntime *int    `json:"total_runtime,omitempty"`
-			Trailer      *string `json:"trailer,omitempty"`
-			UpdatedAt    *string `json:"updated_at,omitempty"`
-			Votes        *int    `json:"votes,omitempty"`
-			Year         *int    `json:"year,omitempty"`
-		} `json:"show"`
-		Type GetSyncProgressEpisodes200JSONResponseBodyType `json:"type"`
-	}
-}
-
-// GetJSON200 returns the response for an HTTP 200 `application/json` response
-func (r GetSyncProgressEpisodesResponse) GetJSON200() *[]struct {
-	Episode struct {
-		AfterCredits          *bool                                                         `json:"after_credits,omitempty"`
-		AvailableTranslations *[]string                                                     `json:"available_translations,omitempty"`
-		CommentCount          *int                                                          `json:"comment_count,omitempty"`
-		DuringCredits         *bool                                                         `json:"during_credits,omitempty"`
-		EffectiveReleaseDate  *string                                                       `json:"effective_release_date,omitempty"`
-		EpisodeType           *GetSyncProgressEpisodes200JSONResponseBodyEpisodeEpisodeType `json:"episode_type,omitempty"`
-		FirstAired            *string                                                       `json:"first_aired,omitempty"`
-		Ids                   struct {
-			Imdb *string `json:"imdb,omitempty"`
-			Plex *struct {
-				Guid *string `json:"guid,omitempty"`
-				Slug *string `json:"slug,omitempty"`
-			} `json:"plex,omitempty"`
-			Tmdb  *int `json:"tmdb,omitempty"`
-			Trakt int  `json:"trakt"`
-			Tvdb  *int `json:"tvdb,omitempty"`
-		} `json:"ids"`
-		Images *struct {
-			Screenshot []string `json:"screenshot"`
-		} `json:"images,omitempty"`
-		Number        int      `json:"number"`
-		NumberAbs     *int     `json:"number_abs,omitempty"`
-		OriginalTitle *string  `json:"original_title,omitempty"`
-		Overview      *string  `json:"overview,omitempty"`
-		Rating        *float32 `json:"rating,omitempty"`
-		Released      *string  `json:"released,omitempty"`
-		Runtime       *int     `json:"runtime,omitempty"`
-		Season        int      `json:"season"`
-		Title         *string  `json:"title,omitempty"`
-		UpdatedAt     *string  `json:"updated_at,omitempty"`
-		Votes         *int     `json:"votes,omitempty"`
-	} `json:"episode"`
-	Id       float32 `json:"id"`
-	PausedAt string  `json:"paused_at"`
-	Progress float32 `json:"progress"`
-	Show     struct {
-		AiredEpisodes *int `json:"aired_episodes,omitempty"`
-		Airs          *struct {
-			Day      *string `json:"day,omitempty"`
-			Time     *string `json:"time,omitempty"`
-			Timezone *string `json:"timezone,omitempty"`
-		} `json:"airs,omitempty"`
-		AvailableTranslations *[]string `json:"available_translations,omitempty"`
-		Certification         *string   `json:"certification,omitempty"`
-		Colors                *struct {
-			Poster *[]string `json:"poster,omitempty"`
-		} `json:"colors,omitempty"`
-		CommentCount *int      `json:"comment_count,omitempty"`
-		Country      *string   `json:"country,omitempty"`
-		Ending       *string   `json:"ending,omitempty"`
-		FirstAired   *string   `json:"first_aired,omitempty"`
-		Genres       *[]string `json:"genres,omitempty"`
-		Homepage     *string   `json:"homepage,omitempty"`
-		Ids          struct {
-			Imdb *string `json:"imdb,omitempty"`
-			Plex *struct {
-				Guid *string `json:"guid,omitempty"`
-				Slug *string `json:"slug,omitempty"`
-			} `json:"plex,omitempty"`
-			Slug  string `json:"slug"`
-			Tmdb  *int   `json:"tmdb,omitempty"`
-			Trakt int    `json:"trakt"`
-			Tvdb  *int   `json:"tvdb,omitempty"`
-		} `json:"ids"`
-		Images *struct {
-			Banner   []string `json:"banner"`
-			Clearart []string `json:"clearart"`
-			Fanart   []string `json:"fanart"`
-			Logo     []string `json:"logo"`
-			Poster   []string `json:"poster"`
-			Thumb    []string `json:"thumb"`
-		} `json:"images,omitempty"`
-		Language      *string   `json:"language,omitempty"`
-		Languages     *[]string `json:"languages,omitempty"`
-		LastAired     *string   `json:"last_aired,omitempty"`
-		Network       *string   `json:"network,omitempty"`
-		OriginalTitle *string   `json:"original_title,omitempty"`
-		Overview      *string   `json:"overview,omitempty"`
-		Rating        *float32  `json:"rating,omitempty"`
-		Runtime       *int      `json:"runtime,omitempty"`
-		SocialIds     *struct {
-			Facebook  *string `json:"facebook,omitempty"`
-			Instagram *string `json:"instagram,omitempty"`
-			Twitter   *string `json:"twitter,omitempty"`
-			Wikipedia *string `json:"wikipedia,omitempty"`
-		} `json:"social_ids,omitempty"`
-		Status    *string   `json:"status,omitempty"`
-		Subgenres *[]string `json:"subgenres,omitempty"`
-		Tagline   *string   `json:"tagline,omitempty"`
-		Title     string    `json:"title"`
-
-		// TotalRuntime Total runtime in minutes. When exact runtime data is unavailable, this value may include estimated fallback runtimes and should be treated as an approximation.
-		TotalRuntime *int    `json:"total_runtime,omitempty"`
-		Trailer      *string `json:"trailer,omitempty"`
-		UpdatedAt    *string `json:"updated_at,omitempty"`
-		Votes        *int    `json:"votes,omitempty"`
-		Year         *int    `json:"year,omitempty"`
-	} `json:"show"`
-	Type GetSyncProgressEpisodes200JSONResponseBodyType `json:"type"`
-} {
-	return r.JSON200
-}
-
-// GetBody returns the raw response body bytes
-func (r GetSyncProgressEpisodesResponse) GetBody() []byte {
-	return r.Body
-}
-
-// Status returns HTTPResponse.Status
-func (r GetSyncProgressEpisodesResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r GetSyncProgressEpisodesResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r GetSyncProgressEpisodesResponse) ContentType() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Header.Get("Content-Type")
-	}
-	return ""
-}
-
-type GetSyncProgressMoviesResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	// JSON200 the response for an HTTP 200 `application/json` response
-	JSON200 *[]struct {
-		Id    float32 `json:"id"`
-		Movie struct {
-			AfterCredits          *bool     `json:"after_credits,omitempty"`
-			AvailableTranslations *[]string `json:"available_translations,omitempty"`
-			Certification         *string   `json:"certification,omitempty"`
-			Colors                *struct {
-				Poster *[]string `json:"poster,omitempty"`
-			} `json:"colors,omitempty"`
-			CommentCount  *int      `json:"comment_count,omitempty"`
-			Country       *string   `json:"country,omitempty"`
-			DuringCredits *bool     `json:"during_credits,omitempty"`
-			Genres        *[]string `json:"genres,omitempty"`
-			Homepage      *string   `json:"homepage,omitempty"`
-			Ids           struct {
-				Imdb *string `json:"imdb,omitempty"`
-				Plex *struct {
-					Guid *string `json:"guid,omitempty"`
-					Slug *string `json:"slug,omitempty"`
-				} `json:"plex,omitempty"`
-				Slug  string `json:"slug"`
-				Tmdb  *int   `json:"tmdb,omitempty"`
-				Trakt int    `json:"trakt"`
-			} `json:"ids"`
-			Images *struct {
-				Banner   []string `json:"banner"`
-				Clearart []string `json:"clearart"`
-				Fanart   []string `json:"fanart"`
-				Logo     []string `json:"logo"`
-				Poster   []string `json:"poster"`
-				Thumb    []string `json:"thumb"`
-			} `json:"images,omitempty"`
-			Language      *string   `json:"language,omitempty"`
-			Languages     *[]string `json:"languages,omitempty"`
-			OriginalTitle *string   `json:"original_title,omitempty"`
-			Overview      *string   `json:"overview,omitempty"`
-			Rating        *float32  `json:"rating,omitempty"`
-			Released      *string   `json:"released,omitempty"`
-			Runtime       *int      `json:"runtime,omitempty"`
-			SocialIds     *struct {
-				Facebook  *string `json:"facebook,omitempty"`
-				Instagram *string `json:"instagram,omitempty"`
-				Twitter   *string `json:"twitter,omitempty"`
-				Wikipedia *string `json:"wikipedia,omitempty"`
-			} `json:"social_ids,omitempty"`
-			Status    *string   `json:"status,omitempty"`
-			Subgenres *[]string `json:"subgenres,omitempty"`
-			Tagline   *string   `json:"tagline,omitempty"`
-			Title     string    `json:"title"`
-			Trailer   *string   `json:"trailer,omitempty"`
-			UpdatedAt *string   `json:"updated_at,omitempty"`
-			Votes     *int      `json:"votes,omitempty"`
-			Year      *int      `json:"year,omitempty"`
-		} `json:"movie"`
-		PausedAt string                                       `json:"paused_at"`
-		Progress float32                                      `json:"progress"`
-		Type     GetSyncProgressMovies200JSONResponseBodyType `json:"type"`
-	}
-}
-
-// GetJSON200 returns the response for an HTTP 200 `application/json` response
-func (r GetSyncProgressMoviesResponse) GetJSON200() *[]struct {
-	Id    float32 `json:"id"`
-	Movie struct {
-		AfterCredits          *bool     `json:"after_credits,omitempty"`
-		AvailableTranslations *[]string `json:"available_translations,omitempty"`
-		Certification         *string   `json:"certification,omitempty"`
-		Colors                *struct {
-			Poster *[]string `json:"poster,omitempty"`
-		} `json:"colors,omitempty"`
-		CommentCount  *int      `json:"comment_count,omitempty"`
-		Country       *string   `json:"country,omitempty"`
-		DuringCredits *bool     `json:"during_credits,omitempty"`
-		Genres        *[]string `json:"genres,omitempty"`
-		Homepage      *string   `json:"homepage,omitempty"`
-		Ids           struct {
-			Imdb *string `json:"imdb,omitempty"`
-			Plex *struct {
-				Guid *string `json:"guid,omitempty"`
-				Slug *string `json:"slug,omitempty"`
-			} `json:"plex,omitempty"`
-			Slug  string `json:"slug"`
-			Tmdb  *int   `json:"tmdb,omitempty"`
-			Trakt int    `json:"trakt"`
-		} `json:"ids"`
-		Images *struct {
-			Banner   []string `json:"banner"`
-			Clearart []string `json:"clearart"`
-			Fanart   []string `json:"fanart"`
-			Logo     []string `json:"logo"`
-			Poster   []string `json:"poster"`
-			Thumb    []string `json:"thumb"`
-		} `json:"images,omitempty"`
-		Language      *string   `json:"language,omitempty"`
-		Languages     *[]string `json:"languages,omitempty"`
-		OriginalTitle *string   `json:"original_title,omitempty"`
-		Overview      *string   `json:"overview,omitempty"`
-		Rating        *float32  `json:"rating,omitempty"`
-		Released      *string   `json:"released,omitempty"`
-		Runtime       *int      `json:"runtime,omitempty"`
-		SocialIds     *struct {
-			Facebook  *string `json:"facebook,omitempty"`
-			Instagram *string `json:"instagram,omitempty"`
-			Twitter   *string `json:"twitter,omitempty"`
-			Wikipedia *string `json:"wikipedia,omitempty"`
-		} `json:"social_ids,omitempty"`
-		Status    *string   `json:"status,omitempty"`
-		Subgenres *[]string `json:"subgenres,omitempty"`
-		Tagline   *string   `json:"tagline,omitempty"`
-		Title     string    `json:"title"`
-		Trailer   *string   `json:"trailer,omitempty"`
-		UpdatedAt *string   `json:"updated_at,omitempty"`
-		Votes     *int      `json:"votes,omitempty"`
-		Year      *int      `json:"year,omitempty"`
-	} `json:"movie"`
-	PausedAt string                                       `json:"paused_at"`
-	Progress float32                                      `json:"progress"`
-	Type     GetSyncProgressMovies200JSONResponseBodyType `json:"type"`
-} {
-	return r.JSON200
-}
-
-// GetBody returns the raw response body bytes
-func (r GetSyncProgressMoviesResponse) GetBody() []byte {
-	return r.Body
-}
-
-// Status returns HTTPResponse.Status
-func (r GetSyncProgressMoviesResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r GetSyncProgressMoviesResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r GetSyncProgressMoviesResponse) ContentType() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Header.Get("Content-Type")
-	}
-	return ""
-}
-
-type DeleteSyncPlaybackItemResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	// JSON204 the response for an HTTP 204 `application/json` response
-	JSON204 *interface{}
-}
-
-// GetJSON204 returns the response for an HTTP 204 `application/json` response
-func (r DeleteSyncPlaybackItemResponse) GetJSON204() *interface{} {
-	return r.JSON204
-}
-
-// GetBody returns the raw response body bytes
-func (r DeleteSyncPlaybackItemResponse) GetBody() []byte {
-	return r.Body
-}
-
-// Status returns HTTPResponse.Status
-func (r DeleteSyncPlaybackItemResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r DeleteSyncPlaybackItemResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r DeleteSyncPlaybackItemResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -86014,21 +82062,6 @@ func (c *ClientWithResponses) GetCalendarsStreamingWithResponse(ctx context.Cont
 	return ParseGetCalendarsStreamingResponse(rsp)
 }
 
-// GetCertificationsListWithResponse Get certifications
-//
-// Get a list of all certifications, including names, slugs, and descriptions.
-//
-// Returns a wrapper object for the known response body format(s).
-//
-// Corresponds with GET /certifications/{type} (the `GetCertificationsList` operationId).
-func (c *ClientWithResponses) GetCertificationsListWithResponse(ctx context.Context, pType GetCertificationsListParamsType, reqEditors ...RequestEditorFn) (*GetCertificationsListResponse, error) {
-	rsp, err := c.GetCertificationsList(ctx, pType, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParseGetCertificationsListResponse(rsp)
-}
-
 // DeleteCheckinDeleteWithResponse Delete any active checkins
 //
 // #### 🔒 OAuth Required
@@ -86149,55 +82182,6 @@ func (c *ClientWithResponses) GetCommentsRepliesWithResponse(ctx context.Context
 		return nil, err
 	}
 	return ParseGetCommentsRepliesResponse(rsp)
-}
-
-// GetCountriesListWithResponse Get countries
-//
-// Get a list of all countries, including names and codes.
-//
-// Returns a wrapper object for the known response body format(s).
-//
-// Corresponds with GET /countries/{type} (the `GetCountriesList` operationId).
-func (c *ClientWithResponses) GetCountriesListWithResponse(ctx context.Context, pType GetCountriesListParamsType, reqEditors ...RequestEditorFn) (*GetCountriesListResponse, error) {
-	rsp, err := c.GetCountriesList(ctx, pType, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParseGetCountriesListResponse(rsp)
-}
-
-// GetGenresListWithResponse Get genres
-//
-// Get a list of all genres, including names and slugs.
-//
-// #### Subgenres
-//
-// Send `?extended=subgenres` to get a list of subgenres for each genre. You can get more creative with advanced filters by using the subgenres in your app.
-//
-// Returns a wrapper object for the known response body format(s).
-//
-// Corresponds with GET /genres/{type} (the `GetGenresList` operationId).
-func (c *ClientWithResponses) GetGenresListWithResponse(ctx context.Context, pType GetGenresListParamsType, params *GetGenresListParams, reqEditors ...RequestEditorFn) (*GetGenresListResponse, error) {
-	rsp, err := c.GetGenresList(ctx, pType, params, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParseGetGenresListResponse(rsp)
-}
-
-// GetLanguagesListWithResponse Get languages
-//
-// Get a list of all languages, including names and codes.
-//
-// Returns a wrapper object for the known response body format(s).
-//
-// Corresponds with GET /languages/{type} (the `GetLanguagesList` operationId).
-func (c *ClientWithResponses) GetLanguagesListWithResponse(ctx context.Context, pType GetLanguagesListParamsType, reqEditors ...RequestEditorFn) (*GetLanguagesListResponse, error) {
-	rsp, err := c.GetLanguagesList(ctx, pType, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParseGetLanguagesListResponse(rsp)
 }
 
 // GetListsPopularWithResponse Get popular lists
@@ -86435,21 +82419,6 @@ func (c *ClientWithResponses) GetMoviesSummaryWithResponse(ctx context.Context, 
 	return ParseGetMoviesSummaryResponse(rsp)
 }
 
-// GetMoviesAliasesWithResponse Get all movie aliases
-//
-// Returns all title aliases for a movie. Includes localized and alternate titles when available.
-//
-// Returns a wrapper object for the known response body format(s).
-//
-// Corresponds with GET /movies/{id}/aliases (the `GetMoviesAliases` operationId).
-func (c *ClientWithResponses) GetMoviesAliasesWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*GetMoviesAliasesResponse, error) {
-	rsp, err := c.GetMoviesAliases(ctx, id, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParseGetMoviesAliasesResponse(rsp)
-}
-
 // GetMoviesCommentsWithResponse Get all movie comments
 //
 // #### 🔓 OAuth Optional 📄 Pagination 😁 Emojis
@@ -86587,21 +82556,6 @@ func (c *ClientWithResponses) GetMoviesStudiosWithResponse(ctx context.Context, 
 	return ParseGetMoviesStudiosResponse(rsp)
 }
 
-// GetMoviesTranslationsWithResponse Get all movie translations
-//
-// Returns all translations for a movie, including language, country, and translated values for title, tagline and overview. The `country` field can be used together with `language` to identify regional variants (for example `fr`/`fr` vs `fr`/`ca`). Use the optional `language` query param to filter to a single language.
-//
-// Returns a wrapper object for the known response body format(s).
-//
-// Corresponds with GET /movies/{id}/translations (the `GetMoviesTranslations` operationId).
-func (c *ClientWithResponses) GetMoviesTranslationsWithResponse(ctx context.Context, id string, params *GetMoviesTranslationsParams, reqEditors ...RequestEditorFn) (*GetMoviesTranslationsResponse, error) {
-	rsp, err := c.GetMoviesTranslations(ctx, id, params, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParseGetMoviesTranslationsResponse(rsp)
-}
-
 // GetMoviesVideosWithResponse Get all videos
 //
 // #### ✨ Extended Info
@@ -86616,22 +82570,6 @@ func (c *ClientWithResponses) GetMoviesVideosWithResponse(ctx context.Context, i
 		return nil, err
 	}
 	return ParseGetMoviesVideosResponse(rsp)
-}
-
-// GetMoviesWatchingWithResponse Get users watching right now
-//
-// #### ✨ Extended Info
-// Returns all users watching this movie right now.
-//
-// Returns a wrapper object for the known response body format(s).
-//
-// Corresponds with GET /movies/{id}/watching (the `GetMoviesWatching` operationId).
-func (c *ClientWithResponses) GetMoviesWatchingWithResponse(ctx context.Context, id string, params *GetMoviesWatchingParams, reqEditors ...RequestEditorFn) (*GetMoviesWatchingResponse, error) {
-	rsp, err := c.GetMoviesWatching(ctx, id, params, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParseGetMoviesWatchingResponse(rsp)
 }
 
 // GetMoviesWatchnowWithResponse Get movie watch now sources
@@ -86650,21 +82588,6 @@ func (c *ClientWithResponses) GetMoviesWatchnowWithResponse(ctx context.Context,
 		return nil, err
 	}
 	return ParseGetMoviesWatchnowResponse(rsp)
-}
-
-// GetNetworksListWithResponse Get networks
-//
-// Get a list of all TV networks, including names.
-//
-// Returns a wrapper object for the known response body format(s).
-//
-// Corresponds with GET /networks (the `GetNetworksList` operationId).
-func (c *ClientWithResponses) GetNetworksListWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*GetNetworksListResponse, error) {
-	rsp, err := c.GetNetworksList(ctx, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParseGetNetworksListResponse(rsp)
 }
 
 // PostNotesCreateWithBodyWithResponse Add notes
@@ -87222,21 +83145,6 @@ func (c *ClientWithResponses) GetShowsSummaryWithResponse(ctx context.Context, i
 	return ParseGetShowsSummaryResponse(rsp)
 }
 
-// GetShowsAliasesWithResponse Get all show aliases
-//
-// Returns all title aliases for a show. Includes localized and alternate titles when available.
-//
-// Returns a wrapper object for the known response body format(s).
-//
-// Corresponds with GET /shows/{id}/aliases (the `GetShowsAliases` operationId).
-func (c *ClientWithResponses) GetShowsAliasesWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*GetShowsAliasesResponse, error) {
-	rsp, err := c.GetShowsAliases(ctx, id, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParseGetShowsAliasesResponse(rsp)
-}
-
 // GetShowsCertificationsWithResponse Get all show certifications
 //
 // Returns all content certifications for a show as a flat list of `certification` and `country` pairs.
@@ -87652,21 +83560,6 @@ func (c *ClientWithResponses) GetShowsEpisodeStatsWithResponse(ctx context.Conte
 	return ParseGetShowsEpisodeStatsResponse(rsp)
 }
 
-// GetShowsEpisodeTranslationsWithResponse Get all episode translations
-//
-// Returns all translations for an episode, including language, country, and translated values for title and overview. The `country` field can be used together with `language` to identify regional variants (for example `fr`/`fr` vs `fr`/`ca`). Use the optional `language` query param to filter to a single language.
-//
-// Returns a wrapper object for the known response body format(s).
-//
-// Corresponds with GET /shows/{id}/seasons/{season}/episodes/{episode}/translations (the `GetShowsEpisodeTranslations` operationId).
-func (c *ClientWithResponses) GetShowsEpisodeTranslationsWithResponse(ctx context.Context, id string, season int, episode int, params *GetShowsEpisodeTranslationsParams, reqEditors ...RequestEditorFn) (*GetShowsEpisodeTranslationsResponse, error) {
-	rsp, err := c.GetShowsEpisodeTranslations(ctx, id, season, episode, params, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParseGetShowsEpisodeTranslationsResponse(rsp)
-}
-
 // GetShowsEpisodeVideosWithResponse Get all videos
 //
 // #### ✨ Extended Info
@@ -87681,22 +83574,6 @@ func (c *ClientWithResponses) GetShowsEpisodeVideosWithResponse(ctx context.Cont
 		return nil, err
 	}
 	return ParseGetShowsEpisodeVideosResponse(rsp)
-}
-
-// GetShowsEpisodeWatchingWithResponse Get users watching right now
-//
-// #### ✨ Extended Info
-// Returns all users watching this episode right now.
-//
-// Returns a wrapper object for the known response body format(s).
-//
-// Corresponds with GET /shows/{id}/seasons/{season}/episodes/{episode}/watching (the `GetShowsEpisodeWatching` operationId).
-func (c *ClientWithResponses) GetShowsEpisodeWatchingWithResponse(ctx context.Context, id string, season int, episode int, params *GetShowsEpisodeWatchingParams, reqEditors ...RequestEditorFn) (*GetShowsEpisodeWatchingResponse, error) {
-	rsp, err := c.GetShowsEpisodeWatching(ctx, id, season, episode, params, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParseGetShowsEpisodeWatchingResponse(rsp)
 }
 
 // GetShowsEpisodeWatchnowWithResponse Get episode watch now sources
@@ -87796,21 +83673,6 @@ func (c *ClientWithResponses) GetShowsSeasonStatsWithResponse(ctx context.Contex
 	return ParseGetShowsSeasonStatsResponse(rsp)
 }
 
-// GetShowsSeasonTranslationsWithResponse Get all season translations
-//
-// Returns all translations for a season, including language, country, and translated title and overview values. Use the optional `language` query param to filter to a single language.
-//
-// Returns a wrapper object for the known response body format(s).
-//
-// Corresponds with GET /shows/{id}/seasons/{season}/translations (the `GetShowsSeasonTranslations` operationId).
-func (c *ClientWithResponses) GetShowsSeasonTranslationsWithResponse(ctx context.Context, id string, season int, params *GetShowsSeasonTranslationsParams, reqEditors ...RequestEditorFn) (*GetShowsSeasonTranslationsResponse, error) {
-	rsp, err := c.GetShowsSeasonTranslations(ctx, id, season, params, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParseGetShowsSeasonTranslationsResponse(rsp)
-}
-
 // GetShowsSeasonVideosWithResponse Get all videos
 //
 // #### ✨ Extended Info
@@ -87825,22 +83687,6 @@ func (c *ClientWithResponses) GetShowsSeasonVideosWithResponse(ctx context.Conte
 		return nil, err
 	}
 	return ParseGetShowsSeasonVideosResponse(rsp)
-}
-
-// GetShowsSeasonWatchingWithResponse Get users watching right now
-//
-// #### ✨ Extended Info
-// Returns all users watching this season right now.
-//
-// Returns a wrapper object for the known response body format(s).
-//
-// Corresponds with GET /shows/{id}/seasons/{season}/watching (the `GetShowsSeasonWatching` operationId).
-func (c *ClientWithResponses) GetShowsSeasonWatchingWithResponse(ctx context.Context, id string, season int, params *GetShowsSeasonWatchingParams, reqEditors ...RequestEditorFn) (*GetShowsSeasonWatchingResponse, error) {
-	rsp, err := c.GetShowsSeasonWatching(ctx, id, season, params, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParseGetShowsSeasonWatchingResponse(rsp)
 }
 
 // GetShowsStatsWithResponse Get show stats
@@ -87873,21 +83719,6 @@ func (c *ClientWithResponses) GetShowsStudiosWithResponse(ctx context.Context, i
 	return ParseGetShowsStudiosResponse(rsp)
 }
 
-// GetShowsTranslationsWithResponse Get all show translations
-//
-// Returns all translations for a show, including language, country, and translated values for title, tagline and overview. The `country` field can be used together with `language` to identify regional variants (for example `fr`/`fr` vs `fr`/`ca`). Use the optional `language` query param to filter to a single language.
-//
-// Returns a wrapper object for the known response body format(s).
-//
-// Corresponds with GET /shows/{id}/translations (the `GetShowsTranslations` operationId).
-func (c *ClientWithResponses) GetShowsTranslationsWithResponse(ctx context.Context, id string, params *GetShowsTranslationsParams, reqEditors ...RequestEditorFn) (*GetShowsTranslationsResponse, error) {
-	rsp, err := c.GetShowsTranslations(ctx, id, params, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParseGetShowsTranslationsResponse(rsp)
-}
-
 // GetShowsVideosWithResponse Get all videos
 //
 // #### ✨ Extended Info
@@ -87902,22 +83733,6 @@ func (c *ClientWithResponses) GetShowsVideosWithResponse(ctx context.Context, id
 		return nil, err
 	}
 	return ParseGetShowsVideosResponse(rsp)
-}
-
-// GetShowsWatchingWithResponse Get users watching right now
-//
-// #### ✨ Extended Info
-// Returns all users watching this show right now.
-//
-// Returns a wrapper object for the known response body format(s).
-//
-// Corresponds with GET /shows/{id}/watching (the `GetShowsWatching` operationId).
-func (c *ClientWithResponses) GetShowsWatchingWithResponse(ctx context.Context, id string, params *GetShowsWatchingParams, reqEditors ...RequestEditorFn) (*GetShowsWatchingResponse, error) {
-	rsp, err := c.GetShowsWatching(ctx, id, params, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParseGetShowsWatchingResponse(rsp)
 }
 
 // GetShowsWatchnowWithResponse Get show watch now sources
@@ -88495,78 +84310,6 @@ func (c *ClientWithResponses) GetSyncHistoryGetWithResponse(ctx context.Context,
 		return nil, err
 	}
 	return ParseGetSyncHistoryGetResponse(rsp)
-}
-
-// GetSyncProgressPlaybackWithResponse Get playback progress
-//
-// #### 🔒 OAuth Required 📄 Pagination Optional ✨ Extended Info
-// Returns in-progress movie and episode playback items for the authenticated user, most recently paused first. Use `start_at` and `end_at` to filter on `paused_at` within a UTC datetime range.
-//
-// Discriminate on `type`: movie items carry `movie`, episode items carry `episode` and the parent `show`.
-//
-// Pagination is opt-in: without `page` or `limit` the whole set is returned and no `X-Pagination-*` headers are sent. Sending either paginates and adds the headers.
-//
-// Returns a wrapper object for the known response body format(s).
-//
-// Corresponds with GET /sync/playback (the `GetSyncProgressPlayback` operationId).
-func (c *ClientWithResponses) GetSyncProgressPlaybackWithResponse(ctx context.Context, params *GetSyncProgressPlaybackParams, reqEditors ...RequestEditorFn) (*GetSyncProgressPlaybackResponse, error) {
-	rsp, err := c.GetSyncProgressPlayback(ctx, params, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParseGetSyncProgressPlaybackResponse(rsp)
-}
-
-// GetSyncProgressEpisodesWithResponse Get episode playback progress
-//
-// #### 🔒 OAuth Required 📄 Pagination Optional ✨ Extended Info
-// Returns in-progress episode playback items for the authenticated user, most recently paused first. Each item carries the parent `show`. Use `start_at` and `end_at` to filter on `paused_at` within a UTC datetime range.
-//
-// Pagination is opt-in: without `page` or `limit` the whole set is returned and no `X-Pagination-*` headers are sent. Sending either paginates and adds the headers.
-//
-// Returns a wrapper object for the known response body format(s).
-//
-// Corresponds with GET /sync/playback/episodes (the `GetSyncProgressEpisodes` operationId).
-func (c *ClientWithResponses) GetSyncProgressEpisodesWithResponse(ctx context.Context, params *GetSyncProgressEpisodesParams, reqEditors ...RequestEditorFn) (*GetSyncProgressEpisodesResponse, error) {
-	rsp, err := c.GetSyncProgressEpisodes(ctx, params, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParseGetSyncProgressEpisodesResponse(rsp)
-}
-
-// GetSyncProgressMoviesWithResponse Get movie playback progress
-//
-// #### 🔒 OAuth Required 📄 Pagination Optional ✨ Extended Info
-// Returns in-progress movie playback items for the authenticated user, most recently paused first. Use `start_at` and `end_at` to filter on `paused_at` within a UTC datetime range.
-//
-// Pagination is opt-in: without `page` or `limit` the whole set is returned and no `X-Pagination-*` headers are sent. Sending either paginates and adds the headers.
-//
-// Returns a wrapper object for the known response body format(s).
-//
-// Corresponds with GET /sync/playback/movies (the `GetSyncProgressMovies` operationId).
-func (c *ClientWithResponses) GetSyncProgressMoviesWithResponse(ctx context.Context, params *GetSyncProgressMoviesParams, reqEditors ...RequestEditorFn) (*GetSyncProgressMoviesResponse, error) {
-	rsp, err := c.GetSyncProgressMovies(ctx, params, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParseGetSyncProgressMoviesResponse(rsp)
-}
-
-// DeleteSyncPlaybackItemWithResponse Remove a playback item
-//
-// #### 🔒 OAuth Required
-// Remove a playback item from a user's playback progress list. A `404` will be returned if the `id` is invalid.
-//
-// Returns a wrapper object for the known response body format(s).
-//
-// Corresponds with DELETE /sync/playback/{id} (the `DeleteSyncPlaybackItem` operationId).
-func (c *ClientWithResponses) DeleteSyncPlaybackItemWithResponse(ctx context.Context, id int, reqEditors ...RequestEditorFn) (*DeleteSyncPlaybackItemResponse, error) {
-	rsp, err := c.DeleteSyncPlaybackItem(ctx, id, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParseDeleteSyncPlaybackItemResponse(rsp)
 }
 
 // GetSyncProgressUpNextStandardWithResponse Get up next
@@ -90359,32 +86102,6 @@ func ParseGetCalendarsStreamingResponse(rsp *http.Response) (*GetCalendarsStream
 	return response, nil
 }
 
-// ParseGetCertificationsListResponse parses an HTTP response from a GetCertificationsListWithResponse call
-func ParseGetCertificationsListResponse(rsp *http.Response) (*GetCertificationsListResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &GetCertificationsListResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest GetCertificationsList200JSONResponseBody
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON200 = &dest
-
-	}
-
-	return response, nil
-}
-
 // ParseDeleteCheckinDeleteResponse parses an HTTP response from a DeleteCheckinDeleteWithResponse call
 func ParseDeleteCheckinDeleteResponse(rsp *http.Response) (*DeleteCheckinDeleteResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -90592,97 +86309,6 @@ func ParseGetCommentsRepliesResponse(rsp *http.Response) (*GetCommentsRepliesRes
 				PlayCount      int  `json:"play_count"`
 				Rating         *int `json:"rating,omitempty"`
 			} `json:"user_stats"`
-		}
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON200 = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParseGetCountriesListResponse parses an HTTP response from a GetCountriesListWithResponse call
-func ParseGetCountriesListResponse(rsp *http.Response) (*GetCountriesListResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &GetCountriesListResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest []struct {
-			Code string `json:"code"`
-			Name string `json:"name"`
-		}
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON200 = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParseGetGenresListResponse parses an HTTP response from a GetGenresListWithResponse call
-func ParseGetGenresListResponse(rsp *http.Response) (*GetGenresListResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &GetGenresListResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest []struct {
-			Name      string `json:"name"`
-			Slug      string `json:"slug"`
-			Subgenres *[]struct {
-				Name string `json:"name"`
-				Slug string `json:"slug"`
-			} `json:"subgenres,omitempty"`
-		}
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON200 = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParseGetLanguagesListResponse parses an HTTP response from a GetLanguagesListWithResponse call
-func ParseGetLanguagesListResponse(rsp *http.Response) (*GetLanguagesListResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &GetLanguagesListResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest []struct {
-			Code string `json:"code"`
-			Name string `json:"name"`
 		}
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
@@ -91819,35 +87445,6 @@ func ParseGetMoviesSummaryResponse(rsp *http.Response) (*GetMoviesSummaryRespons
 	return response, nil
 }
 
-// ParseGetMoviesAliasesResponse parses an HTTP response from a GetMoviesAliasesWithResponse call
-func ParseGetMoviesAliasesResponse(rsp *http.Response) (*GetMoviesAliasesResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &GetMoviesAliasesResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest []struct {
-			Country *string `json:"country,omitempty"`
-			Title   string  `json:"title"`
-		}
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON200 = &dest
-
-	}
-
-	return response, nil
-}
-
 // ParseGetMoviesCommentsResponse parses an HTTP response from a GetMoviesCommentsWithResponse call
 func ParseGetMoviesCommentsResponse(rsp *http.Response) (*GetMoviesCommentsResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -92428,38 +88025,6 @@ func ParseGetMoviesStudiosResponse(rsp *http.Response) (*GetMoviesStudiosRespons
 	return response, nil
 }
 
-// ParseGetMoviesTranslationsResponse parses an HTTP response from a GetMoviesTranslationsWithResponse call
-func ParseGetMoviesTranslationsResponse(rsp *http.Response) (*GetMoviesTranslationsResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &GetMoviesTranslationsResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest []struct {
-			Country  *string `json:"country,omitempty"`
-			Language string  `json:"language"`
-			Overview *string `json:"overview,omitempty"`
-			Tagline  *string `json:"tagline,omitempty"`
-			Title    *string `json:"title,omitempty"`
-		}
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON200 = &dest
-
-	}
-
-	return response, nil
-}
-
 // ParseGetMoviesVideosResponse parses an HTTP response from a GetMoviesVideosWithResponse call
 func ParseGetMoviesVideosResponse(rsp *http.Response) (*GetMoviesVideosResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -92485,62 +88050,6 @@ func ParseGetMoviesVideosResponse(rsp *http.Response) (*GetMoviesVideosResponse,
 			Title       string `json:"title"`
 			Type        string `json:"type"`
 			Url         string `json:"url"`
-		}
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON200 = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParseGetMoviesWatchingResponse parses an HTTP response from a GetMoviesWatchingWithResponse call
-func ParseGetMoviesWatchingResponse(rsp *http.Response) (*GetMoviesWatchingResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &GetMoviesWatchingResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest []struct {
-			About    *string `json:"about,omitempty"`
-			Age      *int    `json:"age,omitempty"`
-			Deleted  bool    `json:"deleted"`
-			Director *bool   `json:"director,omitempty"`
-			Gender   *string `json:"gender,omitempty"`
-			Ids      struct {
-				Slug  *string `json:"slug,omitempty"`
-				Trakt int     `json:"trakt"`
-			} `json:"ids"`
-			Images *struct {
-				Avatar struct {
-					Full string `json:"full"`
-				} `json:"avatar"`
-			} `json:"images,omitempty"`
-			JoinedAt        *string `json:"joined_at,omitempty"`
-			Location        *string `json:"location,omitempty"`
-			Name            *string `json:"name,omitempty"`
-			Private         bool    `json:"private"`
-			Username        string  `json:"username"`
-			Vip             *bool   `json:"vip,omitempty"`
-			VipCoverImage   *string `json:"vip_cover_image,omitempty"`
-			VipEp           *bool   `json:"vip_ep,omitempty"`
-			VipGraceEndsAt  *string `json:"vip_grace_ends_at,omitempty"`
-			VipOg           *bool   `json:"vip_og,omitempty"`
-			VipVeteranSince *string `json:"vip_veteran_since,omitempty"`
-			VipVeteranTier  *int    `json:"vip_veteran_tier,omitempty"`
-			VipVeteranTitle *string `json:"vip_veteran_title,omitempty"`
-			VipVeteranYears *int    `json:"vip_veteran_years,omitempty"`
-			VipYears        *int    `json:"vip_years,omitempty"`
 		}
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
@@ -92668,35 +88177,6 @@ func ParseGetMoviesWatchnowResponse(rsp *http.Response) (*GetMoviesWatchnowRespo
 				Source string `json:"source"`
 				Uhd    bool   `json:"uhd"`
 			} `json:"subscription"`
-		}
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON200 = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParseGetNetworksListResponse parses an HTTP response from a GetNetworksListWithResponse call
-func ParseGetNetworksListResponse(rsp *http.Response) (*GetNetworksListResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &GetNetworksListResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest []struct {
-			Country *string `json:"country,omitempty"`
-			Name    string  `json:"name"`
 		}
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
@@ -95062,35 +90542,6 @@ func ParseGetShowsSummaryResponse(rsp *http.Response) (*GetShowsSummaryResponse,
 	return response, nil
 }
 
-// ParseGetShowsAliasesResponse parses an HTTP response from a GetShowsAliasesWithResponse call
-func ParseGetShowsAliasesResponse(rsp *http.Response) (*GetShowsAliasesResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &GetShowsAliasesResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest []struct {
-			Country *string `json:"country,omitempty"`
-			Title   string  `json:"title"`
-		}
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON200 = &dest
-
-	}
-
-	return response, nil
-}
-
 // ParseGetShowsCertificationsResponse parses an HTTP response from a GetShowsCertificationsWithResponse call
 func ParseGetShowsCertificationsResponse(rsp *http.Response) (*GetShowsCertificationsResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -96587,37 +92038,6 @@ func ParseGetShowsEpisodeStatsResponse(rsp *http.Response) (*GetShowsEpisodeStat
 	return response, nil
 }
 
-// ParseGetShowsEpisodeTranslationsResponse parses an HTTP response from a GetShowsEpisodeTranslationsWithResponse call
-func ParseGetShowsEpisodeTranslationsResponse(rsp *http.Response) (*GetShowsEpisodeTranslationsResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &GetShowsEpisodeTranslationsResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest []struct {
-			Country  *string `json:"country,omitempty"`
-			Language string  `json:"language"`
-			Overview *string `json:"overview,omitempty"`
-			Title    *string `json:"title,omitempty"`
-		}
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON200 = &dest
-
-	}
-
-	return response, nil
-}
-
 // ParseGetShowsEpisodeVideosResponse parses an HTTP response from a GetShowsEpisodeVideosWithResponse call
 func ParseGetShowsEpisodeVideosResponse(rsp *http.Response) (*GetShowsEpisodeVideosResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -96643,62 +92063,6 @@ func ParseGetShowsEpisodeVideosResponse(rsp *http.Response) (*GetShowsEpisodeVid
 			Title       string `json:"title"`
 			Type        string `json:"type"`
 			Url         string `json:"url"`
-		}
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON200 = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParseGetShowsEpisodeWatchingResponse parses an HTTP response from a GetShowsEpisodeWatchingWithResponse call
-func ParseGetShowsEpisodeWatchingResponse(rsp *http.Response) (*GetShowsEpisodeWatchingResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &GetShowsEpisodeWatchingResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest []struct {
-			About    *string `json:"about,omitempty"`
-			Age      *int    `json:"age,omitempty"`
-			Deleted  bool    `json:"deleted"`
-			Director *bool   `json:"director,omitempty"`
-			Gender   *string `json:"gender,omitempty"`
-			Ids      struct {
-				Slug  *string `json:"slug,omitempty"`
-				Trakt int     `json:"trakt"`
-			} `json:"ids"`
-			Images *struct {
-				Avatar struct {
-					Full string `json:"full"`
-				} `json:"avatar"`
-			} `json:"images,omitempty"`
-			JoinedAt        *string `json:"joined_at,omitempty"`
-			Location        *string `json:"location,omitempty"`
-			Name            *string `json:"name,omitempty"`
-			Private         bool    `json:"private"`
-			Username        string  `json:"username"`
-			Vip             *bool   `json:"vip,omitempty"`
-			VipCoverImage   *string `json:"vip_cover_image,omitempty"`
-			VipEp           *bool   `json:"vip_ep,omitempty"`
-			VipGraceEndsAt  *string `json:"vip_grace_ends_at,omitempty"`
-			VipOg           *bool   `json:"vip_og,omitempty"`
-			VipVeteranSince *string `json:"vip_veteran_since,omitempty"`
-			VipVeteranTier  *int    `json:"vip_veteran_tier,omitempty"`
-			VipVeteranTitle *string `json:"vip_veteran_title,omitempty"`
-			VipVeteranYears *int    `json:"vip_veteran_years,omitempty"`
-			VipYears        *int    `json:"vip_years,omitempty"`
 		}
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
@@ -97239,38 +92603,6 @@ func ParseGetShowsSeasonStatsResponse(rsp *http.Response) (*GetShowsSeasonStatsR
 	return response, nil
 }
 
-// ParseGetShowsSeasonTranslationsResponse parses an HTTP response from a GetShowsSeasonTranslationsWithResponse call
-func ParseGetShowsSeasonTranslationsResponse(rsp *http.Response) (*GetShowsSeasonTranslationsResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &GetShowsSeasonTranslationsResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest []struct {
-			Country  *string `json:"country,omitempty"`
-			Language string  `json:"language"`
-			Overview *string `json:"overview,omitempty"`
-			Tagline  *string `json:"tagline,omitempty"`
-			Title    *string `json:"title,omitempty"`
-		}
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON200 = &dest
-
-	}
-
-	return response, nil
-}
-
 // ParseGetShowsSeasonVideosResponse parses an HTTP response from a GetShowsSeasonVideosWithResponse call
 func ParseGetShowsSeasonVideosResponse(rsp *http.Response) (*GetShowsSeasonVideosResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -97296,62 +92628,6 @@ func ParseGetShowsSeasonVideosResponse(rsp *http.Response) (*GetShowsSeasonVideo
 			Title       string `json:"title"`
 			Type        string `json:"type"`
 			Url         string `json:"url"`
-		}
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON200 = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParseGetShowsSeasonWatchingResponse parses an HTTP response from a GetShowsSeasonWatchingWithResponse call
-func ParseGetShowsSeasonWatchingResponse(rsp *http.Response) (*GetShowsSeasonWatchingResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &GetShowsSeasonWatchingResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest []struct {
-			About    *string `json:"about,omitempty"`
-			Age      *int    `json:"age,omitempty"`
-			Deleted  bool    `json:"deleted"`
-			Director *bool   `json:"director,omitempty"`
-			Gender   *string `json:"gender,omitempty"`
-			Ids      struct {
-				Slug  *string `json:"slug,omitempty"`
-				Trakt int     `json:"trakt"`
-			} `json:"ids"`
-			Images *struct {
-				Avatar struct {
-					Full string `json:"full"`
-				} `json:"avatar"`
-			} `json:"images,omitempty"`
-			JoinedAt        *string `json:"joined_at,omitempty"`
-			Location        *string `json:"location,omitempty"`
-			Name            *string `json:"name,omitempty"`
-			Private         bool    `json:"private"`
-			Username        string  `json:"username"`
-			Vip             *bool   `json:"vip,omitempty"`
-			VipCoverImage   *string `json:"vip_cover_image,omitempty"`
-			VipEp           *bool   `json:"vip_ep,omitempty"`
-			VipGraceEndsAt  *string `json:"vip_grace_ends_at,omitempty"`
-			VipOg           *bool   `json:"vip_og,omitempty"`
-			VipVeteranSince *string `json:"vip_veteran_since,omitempty"`
-			VipVeteranTier  *int    `json:"vip_veteran_tier,omitempty"`
-			VipVeteranTitle *string `json:"vip_veteran_title,omitempty"`
-			VipVeteranYears *int    `json:"vip_veteran_years,omitempty"`
-			VipYears        *int    `json:"vip_years,omitempty"`
 		}
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
@@ -97432,38 +92708,6 @@ func ParseGetShowsStudiosResponse(rsp *http.Response) (*GetShowsStudiosResponse,
 	return response, nil
 }
 
-// ParseGetShowsTranslationsResponse parses an HTTP response from a GetShowsTranslationsWithResponse call
-func ParseGetShowsTranslationsResponse(rsp *http.Response) (*GetShowsTranslationsResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &GetShowsTranslationsResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest []struct {
-			Country  *string `json:"country,omitempty"`
-			Language string  `json:"language"`
-			Overview *string `json:"overview,omitempty"`
-			Tagline  *string `json:"tagline,omitempty"`
-			Title    *string `json:"title,omitempty"`
-		}
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON200 = &dest
-
-	}
-
-	return response, nil
-}
-
 // ParseGetShowsVideosResponse parses an HTTP response from a GetShowsVideosWithResponse call
 func ParseGetShowsVideosResponse(rsp *http.Response) (*GetShowsVideosResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -97489,62 +92733,6 @@ func ParseGetShowsVideosResponse(rsp *http.Response) (*GetShowsVideosResponse, e
 			Title       string `json:"title"`
 			Type        string `json:"type"`
 			Url         string `json:"url"`
-		}
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON200 = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParseGetShowsWatchingResponse parses an HTTP response from a GetShowsWatchingWithResponse call
-func ParseGetShowsWatchingResponse(rsp *http.Response) (*GetShowsWatchingResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &GetShowsWatchingResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest []struct {
-			About    *string `json:"about,omitempty"`
-			Age      *int    `json:"age,omitempty"`
-			Deleted  bool    `json:"deleted"`
-			Director *bool   `json:"director,omitempty"`
-			Gender   *string `json:"gender,omitempty"`
-			Ids      struct {
-				Slug  *string `json:"slug,omitempty"`
-				Trakt int     `json:"trakt"`
-			} `json:"ids"`
-			Images *struct {
-				Avatar struct {
-					Full string `json:"full"`
-				} `json:"avatar"`
-			} `json:"images,omitempty"`
-			JoinedAt        *string `json:"joined_at,omitempty"`
-			Location        *string `json:"location,omitempty"`
-			Name            *string `json:"name,omitempty"`
-			Private         bool    `json:"private"`
-			Username        string  `json:"username"`
-			Vip             *bool   `json:"vip,omitempty"`
-			VipCoverImage   *string `json:"vip_cover_image,omitempty"`
-			VipEp           *bool   `json:"vip_ep,omitempty"`
-			VipGraceEndsAt  *string `json:"vip_grace_ends_at,omitempty"`
-			VipOg           *bool   `json:"vip_og,omitempty"`
-			VipVeteranSince *string `json:"vip_veteran_since,omitempty"`
-			VipVeteranTier  *int    `json:"vip_veteran_tier,omitempty"`
-			VipVeteranTitle *string `json:"vip_veteran_title,omitempty"`
-			VipVeteranYears *int    `json:"vip_veteran_years,omitempty"`
-			VipYears        *int    `json:"vip_years,omitempty"`
 		}
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
@@ -98984,421 +94172,6 @@ func ParseGetSyncHistoryGetResponse(rsp *http.Response) (*GetSyncHistoryGetRespo
 			return nil, err
 		}
 		response.JSON200 = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParseGetSyncProgressPlaybackResponse parses an HTTP response from a GetSyncProgressPlaybackWithResponse call
-func ParseGetSyncProgressPlaybackResponse(rsp *http.Response) (*GetSyncProgressPlaybackResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &GetSyncProgressPlaybackResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest []struct {
-			Episode *struct {
-				AfterCredits          *bool                                                         `json:"after_credits,omitempty"`
-				AvailableTranslations *[]string                                                     `json:"available_translations,omitempty"`
-				CommentCount          *int                                                          `json:"comment_count,omitempty"`
-				DuringCredits         *bool                                                         `json:"during_credits,omitempty"`
-				EffectiveReleaseDate  *string                                                       `json:"effective_release_date,omitempty"`
-				EpisodeType           *GetSyncProgressPlayback200JSONResponseBodyEpisodeEpisodeType `json:"episode_type,omitempty"`
-				FirstAired            *string                                                       `json:"first_aired,omitempty"`
-				Ids                   struct {
-					Imdb *string `json:"imdb,omitempty"`
-					Plex *struct {
-						Guid *string `json:"guid,omitempty"`
-						Slug *string `json:"slug,omitempty"`
-					} `json:"plex,omitempty"`
-					Tmdb  *int `json:"tmdb,omitempty"`
-					Trakt int  `json:"trakt"`
-					Tvdb  *int `json:"tvdb,omitempty"`
-				} `json:"ids"`
-				Images *struct {
-					Screenshot []string `json:"screenshot"`
-				} `json:"images,omitempty"`
-				Number        int      `json:"number"`
-				NumberAbs     *int     `json:"number_abs,omitempty"`
-				OriginalTitle *string  `json:"original_title,omitempty"`
-				Overview      *string  `json:"overview,omitempty"`
-				Rating        *float32 `json:"rating,omitempty"`
-				Released      *string  `json:"released,omitempty"`
-				Runtime       *int     `json:"runtime,omitempty"`
-				Season        int      `json:"season"`
-				Title         *string  `json:"title,omitempty"`
-				UpdatedAt     *string  `json:"updated_at,omitempty"`
-				Votes         *int     `json:"votes,omitempty"`
-			} `json:"episode,omitempty"`
-			Id    float32 `json:"id"`
-			Movie *struct {
-				AfterCredits          *bool     `json:"after_credits,omitempty"`
-				AvailableTranslations *[]string `json:"available_translations,omitempty"`
-				Certification         *string   `json:"certification,omitempty"`
-				Colors                *struct {
-					Poster *[]string `json:"poster,omitempty"`
-				} `json:"colors,omitempty"`
-				CommentCount  *int      `json:"comment_count,omitempty"`
-				Country       *string   `json:"country,omitempty"`
-				DuringCredits *bool     `json:"during_credits,omitempty"`
-				Genres        *[]string `json:"genres,omitempty"`
-				Homepage      *string   `json:"homepage,omitempty"`
-				Ids           struct {
-					Imdb *string `json:"imdb,omitempty"`
-					Plex *struct {
-						Guid *string `json:"guid,omitempty"`
-						Slug *string `json:"slug,omitempty"`
-					} `json:"plex,omitempty"`
-					Slug  string `json:"slug"`
-					Tmdb  *int   `json:"tmdb,omitempty"`
-					Trakt int    `json:"trakt"`
-				} `json:"ids"`
-				Images *struct {
-					Banner   []string `json:"banner"`
-					Clearart []string `json:"clearart"`
-					Fanart   []string `json:"fanart"`
-					Logo     []string `json:"logo"`
-					Poster   []string `json:"poster"`
-					Thumb    []string `json:"thumb"`
-				} `json:"images,omitempty"`
-				Language      *string   `json:"language,omitempty"`
-				Languages     *[]string `json:"languages,omitempty"`
-				OriginalTitle *string   `json:"original_title,omitempty"`
-				Overview      *string   `json:"overview,omitempty"`
-				Rating        *float32  `json:"rating,omitempty"`
-				Released      *string   `json:"released,omitempty"`
-				Runtime       *int      `json:"runtime,omitempty"`
-				SocialIds     *struct {
-					Facebook  *string `json:"facebook,omitempty"`
-					Instagram *string `json:"instagram,omitempty"`
-					Twitter   *string `json:"twitter,omitempty"`
-					Wikipedia *string `json:"wikipedia,omitempty"`
-				} `json:"social_ids,omitempty"`
-				Status    *string   `json:"status,omitempty"`
-				Subgenres *[]string `json:"subgenres,omitempty"`
-				Tagline   *string   `json:"tagline,omitempty"`
-				Title     string    `json:"title"`
-				Trailer   *string   `json:"trailer,omitempty"`
-				UpdatedAt *string   `json:"updated_at,omitempty"`
-				Votes     *int      `json:"votes,omitempty"`
-				Year      *int      `json:"year,omitempty"`
-			} `json:"movie,omitempty"`
-			PausedAt string  `json:"paused_at"`
-			Progress float32 `json:"progress"`
-			Show     *struct {
-				AiredEpisodes *int `json:"aired_episodes,omitempty"`
-				Airs          *struct {
-					Day      *string `json:"day,omitempty"`
-					Time     *string `json:"time,omitempty"`
-					Timezone *string `json:"timezone,omitempty"`
-				} `json:"airs,omitempty"`
-				AvailableTranslations *[]string `json:"available_translations,omitempty"`
-				Certification         *string   `json:"certification,omitempty"`
-				Colors                *struct {
-					Poster *[]string `json:"poster,omitempty"`
-				} `json:"colors,omitempty"`
-				CommentCount *int      `json:"comment_count,omitempty"`
-				Country      *string   `json:"country,omitempty"`
-				Ending       *string   `json:"ending,omitempty"`
-				FirstAired   *string   `json:"first_aired,omitempty"`
-				Genres       *[]string `json:"genres,omitempty"`
-				Homepage     *string   `json:"homepage,omitempty"`
-				Ids          struct {
-					Imdb *string `json:"imdb,omitempty"`
-					Plex *struct {
-						Guid *string `json:"guid,omitempty"`
-						Slug *string `json:"slug,omitempty"`
-					} `json:"plex,omitempty"`
-					Slug  string `json:"slug"`
-					Tmdb  *int   `json:"tmdb,omitempty"`
-					Trakt int    `json:"trakt"`
-					Tvdb  *int   `json:"tvdb,omitempty"`
-				} `json:"ids"`
-				Images *struct {
-					Banner   []string `json:"banner"`
-					Clearart []string `json:"clearart"`
-					Fanart   []string `json:"fanart"`
-					Logo     []string `json:"logo"`
-					Poster   []string `json:"poster"`
-					Thumb    []string `json:"thumb"`
-				} `json:"images,omitempty"`
-				Language      *string   `json:"language,omitempty"`
-				Languages     *[]string `json:"languages,omitempty"`
-				LastAired     *string   `json:"last_aired,omitempty"`
-				Network       *string   `json:"network,omitempty"`
-				OriginalTitle *string   `json:"original_title,omitempty"`
-				Overview      *string   `json:"overview,omitempty"`
-				Rating        *float32  `json:"rating,omitempty"`
-				Runtime       *int      `json:"runtime,omitempty"`
-				SocialIds     *struct {
-					Facebook  *string `json:"facebook,omitempty"`
-					Instagram *string `json:"instagram,omitempty"`
-					Twitter   *string `json:"twitter,omitempty"`
-					Wikipedia *string `json:"wikipedia,omitempty"`
-				} `json:"social_ids,omitempty"`
-				Status    *string   `json:"status,omitempty"`
-				Subgenres *[]string `json:"subgenres,omitempty"`
-				Tagline   *string   `json:"tagline,omitempty"`
-				Title     string    `json:"title"`
-
-				// TotalRuntime Total runtime in minutes. When exact runtime data is unavailable, this value may include estimated fallback runtimes and should be treated as an approximation.
-				TotalRuntime *int    `json:"total_runtime,omitempty"`
-				Trailer      *string `json:"trailer,omitempty"`
-				UpdatedAt    *string `json:"updated_at,omitempty"`
-				Votes        *int    `json:"votes,omitempty"`
-				Year         *int    `json:"year,omitempty"`
-			} `json:"show,omitempty"`
-			Type GetSyncProgressPlayback200JSONResponseBodyType `json:"type"`
-		}
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON200 = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParseGetSyncProgressEpisodesResponse parses an HTTP response from a GetSyncProgressEpisodesWithResponse call
-func ParseGetSyncProgressEpisodesResponse(rsp *http.Response) (*GetSyncProgressEpisodesResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &GetSyncProgressEpisodesResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest []struct {
-			Episode struct {
-				AfterCredits          *bool                                                         `json:"after_credits,omitempty"`
-				AvailableTranslations *[]string                                                     `json:"available_translations,omitempty"`
-				CommentCount          *int                                                          `json:"comment_count,omitempty"`
-				DuringCredits         *bool                                                         `json:"during_credits,omitempty"`
-				EffectiveReleaseDate  *string                                                       `json:"effective_release_date,omitempty"`
-				EpisodeType           *GetSyncProgressEpisodes200JSONResponseBodyEpisodeEpisodeType `json:"episode_type,omitempty"`
-				FirstAired            *string                                                       `json:"first_aired,omitempty"`
-				Ids                   struct {
-					Imdb *string `json:"imdb,omitempty"`
-					Plex *struct {
-						Guid *string `json:"guid,omitempty"`
-						Slug *string `json:"slug,omitempty"`
-					} `json:"plex,omitempty"`
-					Tmdb  *int `json:"tmdb,omitempty"`
-					Trakt int  `json:"trakt"`
-					Tvdb  *int `json:"tvdb,omitempty"`
-				} `json:"ids"`
-				Images *struct {
-					Screenshot []string `json:"screenshot"`
-				} `json:"images,omitempty"`
-				Number        int      `json:"number"`
-				NumberAbs     *int     `json:"number_abs,omitempty"`
-				OriginalTitle *string  `json:"original_title,omitempty"`
-				Overview      *string  `json:"overview,omitempty"`
-				Rating        *float32 `json:"rating,omitempty"`
-				Released      *string  `json:"released,omitempty"`
-				Runtime       *int     `json:"runtime,omitempty"`
-				Season        int      `json:"season"`
-				Title         *string  `json:"title,omitempty"`
-				UpdatedAt     *string  `json:"updated_at,omitempty"`
-				Votes         *int     `json:"votes,omitempty"`
-			} `json:"episode"`
-			Id       float32 `json:"id"`
-			PausedAt string  `json:"paused_at"`
-			Progress float32 `json:"progress"`
-			Show     struct {
-				AiredEpisodes *int `json:"aired_episodes,omitempty"`
-				Airs          *struct {
-					Day      *string `json:"day,omitempty"`
-					Time     *string `json:"time,omitempty"`
-					Timezone *string `json:"timezone,omitempty"`
-				} `json:"airs,omitempty"`
-				AvailableTranslations *[]string `json:"available_translations,omitempty"`
-				Certification         *string   `json:"certification,omitempty"`
-				Colors                *struct {
-					Poster *[]string `json:"poster,omitempty"`
-				} `json:"colors,omitempty"`
-				CommentCount *int      `json:"comment_count,omitempty"`
-				Country      *string   `json:"country,omitempty"`
-				Ending       *string   `json:"ending,omitempty"`
-				FirstAired   *string   `json:"first_aired,omitempty"`
-				Genres       *[]string `json:"genres,omitempty"`
-				Homepage     *string   `json:"homepage,omitempty"`
-				Ids          struct {
-					Imdb *string `json:"imdb,omitempty"`
-					Plex *struct {
-						Guid *string `json:"guid,omitempty"`
-						Slug *string `json:"slug,omitempty"`
-					} `json:"plex,omitempty"`
-					Slug  string `json:"slug"`
-					Tmdb  *int   `json:"tmdb,omitempty"`
-					Trakt int    `json:"trakt"`
-					Tvdb  *int   `json:"tvdb,omitempty"`
-				} `json:"ids"`
-				Images *struct {
-					Banner   []string `json:"banner"`
-					Clearart []string `json:"clearart"`
-					Fanart   []string `json:"fanart"`
-					Logo     []string `json:"logo"`
-					Poster   []string `json:"poster"`
-					Thumb    []string `json:"thumb"`
-				} `json:"images,omitempty"`
-				Language      *string   `json:"language,omitempty"`
-				Languages     *[]string `json:"languages,omitempty"`
-				LastAired     *string   `json:"last_aired,omitempty"`
-				Network       *string   `json:"network,omitempty"`
-				OriginalTitle *string   `json:"original_title,omitempty"`
-				Overview      *string   `json:"overview,omitempty"`
-				Rating        *float32  `json:"rating,omitempty"`
-				Runtime       *int      `json:"runtime,omitempty"`
-				SocialIds     *struct {
-					Facebook  *string `json:"facebook,omitempty"`
-					Instagram *string `json:"instagram,omitempty"`
-					Twitter   *string `json:"twitter,omitempty"`
-					Wikipedia *string `json:"wikipedia,omitempty"`
-				} `json:"social_ids,omitempty"`
-				Status    *string   `json:"status,omitempty"`
-				Subgenres *[]string `json:"subgenres,omitempty"`
-				Tagline   *string   `json:"tagline,omitempty"`
-				Title     string    `json:"title"`
-
-				// TotalRuntime Total runtime in minutes. When exact runtime data is unavailable, this value may include estimated fallback runtimes and should be treated as an approximation.
-				TotalRuntime *int    `json:"total_runtime,omitempty"`
-				Trailer      *string `json:"trailer,omitempty"`
-				UpdatedAt    *string `json:"updated_at,omitempty"`
-				Votes        *int    `json:"votes,omitempty"`
-				Year         *int    `json:"year,omitempty"`
-			} `json:"show"`
-			Type GetSyncProgressEpisodes200JSONResponseBodyType `json:"type"`
-		}
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON200 = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParseGetSyncProgressMoviesResponse parses an HTTP response from a GetSyncProgressMoviesWithResponse call
-func ParseGetSyncProgressMoviesResponse(rsp *http.Response) (*GetSyncProgressMoviesResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &GetSyncProgressMoviesResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest []struct {
-			Id    float32 `json:"id"`
-			Movie struct {
-				AfterCredits          *bool     `json:"after_credits,omitempty"`
-				AvailableTranslations *[]string `json:"available_translations,omitempty"`
-				Certification         *string   `json:"certification,omitempty"`
-				Colors                *struct {
-					Poster *[]string `json:"poster,omitempty"`
-				} `json:"colors,omitempty"`
-				CommentCount  *int      `json:"comment_count,omitempty"`
-				Country       *string   `json:"country,omitempty"`
-				DuringCredits *bool     `json:"during_credits,omitempty"`
-				Genres        *[]string `json:"genres,omitempty"`
-				Homepage      *string   `json:"homepage,omitempty"`
-				Ids           struct {
-					Imdb *string `json:"imdb,omitempty"`
-					Plex *struct {
-						Guid *string `json:"guid,omitempty"`
-						Slug *string `json:"slug,omitempty"`
-					} `json:"plex,omitempty"`
-					Slug  string `json:"slug"`
-					Tmdb  *int   `json:"tmdb,omitempty"`
-					Trakt int    `json:"trakt"`
-				} `json:"ids"`
-				Images *struct {
-					Banner   []string `json:"banner"`
-					Clearart []string `json:"clearart"`
-					Fanart   []string `json:"fanart"`
-					Logo     []string `json:"logo"`
-					Poster   []string `json:"poster"`
-					Thumb    []string `json:"thumb"`
-				} `json:"images,omitempty"`
-				Language      *string   `json:"language,omitempty"`
-				Languages     *[]string `json:"languages,omitempty"`
-				OriginalTitle *string   `json:"original_title,omitempty"`
-				Overview      *string   `json:"overview,omitempty"`
-				Rating        *float32  `json:"rating,omitempty"`
-				Released      *string   `json:"released,omitempty"`
-				Runtime       *int      `json:"runtime,omitempty"`
-				SocialIds     *struct {
-					Facebook  *string `json:"facebook,omitempty"`
-					Instagram *string `json:"instagram,omitempty"`
-					Twitter   *string `json:"twitter,omitempty"`
-					Wikipedia *string `json:"wikipedia,omitempty"`
-				} `json:"social_ids,omitempty"`
-				Status    *string   `json:"status,omitempty"`
-				Subgenres *[]string `json:"subgenres,omitempty"`
-				Tagline   *string   `json:"tagline,omitempty"`
-				Title     string    `json:"title"`
-				Trailer   *string   `json:"trailer,omitempty"`
-				UpdatedAt *string   `json:"updated_at,omitempty"`
-				Votes     *int      `json:"votes,omitempty"`
-				Year      *int      `json:"year,omitempty"`
-			} `json:"movie"`
-			PausedAt string                                       `json:"paused_at"`
-			Progress float32                                      `json:"progress"`
-			Type     GetSyncProgressMovies200JSONResponseBodyType `json:"type"`
-		}
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON200 = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParseDeleteSyncPlaybackItemResponse parses an HTTP response from a DeleteSyncPlaybackItemWithResponse call
-func ParseDeleteSyncPlaybackItemResponse(rsp *http.Response) (*DeleteSyncPlaybackItemResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &DeleteSyncPlaybackItemResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 204:
-		var dest interface{}
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON204 = &dest
 
 	}
 

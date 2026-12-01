@@ -18,8 +18,6 @@ GET /shows/{id}/seasons/{season}/ratings
 GET /shows/{id}/seasons/{season}/stats
 GET /shows/{id}/seasons/{season}/people
 GET /shows/{id}/seasons/{season}/videos
-GET /shows/{id}/seasons/{season}/watching
-GET /shows/{id}/seasons/{season}/translations
 GET /shows/{id}/seasons/{season}/lists/{type}/{sort}
 GET /shows/{id}/seasons/{season}/comments/{sort}
 GET /shows/{id}/seasons/{season}/episodes/{episode}
@@ -27,8 +25,6 @@ GET /shows/{id}/seasons/{season}/episodes/{episode}/ratings
 GET /shows/{id}/seasons/{season}/episodes/{episode}/stats
 GET /shows/{id}/seasons/{season}/episodes/{episode}/people
 GET /shows/{id}/seasons/{season}/episodes/{episode}/videos
-GET /shows/{id}/seasons/{season}/episodes/{episode}/watching
-GET /shows/{id}/seasons/{season}/episodes/{episode}/translations
 GET /shows/{id}/seasons/{season}/episodes/{episode}/lists/{type}/{sort}
 GET /shows/{id}/seasons/{season}/episodes/{episode}/comments/{sort}
 GET /movies/trending
@@ -55,10 +51,6 @@ GET /sync/history/{type}/{id}
 POST /sync/history
 POST /sync/history/remove
 GET /sync/progress/watched
-GET /sync/playback
-GET /sync/playback/movies
-GET /sync/playback/episodes
-DELETE /sync/playback/{id}
 GET /sync/watchlist/{type}/{sort_by}/{sort_how}
 POST /sync/watchlist
 POST /sync/watchlist/remove
@@ -97,16 +89,10 @@ GET /watchnow/sources
 GET /search/{id_type}/{id}
 GET /search/{type}/exact
 GET /movies/{id}/stats
-GET /movies/{id}/watching
-GET /movies/{id}/translations
-GET /movies/{id}/aliases
 GET /movies/{id}/studios
 GET /movies/{id}/lists/{type}/{sort}
 GET /movies/{id}/releases/{country}
 GET /shows/{id}/stats
-GET /shows/{id}/watching
-GET /shows/{id}/translations
-GET /shows/{id}/aliases
 GET /shows/{id}/studios
 GET /shows/{id}/lists/{type}/{sort}
 GET /shows/{id}/next_episode
@@ -136,11 +122,6 @@ DELETE /notes/{id}
 GET /shows/{id}/progress/collection
 POST /shows/{id}/progress/watched/reset
 DELETE /shows/{id}/progress/watched/reset
-GET /genres/{type}
-GET /countries/{type}
-GET /languages/{type}
-GET /certifications/{type}
-GET /networks
 GET /sync/favorites/{type}/{sort_by}/{sort_how}
 POST /sync/favorites
 POST /sync/favorites/remove

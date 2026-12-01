@@ -18,8 +18,6 @@ const (
 	fieldItemID       = "item_id"
 	fieldStartAt      = "start_at"
 	fieldEndAt        = "end_at"
-	fieldPlaybackType = "playback_type"
-	fieldPlaybackID   = "playback_id"
 	fieldLastActivity = "last_activity"
 )
 
@@ -44,16 +42,12 @@ const (
 	// one decimal, enough to tell 99.9 from done.
 	percentScale     = 100
 	percentPrecision = 10
-	// maxPlaybackID is the largest id the generated client's int path
-	// parameter holds on this platform.
-	maxPlaybackID = math.MaxInt
 )
 
 var (
-	watchedTypes  = []string{mediaMovies, mediaShows}
-	historyTypes  = []string{mediaMovies, mediaShows, mediaSeasons, mediaEpisodes}
-	playbackTypes = []string{mediaMovies, mediaEpisodes}
-	lastActivity  = []string{lastActivityAired, lastActivityWatched}
+	watchedTypes = []string{mediaMovies, mediaShows}
+	historyTypes = []string{mediaMovies, mediaShows, mediaSeasons, mediaEpisodes}
+	lastActivity = []string{lastActivityAired, lastActivityWatched}
 )
 
 // UserWatchedArgs are the arguments of list_user_watched.
@@ -137,34 +131,6 @@ type EpisodeProgress struct {
 	LastWatchedAt string `json:"last_watched_at,omitempty"`
 }
 
-// PlaybackArgs are the arguments of list_playback_progress.
-type PlaybackArgs struct {
-	PlaybackType string `json:"playback_type,omitempty" jsonschema:"movies or episodes; omit for both"`
-	PageArgs
-}
-
-// PlaybackItem is a paused movie or episode.
-type PlaybackItem struct {
-	PlaybackID int64   `json:"playback_id" jsonschema:"id for remove_playback_item"`
-	Progress   float64 `json:"progress"    jsonschema:"percent watched, 0 to 100"`
-	PausedAt   string  `json:"paused_at,omitempty"`
-	Type       string  `json:"type"        jsonschema:"movie or episode"`
-	MediaRef
-}
-
-// RemovePlaybackArgs are the arguments of remove_playback_item.
-type RemovePlaybackArgs struct {
-	PlaybackID int64 `json:"playback_id" jsonschema:"playback_id from list_playback_progress"`
-}
-
-// RemovedPlayback confirms a removed playback item.
-type RemovedPlayback struct {
-	Removed    bool  `json:"removed"`
-	PlaybackID int64 `json:"playback_id"`
-}
-
-func (RemovedPlayback) resultCount() int { return 1 }
-
 func registerHistoryTools(s *Server) {
 	Register(s, Spec{
 		Name:        "list_user_watched",
@@ -202,18 +168,6 @@ func registerHistoryTools(s *Server) {
 			"for the next episode to air on TV, use get_next_episode.",
 		Access: Read,
 	}, fetchShowProgress)
-	Register(s, Spec{
-		Name:        "list_playback_progress",
-		Title:       "List paused playback",
-		Description: "List movies and episodes the user paused mid-way, with percent watched and the playback_id remove_playback_item takes.",
-		Access:      Read,
-	}, fetchPlaybackProgress)
-	Register(s, Spec{
-		Name:        "remove_playback_item",
-		Title:       "Remove paused playback",
-		Description: "Remove one paused playback item, so it no longer shows as in progress.",
-		Access:      Destroy,
-	}, removePlaybackItem)
 }
 
 type traktWatched struct {
@@ -526,48 +480,4 @@ func (p traktShowProgress) trim(verbose bool) ShowProgress {
 	}
 
 	return out
-}
-
-type traktPlayback struct {
-	ID       int64   `json:"id"`
-	Progress float64 `json:"progress"`
-	PausedAt *string `json:"paused_at"`
-	Type     string  `json:"type"`
-	traktMedia
-}
-
-func trimPlayback(p traktPlayback) PlaybackItem {
-	return PlaybackItem{PlaybackID: p.ID, Progress: p.Progress, PausedAt: deref(p.PausedAt), Type: p.Type, MediaRef: p.trim()}
-}
-
-func fetchPlaybackProgress(ctx context.Context, c *trakt.UserClient, in PlaybackArgs) (Listing[PlaybackItem], error) {
-	typ, err := oneOf(fieldPlaybackType, in.PlaybackType, "", playbackTypes)
-	if err != nil {
-		return Listing[PlaybackItem]{}, err
-	}
-
-	return paginateDecoded(ctx, in.PageArgs, trimPlayback, func(page, limit int) (*http.Response, error) {
-		switch typ {
-		case mediaMovies:
-			return c.API().GetSyncProgressMovies(ctx, &api.GetSyncProgressMoviesParams{Page: &page, Limit: &limit})
-		case mediaEpisodes:
-			return c.API().GetSyncProgressEpisodes(ctx, &api.GetSyncProgressEpisodesParams{Page: &page, Limit: &limit})
-		}
-
-		return c.API().GetSyncProgressPlayback(ctx, &api.GetSyncProgressPlaybackParams{Page: &page, Limit: &limit})
-	})
-}
-
-func removePlaybackItem(ctx context.Context, c *trakt.UserClient, in RemovePlaybackArgs) (RemovedPlayback, error) {
-	if in.PlaybackID <= 0 || in.PlaybackID > maxPlaybackID {
-		return RemovedPlayback{}, invalidArgument(fieldPlaybackID)
-	}
-
-	if _, err := readReply(func() (*http.Response, error) {
-		return c.API().DeleteSyncPlaybackItem(ctx, int(in.PlaybackID))
-	}); err != nil {
-		return RemovedPlayback{}, err
-	}
-
-	return RemovedPlayback{Removed: true, PlaybackID: in.PlaybackID}, nil
 }

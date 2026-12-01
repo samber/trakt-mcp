@@ -10,22 +10,20 @@ import (
 )
 
 const (
-	toolGetRatings       = "get_ratings"
-	toolGetStats         = "get_stats"
-	toolListWatching     = "list_watching"
-	toolListTranslations = "list_translations"
-	toolListPeople       = "list_people"
-	toolListVideos       = "list_videos"
-	toolListItemLists    = "list_item_lists"
+	toolGetRatings    = "get_ratings"
+	toolGetStats      = "get_stats"
+	toolListPeople    = "list_people"
+	toolListVideos    = "list_videos"
+	toolListItemLists = "list_item_lists"
 )
 
 // itemInfoTools are the tools taking an ItemRef whose result is the same
 // for every type.
-var itemInfoTools = []string{toolGetRatings, toolGetStats, toolListWatching, toolListTranslations}
+var itemInfoTools = []string{toolGetRatings, toolGetStats}
 
 // itemInfoSuffixes are the Trakt endpoint suffixes of the tools.
 var itemInfoSuffixes = map[string]string{
-	toolGetRatings: "/ratings", toolGetStats: "/stats", toolListWatching: "/watching", toolListTranslations: "/translations",
+	toolGetRatings: "/ratings", toolGetStats: "/stats",
 }
 
 func TestItemInfoToolArguments(t *testing.T) {
@@ -75,13 +73,8 @@ func TestItemInfoToolsRouteByType(t *testing.T) {
 
 				h := newHarness(t)
 				route := "GET " + item.base + itemInfoSuffixes[tool]
-				body := emptyObject
 
-				if tool == toolListWatching || tool == toolListTranslations {
-					body = emptyList
-				}
-
-				h.trakt.respond(route, http.StatusOK, body, nil)
+				h.trakt.respond(route, http.StatusOK, emptyObject, nil)
 				h.ok(tool, item.args, nil)
 
 				if got := len(h.trakt.seen()); got != 1 {
@@ -112,7 +105,16 @@ func TestItemInfoToolsNotFound(t *testing.T) {
 func TestLegacyItemInfoToolsRemoved(t *testing.T) {
 	t.Parallel()
 
-	requireLegacyToolsRemoved(t, "ratings", "stats", "watching", "translations")
+	requireLegacyToolsRemoved(t, "ratings", "stats")
+}
+
+// TestTrimmedToolsRemoved requires the reference data, translation, alias,
+// watcher and playback tools to be gone.
+func TestTrimmedToolsRemoved(t *testing.T) {
+	t.Parallel()
+
+	requireToolsRemoved(t, "list_genres", "list_countries", "list_languages", "list_certifications", "list_networks",
+		"list_translations", "list_aliases", "list_watching", "list_playback_progress", "remove_playback_item")
 }
 
 // requireLegacyToolsRemoved requires the fetch_<type>_<suffix> tools to be

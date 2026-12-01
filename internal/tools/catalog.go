@@ -27,7 +27,6 @@ var catalog = []func(*Server){
 	registerWatchlistEditTools,
 	registerNoteTools,
 	registerProgressTools,
-	registerReferenceTools,
 	registerFavoriteTools,
 	registerUpNextTools,
 	registerSummaryTools,

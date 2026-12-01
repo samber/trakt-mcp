@@ -233,7 +233,7 @@ func TestWatchNowSourcesCountry(t *testing.T) {
 	})
 }
 
-// TestWatchNowSourcesAreCapped requires a list longer than maxReferenceItems
+// TestWatchNowSourcesAreCapped requires a list longer than maxWatchSources
 // to be cut.
 func TestWatchNowSourcesAreCapped(t *testing.T) {
 	t.Parallel()
@@ -242,7 +242,7 @@ func TestWatchNowSourcesAreCapped(t *testing.T) {
 
 	b.WriteString(`[{"fr":[`)
 
-	for i := range maxReferenceItems + 1 {
+	for i := range maxWatchSources + 1 {
 		if i > 0 {
 			b.WriteString(",")
 		}
@@ -259,7 +259,7 @@ func TestWatchNowSourcesAreCapped(t *testing.T) {
 
 	h.ok(toolWatchNowSources, map[string]any{}, &out)
 
-	if len(out.Items) != maxReferenceItems {
-		t.Errorf("items = %d, want the cap %d", len(out.Items), maxReferenceItems)
+	if len(out.Items) != maxWatchSources {
+		t.Errorf("items = %d, want the cap %d", len(out.Items), maxWatchSources)
 	}
 }

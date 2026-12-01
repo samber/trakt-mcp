@@ -7,7 +7,6 @@ import (
 )
 
 const (
-	toolListAliases   = "list_aliases"
 	toolListStudios   = "list_studios"
 	toolMovieReleases = "list_movie_releases"
 
@@ -31,20 +30,6 @@ func movieArgs(extra map[string]any) map[string]any { return merge(movieRef(test
 
 var movieExtraCases = []catalogCase{
 	{tool: toolGetStats, args: movieItem(testMovieSlug), route: movieRoute("/stats"), fixture: "movie_stats", object: true, want: sharedStatsWant, absent: []string{"extra"}},
-	{tool: toolListWatching, args: movieItem(testMovieSlug), route: movieRoute("/watching"), fixture: "movie_watching", want: sharedWatchingWant, absent: []string{"users.1"}},
-	{
-		tool: toolListTranslations, args: merge(movieItem(testMovieSlug), map[string]any{argLanguage: "fr"}), route: movieRoute("/translations"), fixture: "movie_translations",
-		wantQuery: map[string]string{argLanguage: "fr"},
-		want: map[string]any{
-			"items.0.language": "fr", pathFirstCountry: "fr", pathFirstTitle: "Matrix", pathFirstOverview: "Un hacker decouvre la verite.", "items.1.language": "de",
-		},
-		absent: []string{pathFirstTagline, pathSecondTitle},
-	},
-	{
-		tool: toolListAliases, args: movieItem(testMovieSlug), route: movieRoute("/aliases"), fixture: "movie_aliases",
-		want:   map[string]any{pathFirstTitle: "Matrix", pathFirstCountry: "fr", "items.1.title": "The Matrix Reloaded"},
-		absent: []string{"items.0.extra", "items.1.country"},
-	},
 	{
 		tool: toolListStudios, args: movieItem(testMovieSlug), route: movieRoute("/studios"), fixture: "movie_studios",
 		want: map[string]any{
@@ -75,15 +60,9 @@ func TestMovieExtraToolArguments(t *testing.T) {
 
 	cases := []argCase{
 		{name: "movie id traversal", tool: toolGetStats, args: movieItem(traversalID), wantErr: invalid(fieldID)},
-		{name: "movie id empty", tool: toolListWatching, args: movieItem(""), wantErr: invalid(fieldID)},
 		{name: "movie id person imdb", tool: toolListStudios, args: movieItem(personIMDb), wantErr: invalid(fieldID)},
-		{name: "movie id too long", tool: toolListAliases, args: movieItem(strings.Repeat("a", 129)), wantErr: invalid(fieldID)},
 		{name: "movie id upper case", tool: toolListItemLists, args: movieItem("The-Matrix"), wantErr: invalid(fieldID)},
 		{name: "movie id numeric", tool: toolGetStats, args: movieItem("481"), route: "GET /movies/481/stats", body: emptyObject},
-		{name: "language fr", tool: toolListTranslations, args: merge(movieItem(testMovieSlug), map[string]any{argLanguage: "fr"}), route: movieRoute("/translations"), body: emptyList, wantQuery: map[string]string{argLanguage: "fr"}},
-		{name: "language omitted means all", tool: toolListTranslations, args: movieItem(testMovieSlug), route: movieRoute("/translations"), body: emptyList, noQuery: []string{argLanguage}},
-		{name: "language three letters", tool: toolListTranslations, args: merge(movieItem(testMovieSlug), map[string]any{argLanguage: "fra"}), wantErr: invalid(fieldLanguage)},
-		{name: "language injection", tool: toolListTranslations, args: merge(movieItem(testMovieSlug), map[string]any{argLanguage: "fr&x=1"}), wantErr: invalid(fieldLanguage)},
 		{name: "country fr", tool: toolMovieReleases, args: releases("fr"), route: routeMovieReleasesFR, body: emptyList},
 		{name: "country three letters", tool: toolMovieReleases, args: releases("FRA"), wantErr: invalid(fieldCountry)},
 		{name: "country upper case", tool: toolMovieReleases, args: releases("FR"), wantErr: invalid(fieldCountry)},
@@ -112,16 +91,13 @@ func TestMovieExtraTraktFailures(t *testing.T) {
 	)
 
 	runUpstreamFailures(t, toolGetStats, movieItem(testMovieSlug), movieRoute("/stats"), notAnArray)
-	runUpstreamFailures(t, toolListWatching, movieItem(testMovieSlug), movieRoute("/watching"), notAList)
-	runUpstreamFailures(t, toolListTranslations, movieItem(testMovieSlug), movieRoute("/translations"), notAList)
-	runUpstreamFailures(t, toolListAliases, movieItem(testMovieSlug), movieRoute("/aliases"), notAList)
 	runUpstreamFailures(t, toolListStudios, movieItem(testMovieSlug), movieRoute("/studios"), notAList)
 	runUpstreamFailures(t, toolListItemLists, movieItem(testMovieSlug), movieRoute(pathMovieListsAll), notAList)
 	runUpstreamFailures(t, toolMovieReleases, movieArgs(map[string]any{fieldCountry: testCountry}), routeMovieReleasesFR, notAList)
 }
 
 // TestMovieExtraTextIsBounded requires third-party text (list names, notes,
-// studio and alias names) to be cut.
+// studio names) to be cut.
 func TestMovieExtraTextIsBounded(t *testing.T) {
 	t.Parallel()
 
@@ -149,17 +125,6 @@ func TestMovieExtraTextIsBounded(t *testing.T) {
 
 	if s := studios.Items[0]; len([]rune(s.Name)) > maxTitleRunes || len([]rune(s.Country)) > maxCountryFieldRunes || len([]rune(s.IDs.Slug)) > maxSlugRunes {
 		t.Errorf("studio = %+v, want bounded text", s)
-	}
-
-	h = newHarness(t)
-	h.trakt.respond(movieRoute("/aliases"), http.StatusOK, `[{"title":"`+long+`","country":"`+long+`"}]`, nil)
-
-	var aliases Listing[Alias]
-
-	h.ok(toolListAliases, movieItem(testMovieSlug), &aliases)
-
-	if a := aliases.Items[0]; len([]rune(a.Title)) > maxTitleRunes || len([]rune(a.Country)) > maxCountryFieldRunes {
-		t.Errorf("alias = %+v, want bounded text", a)
 	}
 
 	h = newHarness(t)

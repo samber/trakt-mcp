@@ -27,12 +27,6 @@ const (
 	maxSlugRunes = 200
 )
 
-// MovieTranslationsArgs are the arguments of the movie handler of list_translations.
-type MovieTranslationsArgs struct {
-	MovieRef
-	Language string `json:"language,omitempty" jsonschema:"two-letter ISO 639-1 code such as fr; omit it for every language"`
-}
-
 // MovieListsArgs are the arguments of the movie handler of list_item_lists.
 type MovieListsArgs struct {
 	PageArgs
@@ -45,21 +39,6 @@ type MovieListsArgs struct {
 type MovieReleasesArgs struct {
 	MovieRef
 	Country string `json:"country" jsonschema:"two-letter lower-case ISO 3166-1 country code such as fr or us"`
-}
-
-// Alias is an alternate title of a title, in a country.
-type Alias struct {
-	Title   string `json:"title"`
-	Country string `json:"country,omitempty" jsonschema:"country the title is used in"`
-}
-
-type traktAlias struct {
-	Title   string  `json:"title"`
-	Country *string `json:"country"`
-}
-
-func trimAlias(a traktAlias) Alias {
-	return Alias{Title: boundText(a.Title, maxTitleRunes), Country: boundText(deref(a.Country), maxCountryFieldRunes)}
 }
 
 // StudioIDs are the identifiers of a production studio.
@@ -137,44 +116,6 @@ func fetchMovieStats(ctx context.Context, c *trakt.UserClient, in MovieRef) (Sta
 	return fetchParsed(func() (*http.Response, error) {
 		return c.API().GetMoviesStats(ctx, id)
 	}, statsOf)
-}
-
-func fetchMovieWatching(ctx context.Context, c *trakt.UserClient, in MovieRef) (Watching, error) {
-	id, err := in.path()
-	if err != nil {
-		return Watching{}, err
-	}
-
-	return fetchParsed(func() (*http.Response, error) {
-		return c.API().GetMoviesWatching(ctx, id, &api.GetMoviesWatchingParams{})
-	}, watchingOf)
-}
-
-func fetchMovieTranslations(ctx context.Context, c *trakt.UserClient, in MovieTranslationsArgs) (Listing[Translation], error) {
-	id, err := in.path()
-	if err != nil {
-		return Listing[Translation]{}, err
-	}
-
-	lang, err := languageArg(in.Language)
-	if err != nil {
-		return Listing[Translation]{}, err
-	}
-
-	return fetchParsed(func() (*http.Response, error) {
-		return c.API().GetMoviesTranslations(ctx, id, &api.GetMoviesTranslationsParams{Language: lang})
-	}, parseTranslations)
-}
-
-func fetchMovieAliases(ctx context.Context, c *trakt.UserClient, in MovieRef) (Listing[Alias], error) {
-	id, err := in.path()
-	if err != nil {
-		return Listing[Alias]{}, err
-	}
-
-	return fetchParsed(func() (*http.Response, error) {
-		return c.API().GetMoviesAliases(ctx, id)
-	}, func(body []byte) (Listing[Alias], error) { return unpaged(body, trimAlias) })
 }
 
 func fetchMovieStudios(ctx context.Context, c *trakt.UserClient, in MovieRef) (Listing[Studio], error) {

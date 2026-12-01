@@ -24,7 +24,6 @@ const (
 	fieldQuery    = "query"
 	fieldSeason   = "season"
 	fieldEpisode  = "episode"
-	fieldLanguage = "language"
 	fieldListType = "list_type"
 	fieldSort     = "sort"
 )
