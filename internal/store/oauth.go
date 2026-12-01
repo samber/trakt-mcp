@@ -9,6 +9,7 @@ import (
 	"net/url"
 	"time"
 
+	"github.com/go-jose/go-jose/v3"
 	"github.com/ory/fosite"
 	"github.com/ory/fosite/handler/oauth2"
 	"github.com/ory/fosite/handler/pkce"
@@ -28,6 +29,12 @@ const (
 	ClientKindCIMD = "cimd"
 	// ClientKindDCR marks a client created by Dynamic Client Registration.
 	ClientKindDCR = "dcr"
+
+	// AuthMethodNone is the token endpoint auth method of a public client.
+	AuthMethodNone = "none"
+	// AuthMethodPrivateKeyJWT authenticates a client with a JWT assertion
+	// signed by a key published in its metadata (RFC 7523).
+	AuthMethodPrivateKeyJWT = "private_key_jwt"
 
 	// mcpScope is the only scope this server grants.
 	mcpScope = "trakt"
@@ -62,13 +69,27 @@ const (
 // in a token-request form never reach disk.
 var storedFormKeys = []string{"redirect_uri", "code_challenge", "code_challenge_method", "scope", "resource"}
 
-// OAuthClient is an MCP client allowed to use this authorization server. All
-// clients are public: they authenticate with PKCE, never with a secret.
+// OAuthClient is an MCP client allowed to use this authorization server.
+// Every client uses PKCE. A client either stays public (AuthMethod none) or
+// also proves its identity at the token endpoint with a signed JWT assertion
+// (AuthMethod private_key_jwt, RFC 7523): no client holds a shared secret.
 type OAuthClient struct {
 	ID, Kind, Name string
 	RedirectURIs   []string
 	// ExpiresAt is when cached metadata must be refreshed; zero when it never expires.
 	ExpiresAt time.Time
+
+	// AuthMethod is the token endpoint auth method: AuthMethodNone or
+	// AuthMethodPrivateKeyJWT. Empty means none, which is what rows written
+	// before this field existed hold.
+	AuthMethod string
+	// SigningAlg is the only JWS algorithm accepted on this client's
+	// assertions. Set for private_key_jwt only.
+	SigningAlg string
+	// JWKSURI and JWKS are the two ways to publish the public keys that verify
+	// assertions. A private_key_jwt client has exactly one of them. Nullable.
+	JWKSURI string
+	JWKS    *jose.JSONWebKeySet
 }
 
 // GetID implements fosite.Client.
@@ -93,16 +114,76 @@ func (c *OAuthClient) GetResponseTypes() fosite.Arguments {
 // GetScopes implements fosite.Client.
 func (c *OAuthClient) GetScopes() fosite.Arguments { return fosite.Arguments{mcpScope} }
 
-// IsPublic implements fosite.Client.
-func (c *OAuthClient) IsPublic() bool { return true }
+// IsPublic implements fosite.Client. fosite authenticates a non-public client
+// at the token endpoint, so a private_key_jwt client must report false: a true
+// here would let it skip its assertion.
+func (c *OAuthClient) IsPublic() bool {
+	return c.GetTokenEndpointAuthMethod() != AuthMethodPrivateKeyJWT
+}
 
 // GetAudience implements fosite.Client; audience is not restricted per client.
 func (c *OAuthClient) GetAudience() fosite.Arguments { return nil }
+
+// GetTokenEndpointAuthMethod implements fosite.OpenIDConnectClient.
+func (c *OAuthClient) GetTokenEndpointAuthMethod() string {
+	if c.AuthMethod == "" {
+		return AuthMethodNone
+	}
+
+	return c.AuthMethod
+}
+
+// GetTokenEndpointAuthSigningAlgorithm implements fosite.OpenIDConnectClient.
+func (c *OAuthClient) GetTokenEndpointAuthSigningAlgorithm() string { return c.SigningAlg }
+
+// GetJSONWebKeys implements fosite.OpenIDConnectClient.
+func (c *OAuthClient) GetJSONWebKeys() *jose.JSONWebKeySet { return c.JWKS }
+
+// GetJSONWebKeysURI implements fosite.OpenIDConnectClient.
+func (c *OAuthClient) GetJSONWebKeysURI() string { return c.JWKSURI }
+
+// GetRequestURIs implements fosite.OpenIDConnectClient; request objects are not supported.
+func (c *OAuthClient) GetRequestURIs() []string { return nil }
+
+// GetRequestObjectSigningAlgorithm implements fosite.OpenIDConnectClient; request objects are not supported.
+func (c *OAuthClient) GetRequestObjectSigningAlgorithm() string { return "" }
+
+// validateAuth rejects a client whose auth configuration could not authenticate
+// it, or could authenticate it in an unintended way.
+func (c *OAuthClient) validateAuth() error {
+	switch c.AuthMethod {
+	case "", AuthMethodNone:
+		return nil
+	case AuthMethodPrivateKeyJWT:
+	default:
+		return fmt.Errorf("store: save client: unsupported auth method %q", c.AuthMethod)
+	}
+
+	if c.Kind != ClientKindCIMD {
+		return fmt.Errorf("store: save client: %s is for CIMD clients only", AuthMethodPrivateKeyJWT)
+	}
+
+	if c.SigningAlg == "" {
+		return errors.New("store: save client: private_key_jwt needs a signing algorithm")
+	}
+
+	if (c.JWKSURI == "") == (c.JWKS == nil) {
+		return errors.New("store: save client: private_key_jwt needs exactly one of jwks_uri and jwks")
+	}
+
+	return nil
+}
 
 // clientMetadata is the JSON stored in oauth_clients.metadata.
 type clientMetadata struct {
 	Name         string   `json:"name"`
 	RedirectURIs []string `json:"redirect_uris"`
+	// The remaining fields are absent from rows written before private_key_jwt
+	// support, which decode as public none clients.
+	AuthMethod string              `json:"auth_method,omitempty"`
+	SigningAlg string              `json:"signing_alg,omitempty"`
+	JWKSURI    string              `json:"jwks_uri,omitempty"`
+	JWKS       *jose.JSONWebKeySet `json:"jwks,omitempty"`
 }
 
 // SaveClient inserts or replaces a client. CIMD rows also record the fetch time.
@@ -115,7 +196,14 @@ func (s *Store) SaveClient(ctx context.Context, c *OAuthClient) error {
 		return fmt.Errorf("store: save client: unknown kind %q", c.Kind)
 	}
 
-	meta, err := json.Marshal(clientMetadata{Name: c.Name, RedirectURIs: c.RedirectURIs})
+	if err := c.validateAuth(); err != nil {
+		return err
+	}
+
+	meta, err := json.Marshal(clientMetadata{
+		Name: c.Name, RedirectURIs: c.RedirectURIs,
+		AuthMethod: c.AuthMethod, SigningAlg: c.SigningAlg, JWKSURI: c.JWKSURI, JWKS: c.JWKS,
+	})
 	if err != nil {
 		return fmt.Errorf("store: save client: %w", err)
 	}
@@ -161,7 +249,10 @@ func (s *Store) ClientByID(ctx context.Context, id string) (*OAuthClient, error)
 		return nil, fmt.Errorf("store: client by id: decode metadata: %w", err)
 	}
 
-	c := &OAuthClient{ID: id, Kind: kind, Name: m.Name, RedirectURIs: m.RedirectURIs}
+	c := &OAuthClient{
+		ID: id, Kind: kind, Name: m.Name, RedirectURIs: m.RedirectURIs,
+		AuthMethod: m.AuthMethod, SigningAlg: m.SigningAlg, JWKSURI: m.JWKSURI, JWKS: m.JWKS,
+	}
 	if expiresAt.Valid {
 		c.ExpiresAt = time.Unix(expiresAt.Int64, 0)
 	}
