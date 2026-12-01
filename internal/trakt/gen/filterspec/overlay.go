@@ -35,16 +35,14 @@ type overlay struct {
 // and Trakt id to limit the history for just that item"). Without the short
 // forms the unfiltered history and ratings calls cannot be expressed.
 //
-// Renames: the spec names "Remove a playback item" deleteSyncProgressDropMovie.
+// Renames: none are needed today; the mechanism stays for operation ids the
+// spec names badly.
 var traktOverlay = overlay{
 	clones: []pathClone{
 		{method: http.MethodGet, from: "/sync/history/{type}/{id}", to: "/sync/history", operationID: "getSyncHistoryAll"},
 		{method: http.MethodGet, from: "/sync/history/{type}/{id}", to: "/sync/history/{type}", operationID: "getSyncHistoryByType"},
 		{method: http.MethodGet, from: "/sync/ratings/{type}/{rating}", to: "/sync/ratings", operationID: "getSyncRatingsAll"},
 		{method: http.MethodGet, from: "/sync/ratings/{type}/{rating}", to: "/sync/ratings/{type}", operationID: "getSyncRatingsByType"},
-	},
-	renames: map[endpoint]string{
-		{method: http.MethodDelete, path: "/sync/playback/{id}"}: "deleteSyncPlaybackItem",
 	},
 }
 

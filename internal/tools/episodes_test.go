@@ -29,11 +29,6 @@ var episodeCases = []catalogCase{
 		want: sharedPeopleWant, absent: []string{"guest_stars"},
 	},
 	{tool: toolListVideos, args: episodeItem(testShowSlug, 1, 2), route: episodeRoute("/videos"), fixture: "episode_videos", want: sharedVideosWant},
-	{tool: toolListWatching, args: episodeItem(testShowSlug, 1, 2), route: episodeRoute("/watching"), fixture: "episode_watching", want: sharedWatchingWant, absent: []string{"users.1"}},
-	{
-		tool: toolListTranslations, args: merge(episodeItem(testShowSlug, 1, 2), map[string]any{argLanguage: "fr"}), route: episodeRoute("/translations"), fixture: "episode_translations",
-		wantQuery: map[string]string{argLanguage: "fr"}, want: sharedTranslationsWant, absent: []string{"items.0.tagline", "items.1.title"},
-	},
 	{
 		tool: toolListItemLists, args: merge(episodeItem(testShowSlug, 1, 2), pagedArgs), route: episodeRoute(testSeasonPathTail), fixture: "episode_lists", headers: pagedHeaders,
 		wantQuery: map[string]string{fieldPage: "1", fieldLimit: "2"},
@@ -57,11 +52,6 @@ func TestEpisodeToolArguments(t *testing.T) {
 		{name: "season 1000", tool: toolGetRatings, args: episodeItem(testShowSlug, 1000, 2), wantErr: invalid(fieldSeason)},
 		{name: "show id imdb", tool: toolListPeople, args: merge(episodeItem(testShowSlug, 1, 2), map[string]any{fieldID: testShowIMDb}), route: "GET /shows/tt0903747/seasons/1/episodes/2/people", body: emptyObject},
 		{name: "show id traversal", tool: toolGetSummary, args: episodeItem(traversalID, 1, 2), wantErr: invalid(fieldID)},
-		{name: "show id person imdb", tool: toolListWatching, args: episodeItem(personIMDb, 1, 2), wantErr: invalid(fieldID)},
-		{name: "language fr", tool: toolListTranslations, args: merge(episodeItem(testShowSlug, 1, 2), map[string]any{argLanguage: "fr"}), route: episodeRoute("/translations"), body: emptyList, wantQuery: map[string]string{argLanguage: "fr"}},
-		{name: "language omitted means all", tool: toolListTranslations, args: episodeItem(testShowSlug, 1, 2), route: episodeRoute("/translations"), body: emptyList, noQuery: []string{argLanguage}},
-		{name: "language upper case", tool: toolListTranslations, args: merge(episodeItem(testShowSlug, 1, 2), map[string]any{argLanguage: "Fr"}), wantErr: invalid(fieldLanguage)},
-		{name: "language three letters", tool: toolListTranslations, args: merge(episodeItem(testShowSlug, 1, 2), map[string]any{argLanguage: "fra"}), wantErr: invalid(fieldLanguage)},
 		{name: "lists defaults", tool: toolListItemLists, args: episodeItem(testShowSlug, 1, 2), route: episodeRoute(testSeasonPathTail), body: emptyList},
 		{name: "lists official by likes", tool: toolListItemLists, args: merge(episodeItem(testShowSlug, 1, 2), map[string]any{argListType: listTypeOfficial, argSort: listSortLikes}), route: episodeRoute("/lists/official/likes"), body: emptyList},
 		{name: "lists watchlist by updated", tool: toolListItemLists, args: merge(episodeItem(testShowSlug, 1, 2), map[string]any{argListType: listTypeWatchlist, argSort: listSortUpdated}), route: episodeRoute("/lists/watchlist/updated"), body: emptyList},

@@ -16,18 +16,10 @@ type ListRelatedArgs struct {
 	PageArgs
 }
 
-// aliasFetchers and studioFetchers hold the handler of each type that has
-// alternate titles or production studios.
-var (
-	aliasFetchers  = itemFetchers[Listing[Alias]]{movie: fetchMovieAliases, show: fetchShowAliases}
-	studioFetchers = itemFetchers[Listing[Studio]]{movie: fetchMovieStudios, show: fetchShowStudios}
-)
+// studioFetchers holds the handler of each type that has production studios.
+var studioFetchers = itemFetchers[Listing[Studio]]{movie: fetchMovieStudios, show: fetchShowStudios}
 
 func registerMovieShowTools(s *Server) {
-	Register(s, Spec{
-		Name: "list_aliases", Title: "List aliases", Access: Read,
-		Description: "List the alternate titles of a movie or a TV show with the country each is used in. " + movieShowTypesNote,
-	}, listAliases)
 	Register(s, Spec{
 		Name: "list_studios", Title: "List studios", Access: Read,
 		Description: "List the production studios of a movie or a TV show with country and ids. " + movieShowTypesNote,
@@ -37,10 +29,6 @@ func registerMovieShowTools(s *Server) {
 		Description: "List the movies related to a movie or the TV shows related to a TV show, returned as {type, item}: " +
 			"item.items is a list of movies (type movie) or TV shows (type show). item.page holds the paging. Takes limit and page. " + movieShowTypesNote,
 	}, listRelated)
-}
-
-func listAliases(ctx context.Context, c *trakt.UserClient, in TitleRef) (Listing[Alias], error) {
-	return aliasFetchers.fetch(ctx, c, in.itemRef())
 }
 
 func listStudios(ctx context.Context, c *trakt.UserClient, in TitleRef) (Listing[Studio], error) {

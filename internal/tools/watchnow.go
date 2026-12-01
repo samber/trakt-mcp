@@ -30,7 +30,17 @@ const (
 	// maxProviderTypeRunes bounds a provider offer type: the longest value
 	// the spec lists (tv_everywhere) has 13 characters.
 	maxProviderTypeRunes = 32
+	// maxWatchSources caps the streaming providers list. Trakt does not
+	// paginate it and states no size limit; the cap is this server's own
+	// choice, to keep an unexpectedly long list from flooding the model's
+	// context.
+	maxWatchSources = 1000
 )
+
+// capSources cuts a provider list at maxWatchSources.
+func capSources[T any](items []T) []T {
+	return items[:min(len(items), maxWatchSources)]
+}
 
 var countryRE = regexp.MustCompile(countryPattern)
 
@@ -188,7 +198,7 @@ type traktWatchSource struct {
 // parseWatchSources returns a decoder that flattens Trakt's list of
 // group-keyed maps, groups in alphabetical order so the output is stable. A
 // non-empty country keeps only the groups equal to it, ignoring case like
-// parseWatchNow; the result is cut at maxReferenceItems.
+// parseWatchNow; the result is cut at maxWatchSources.
 func parseWatchSources(country string) func([]byte) (Listing[WatchSource], error) {
 	return func(body []byte) (Listing[WatchSource], error) {
 		return flattenWatchSources(body, country)
@@ -224,7 +234,7 @@ func flattenWatchSources(body []byte, country string) (Listing[WatchSource], err
 		}
 	}
 
-	return Listing[WatchSource]{Items: capList(items)}, nil
+	return Listing[WatchSource]{Items: capSources(items)}, nil
 }
 
 // WatchSourcesArgs are the arguments of list_watchnow_sources.
@@ -242,7 +252,7 @@ func registerWatchNowTools(s *Server) {
 	}, getWatchNow)
 	Register(s, Spec{
 		Name: "list_watchnow_sources", Title: "List streaming providers", Access: Read,
-		Description: "List the streaming providers Trakt knows, with provider key, name, offer type and the number of titles linked. Use it to read the provider keys of where-to-watch results. Pass country (such as fr) to keep one country's providers: without it the list is very long and is cut at " + strconv.Itoa(maxReferenceItems) + " entries (this server's cap, not Trakt's).",
+		Description: "List the streaming providers Trakt knows, with provider key, name, offer type and the number of titles linked. Use it to read the provider keys of where-to-watch results. Pass country (such as fr) to keep one country's providers: without it the list is very long and is cut at " + strconv.Itoa(maxWatchSources) + " entries (this server's cap, not Trakt's).",
 	}, fetchWatchNowSources)
 }
 

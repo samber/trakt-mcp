@@ -555,3 +555,11 @@ func offlineDeps() Deps {
 func trendingArgs(extra map[string]any) map[string]any {
 	return merge(typeArg(typeMovie), extra)
 }
+
+// chartArgs adds the metric argument of list_popular to args.
+func chartArgs(metric string, args map[string]any) map[string]any {
+	return merge(args, map[string]any{fieldMetric: metric})
+}
+
+// typeArg builds the arguments of a tool whose only argument is type.
+func typeArg(v string) map[string]any { return map[string]any{fieldType: v} }

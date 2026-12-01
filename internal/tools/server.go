@@ -41,8 +41,8 @@ Movie or TV show unknown:
 - For "what should I watch" with no type, call list_recommendations for both types, and list_up_next for TV shows already started.
 
 User data versus Trakt-wide data:
-- The user's own: list_history, list_user_watched, list_user_ratings, list_watchlist, list_collection, list_favorites, list_user_lists, list_user_notes, get_show_progress, list_up_next, list_recommendations.
-- Every Trakt user together: get_ratings, get_stats, list_watching, list_trending, list_popular, list_watched, list_played, list_favorited, list_anticipated, list_comments.
+- The user's own: list_history, list_user_watched, list_user_ratings, list_watchlist, list_collection, list_favorites, list_user_lists, list_user_notes, get_show_progress, list_up_next, list_recommendations, get_user_stats.
+- Every Trakt user together: get_ratings, get_stats, list_trending, list_popular, list_anticipated, list_comments.
 
 Which list:
 - "My list", "watch later", "save it": the watchlist (add_to_watchlist).

@@ -7,18 +7,14 @@ import (
 )
 
 const (
-	toolFetchUserWatched      = "list_user_watched"
-	toolFetchHistory          = "list_history"
-	toolFetchShowProgress     = "get_show_progress"
-	toolFetchPlaybackProgress = "list_playback_progress"
-	toolRemovePlaybackItem    = "remove_playback_item"
+	toolFetchUserWatched  = "list_user_watched"
+	toolFetchHistory      = "list_history"
+	toolFetchShowProgress = "get_show_progress"
 
 	argHistoryType   = "history_type"
 	argItemID        = "item_id"
 	argStartAt       = "start_at"
 	argEndAt         = "end_at"
-	argPlaybackType  = "playback_type"
-	argPlaybackID    = "playback_id"
 	argHidden        = "hidden"
 	argSpecials      = "specials"
 	argCountSpecials = "count_specials"
@@ -26,17 +22,14 @@ const (
 	argVerbose       = "verbose"
 
 	routeShowProgress = "GET /shows/" + testShowSlug + "/progress/watched"
-	testPlaybackID    = 13
 )
 
 func init() {
 	accountCaseSets = append(accountCaseSets, historyCases)
 
-	for _, name := range []string{toolFetchUserWatched, toolFetchHistory, toolFetchShowProgress, toolFetchPlaybackProgress} {
+	for _, name := range []string{toolFetchUserWatched, toolFetchHistory, toolFetchShowProgress} {
 		accountAccess[name] = Read
 	}
-
-	accountAccess[toolRemovePlaybackItem] = Destroy
 }
 
 var historyCases = []accountCase{
@@ -67,19 +60,6 @@ var historyCases = []accountCase{
 			"seasons.1.number": 2, "seasons.1.percentage": 0, "hidden_seasons": []any{5},
 		},
 		absent: []string{"seasons.0.episodes", "reset_at"},
-	},
-	{
-		tool: toolFetchPlaybackProgress, args: map[string]any{}, route: "GET /sync/playback", fixture: "sync_playback",
-		want: map[string]any{
-			"items.0.playback_id": testPlaybackID, "items.0.progress": 10.5, "items.0.paused_at": testWatchedAt,
-			pathFirstItemType: itemMovie, pathFirstMovieTitle: testMovieTitle,
-			"items.1.playback_id": 37, pathSecondType: itemEpisode, "items.1.episode.number": 1, "items.1.show.title": testShowTitle,
-		},
-		absent: []string{"items.0.id", "items.0.episode"},
-	},
-	{
-		tool: toolRemovePlaybackItem, args: map[string]any{argPlaybackID: testPlaybackID}, route: "DELETE /sync/playback/13", status: http.StatusNoContent, object: true,
-		want: map[string]any{"removed": true, argPlaybackID: testPlaybackID},
 	},
 }
 
@@ -229,22 +209,10 @@ func TestShowProgressFlags(t *testing.T) {
 	})
 }
 
-func TestPlaybackArguments(t *testing.T) {
+func TestWatchedArguments(t *testing.T) {
 	t.Parallel()
 
 	runArgCases(t, []argCase{
-		{name: "all", tool: toolFetchPlaybackProgress, args: map[string]any{}, route: "GET /sync/playback", body: emptyList, wantPath: "/sync/playback"},
-		{
-			name: "movies", tool: toolFetchPlaybackProgress, args: map[string]any{argPlaybackType: mediaMovies},
-			route: "GET /sync/playback/movies", body: emptyList, wantPath: "/sync/playback/movies",
-		},
-		{
-			name: "episodes", tool: toolFetchPlaybackProgress, args: map[string]any{argPlaybackType: mediaEpisodes},
-			route: "GET /sync/playback/episodes", body: emptyList, wantPath: "/sync/playback/episodes",
-		},
-		{name: "shows", tool: toolFetchPlaybackProgress, args: map[string]any{argPlaybackType: mediaShows}, wantErr: invalid(fieldPlaybackType)},
-		{name: "zero id", tool: toolRemovePlaybackItem, args: map[string]any{argPlaybackID: 0}, wantErr: invalid(fieldPlaybackID)},
-		{name: "negative id", tool: toolRemovePlaybackItem, args: map[string]any{argPlaybackID: -1}, wantErr: invalid(fieldPlaybackID)},
 		{name: "watched bad type", tool: toolFetchUserWatched, args: map[string]any{argType: mediaEpisodes}, wantErr: invalid(fieldType)},
 		{name: "watched empty type", tool: toolFetchUserWatched, args: map[string]any{argType: ""}, wantErr: invalid(fieldType)},
 		{
