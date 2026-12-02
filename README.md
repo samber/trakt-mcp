@@ -191,7 +191,7 @@ Available plans change often: check OpenAI's documentation before you start.
 
 - **Trakt account limits.** Free accounts have list, watchlist and collection caps. Over a cap, the tool returns "Trakt account limit reached". VIP-only features return "Trakt VIP is required for this feature".
 - **Revoked Trakt access.** The server notices only on its next Trakt call for that user. It then deletes the user's data, and the tool fails with "Trakt access was revoked; reconnect this connector".
-- **Rate limits.** Each user gets 120 read and 30 write calls per minute by default, and the instance shares one Trakt budget. Over a limit, the tool returns "rate limited, retry after N s".
+- **Rate limits.** Each user gets a per-minute budget of read calls and of write calls, set by the operator (defaults in [Self-hosting](docs/self-hosting.md#configuration)), and the instance shares one Trakt budget. Over a limit, the tool returns "rate limited, retry after N s".
 
 ## 👮 Security
 
