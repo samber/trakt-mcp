@@ -1,46 +1,62 @@
 # Directory submissions
 
-How the hosted instance, `https://mcp.trakt-mcp.samber.dev/mcp`, gets listed in two directories:
+The hosted instance is listed in two directories under the name **Trakt MCP**. Its MCP endpoint is `https://mcp.trakt-mcp.samber.dev/mcp`.
 
 - Claude: Connectors Directory, submitted at [claude.ai/directory/manage](https://claude.ai/directory/manage) as an **MCP connector**.
 - ChatGPT and Codex: Plugins Directory, submitted at [platform.openai.com/plugins](https://platform.openai.com/plugins) as a ZIP package.
 
 Both submissions happen in the vendors' portals. This repository holds what the portals ask for.
 
+## Hosts
+
+| Host                       | Serves                                                                                |
+| -------------------------- | ------------------------------------------------------------------------------------- |
+| `mcp.trakt-mcp.samber.dev` | `--base-url`: MCP endpoint, OAuth server, Trakt callback (`/oauth/trakt/callback`).   |
+| `trakt-mcp.samber.dev`     | `--site-url`: website, privacy policy, terms. `GET /` on the MCP host redirects here. |
+
+The Trakt application's redirect URI is `https://mcp.trakt-mcp.samber.dev/oauth/trakt/callback`: see [Trakt application setup](self-hosting.md#trakt-application-setup). Both hosts sit under `trakt-mcp.samber.dev`, a placeholder until confirmed (blocker 6).
+
 ## What the repository already provides
 
-| Requirement                                        | Where                                                                     |
-| -------------------------------------------------- | ------------------------------------------------------------------------- |
-| Remote HTTPS Streamable HTTP endpoint              | `POST /mcp`                                                               |
-| OAuth 2.1 with PKCE, DCR and CIMD                  | `internal/oauth`                                                          |
-| `title` on every tool                              | `internal/tools/registry.go`                                              |
-| `readOnlyHint`, `destructiveHint`, `openWorldHint` | `internal/tools/registry.go`, pinned by `TestToolAnnotations`             |
-| Privacy policy, terms, support contact             | `site/src/pages/privacy.astro`, `terms.astro`, `OPERATOR_EMAIL`           |
-| OpenAI domain verification                         | `--openai-apps-challenge`, served at `/.well-known/openai-apps-challenge` |
-| OpenAI plugin package                              | `plugin/openai/`, built by `make plugin-openai`                           |
+| Requirement                                                                                  | Where                                                                                                                          |
+| -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| Remote HTTPS Streamable HTTP endpoint                                                        | `POST /mcp`                                                                                                                    |
+| OAuth 2.1 with PKCE, DCR and CIMD; client auth `none`, or `private_key_jwt` for CIMD clients | `internal/oauth`                                                                                                               |
+| `title` on every tool                                                                        | `internal/tools/registry.go`                                                                                                   |
+| `readOnlyHint`, `destructiveHint`, `openWorldHint`                                           | `internal/tools/registry.go`, pinned by `TestToolAnnotations`                                                                  |
+| Privacy policy, terms, support contact                                                       | `site/src/pages/privacy.astro`, `terms.astro`, `OPERATOR_EMAIL`; the package's `supportURL` is the GitHub issues page          |
+| OpenAI domain verification                                                                   | `--openai-apps-challenge`, served at `/.well-known/openai-apps-challenge`                                                      |
+| OpenAI plugin package                                                                        | `plugin/openai/`, built by `make plugin-openai`, pinned by `TestOpenAIPluginPackage` and `TestOpenAIPluginIconMatchesSiteIcon` |
+
+Each tool's `Access` in `internal/tools/registry.go` sets its hints: read tools set `readOnlyHint: true`; write tools set `readOnlyHint: false`, and those that remove or clear data also set `destructiveHint: true`. Every tool reaches Trakt (`openWorldHint: true`).
 
 ## Blockers before either review can pass
 
 1. **Trakt API use policy.** Confirm that a public, multi-tenant, LLM-driven app is allowed, whether Trakt reviews apps, and its branding rules (spec section 17).
 2. **Reviewer account.** Both vendors need a Trakt account that holds sample data (watchlist, history, ratings) and needs no MFA prompt, SMS code or private network. Create a dedicated one. Enter its credentials only in the portals, never in this repository or the ZIP.
-3. **Demo video.** OpenAI asks for a recording URL that shows the test cases below.
-4. **Identity.** OpenAI requires a verified individual or business identity under the exact name it publishes. The package says `Samuel Berthe`.
-5. **Public hostname.** `trakt-mcp.samber.dev` is a placeholder until confirmed. The OpenAI MCP URL cannot change after submission.
+3. **Icon.** `plugin/openai/assets/icon.png` is a copy of `site/public/web-app-manifest-512x512.png` (the website icon, rendered by `site/scripts/icons.mjs`); copy it again whenever the logo changes, then bump `version`. `TestOpenAIPluginIconMatchesSiteIcon` fails while the two files differ.
+4. **Demo video.** OpenAI asks for a recording URL that shows the test cases below.
+5. **Identity.** OpenAI requires a verified individual or business identity under the exact name it publishes. The package says `Samuel Berthe`.
+6. **Public hostname.** `trakt-mcp.samber.dev` is a placeholder until confirmed. The OpenAI MCP URL cannot change after submission.
+
+## Name and trademark
+
+Both listings are named `Trakt MCP` and say the project is independent. Either review may still flag the name as implying affiliation with Trakt. If so, rename it in `plugin/openai/.agent-plugin/plugin.json` (`displayName`, and bump `version`) and in the Claude portal. Never use the Trakt logo.
 
 ## Claude connector
 
 Portal steps and the answers this project gives:
 
-| Step       | Answer                                                                                      |
-| ---------- | ------------------------------------------------------------------------------------------- |
-| Connection | `https://mcp.trakt-mcp.samber.dev/mcp`, one URL for every user.                             |
-| Tools      | Synced from the server. Every tool carries a title and hints.                               |
-| Listing    | Text below. Documentation URL: `https://trakt-mcp.samber.dev`. Privacy: `/privacy`.         |
-| Use cases  | Reads and writes. Users need a Trakt account; some features need Trakt VIP.                 |
-| Company    | Samuel Berthe, `https://github.com/samber`, contact `hello@samuel-berthe.fr`.               |
-| Auth       | Required. OAuth 2.0, server speaks CIMD and DCR, so no client id is entered in the portal.  |
-| Data       | First-party: the server calls the Trakt API for the signed-in user. No health data. No ads. |
-| Test       | Run the tools in MCP Inspector and as a custom connector in Claude, then tick the box.      |
+| Step       | Answer                                                                                                                                                                                |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Connection | `https://mcp.trakt-mcp.samber.dev/mcp`, one URL for every user.                                                                                                                       |
+| Tools      | Synced from the server. Every tool carries a title and hints.                                                                                                                         |
+| Listing    | Text below. Documentation URL: `https://trakt-mcp.samber.dev`. Privacy: `/privacy`.                                                                                                   |
+| Use cases  | Reads and writes. Users need a Trakt account; some features need Trakt VIP.                                                                                                           |
+| Company    | Samuel Berthe, `https://github.com/samber`, contact `hello@samuel-berthe.fr`.                                                                                                         |
+| Auth       | Required. OAuth 2.0, server speaks CIMD and DCR (client auth `none`, or `private_key_jwt` for CIMD clients), so no client id is entered in the portal. Users then sign in with Trakt. |
+| Data       | First-party: the server calls the Trakt API for the signed-in user. No health data. No ads.                                                                                           |
+| Test       | Run the tools in MCP Inspector and as a custom connector in Claude, then tick the box.                                                                                                |
 
 Listing text (limits: name 100, one-liner 200, description 2,000 characters):
 
@@ -51,6 +67,8 @@ Listing text (limits: name 100, one-liner 200, description 2,000 characters):
 Claude's OAuth callback is `https://claude.ai/api/mcp/auth_callback`. The server accepts any `https` redirect URI from a registered or CIMD client, so nothing to allow-list.
 
 ## OpenAI plugin
+
+Auth mode: CIMD. `plugin/openai/.mcp.json` sets `"client": {"mode": "cimd"}` and `"baseScopes": ["trakt"]`, with no client id and no secret. ChatGPT then uses its stable client id `https://chatgpt.com/oauth/client.json` and authenticates its token requests with `private_key_jwt`. DCR stays enabled (`--enable-dcr`, default `true`): a community report says the plugin portal can reject CIMD-only servers. Ship a package in `cimd` mode only after the server with `private_key_jwt` support is deployed; against an older server, ChatGPT's sign-in may fail.
 
 1. Deploy with `OPENAI_APPS_CHALLENGE` unset. In the portal, create the plugin and copy its domain-verification token.
 2. Set `OPENAI_APPS_CHALLENGE=<token>`, redeploy, and check the body is exactly the token:
@@ -67,9 +85,7 @@ Claude's OAuth callback is `https://claude.ai/api/mcp/auth_callback`. The server
 
 4. Fix validation findings, fill the review details, submit.
 
-Both listings are named `Trakt MCP` and say the project is independent. Either review may still flag the name as implying affiliation with Trakt; rename it in `.agent-plugin/plugin.json` (bump `version`) and in the Claude portal if so. Never use the Trakt logo.
-
-Package rules worth remembering: one remote MCP server, no `headers`, no credentials in the ZIP, no `.app.json`. The ZIP must use the Agent Plugins layout (`.agent-plugin/plugin.json`, `.mcp.json`, `assets/`): the portal rejects a root `plugin.json`. The MCP URL cannot change through the update flow, so the host stays `mcp.trakt-mcp.samber.dev`. A change to the package needs a new `version` in `plugin/openai/.agent-plugin/plugin.json`.
+Package rules worth remembering: one remote MCP server, no `headers`, no credentials in the ZIP, no `.app.json`. The ZIP must use the Agent Plugins layout (`.agent-plugin/plugin.json`, `.mcp.json`, `assets/`): the portal rejects a root `plugin.json`, shows "No MCPs connected" unless the manifest declares `"mcpServers": "./.mcp.json"`, and refuses a `$schema` key in `.mcp.json` ("Extra inputs are not permitted"); `TestOpenAIPluginPackage` checks both. The MCP URL cannot change through the update flow, so the host stays `mcp.trakt-mcp.samber.dev`. A change to the package needs a new `version` in `plugin/openai/.agent-plugin/plugin.json`. A change to a tool name, title or description needs a new package too.
 
 `extensions.com.openai.publication.countries` is `[]`, which OpenAI documents as "no country restriction". Omitting the field does not mean the same: it keeps existing targeting. List uppercase country codes in `extensions.com.openai.publication.countries` of `.agent-plugin/plugin.json` to restrict availability. Projects with EU data residency cannot submit MCP plugins today.
 
@@ -77,13 +93,13 @@ Package rules worth remembering: one remote MCP server, no `headers`, no credent
 
 Five that should work:
 
-| Prompt                                                | Tools                                 | Expected behavior                               |
-| ----------------------------------------------------- | ------------------------------------- | ----------------------------------------------- |
-| What are the trending TV shows this week?             | `list_trending`                       | Returns a short list of trending TV shows.      |
-| Add Dune: Part Two to my watchlist.                   | `search`, `add_to_watchlist`          | Finds the movie, then adds it to the watchlist. |
-| What is the next episode of Severance I should watch? | `search`, `get_show_progress`         | Returns the next unwatched episode.             |
-| Mark Severance season 1 episode 1 as watched.         | `search`, `add_to_history`            | Adds one play to the user's history.            |
-| Rate Arrival 9 out of 10.                             | `search`, `add_ratings`               | Saves the rating.                               |
+| Prompt                                                | Tools                         | Expected behavior                               |
+| ----------------------------------------------------- | ----------------------------- | ----------------------------------------------- |
+| What are the trending TV shows this week?             | `list_trending`               | Returns a short list of trending TV shows.      |
+| Add Dune: Part Two to my watchlist.                   | `search`, `add_to_watchlist`  | Finds the movie, then adds it to the watchlist. |
+| What is the next episode of Severance I should watch? | `search`, `get_show_progress` | Returns the next unwatched episode.             |
+| Mark Severance season 1 episode 1 as watched.         | `search`, `add_to_history`    | Adds one play to the user's history.            |
+| Rate Arrival 9 out of 10.                             | `search`, `add_ratings`       | Saves the rating.                               |
 
 Three that should not trigger the plugin:
 
