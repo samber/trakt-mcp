@@ -22,7 +22,7 @@ The server listens on `127.0.0.1:8080`, stores its database in `./data/trakt-mcp
 
 Plain `http` is accepted only for `localhost` and `127.0.0.1`. Claude and ChatGPT connect from their own cloud, so they cannot reach a server on your laptop: to try them, expose the server through an HTTPS tunnel and use the tunnel URL as `--base-url`, or deploy it on a server with a public HTTPS address.
 
-No prebuilt binary or Docker image is published today: build with `go install` or `make build` (`CGO_ENABLED=0` works).
+No prebuilt binary or Docker image is published today: build with `go install` or `go build ./cmd/trakt-mcp` (`CGO_ENABLED=0` works); `make build` only checks that every package compiles.
 
 ## Commands
 
@@ -48,13 +48,13 @@ Every flag can also be set with an environment variable of the same name, upperc
 
 | Flag                      | Environment variable    | Default                                                 | Purpose                                                                                                                                                                                  |
 | ------------------------- | ----------------------- | ------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `--base-url`              | `BASE_URL`              | required                                                | Public HTTPS URL of the server. Also the OAuth issuer. `http` is accepted only for `localhost` and `127.0.0.1`.                                                                          |
+| `--base-url`              | `BASE_URL`              | required for `serve`                                    | Public HTTPS URL of the server. Also the OAuth issuer. `http` is accepted only for `localhost` and `127.0.0.1`.                                                                          |
 | `--site-url`              | `SITE_URL`              | required for `serve`                                    | Website URL. `GET /` redirects to it with a 302. Must be `https`, or `http` on `localhost`.                                                                                              |
 | `--listen`                | `LISTEN`                | `127.0.0.1:8080`, or `0.0.0.0:$PORT` when `PORT` is set | Listen address.                                                                                                                                                                          |
 | `--db-path`               | `DB_PATH`               | `./data/trakt-mcp.db`                                   | SQLite file. One server instance only; `rekey` and `disconnect` may run beside it. Rollback journal: a network volume works.                                                             |
-| `--trakt-client-id`       | `TRAKT_CLIENT_ID`       | required                                                | Trakt application client id, also sent as the `trakt-api-key` header.                                                                                                                    |
+| `--trakt-client-id`       | `TRAKT_CLIENT_ID`       | required for `serve` and `disconnect`                   | Trakt application client id, also sent as the `trakt-api-key` header.                                                                                                                    |
 | (environment only)        | `TRAKT_CLIENT_SECRET`   | optional                                                | Trakt application client secret. Trakt deprecated it in favor of PKCE, which the server always uses. When unset, no `client_secret` is sent.                                              |
-| (environment only)        | `ENCRYPTION_KEYS`       | required                                                | Comma-separated `keyid:base64` keys from `genkey`. The first one encrypts new data; the others still decrypt.                                                                            |
+| (environment only)        | `ENCRYPTION_KEYS`       | required for `serve`, `rekey` and `disconnect`          | Comma-separated `keyid:base64` keys from `genkey`. The first one encrypts new data; the others still decrypt.                                                                            |
 | `--enable-dcr`            | `ENABLE_DCR`            | `true`                                                  | Keep OAuth Dynamic Client Registration for clients that do not support Client ID Metadata Documents.                                                                                     |
 | `--log-level`             | `LOG_LEVEL`             | `info`                                                  | `debug`, `info`, `warn` or `error`. `debug` writes tool arguments and results, which contain personal data, to the logs.                                                                 |
 | `--metrics`               | `METRICS`               | `false`                                                 | Enable the Prometheus endpoint.                                                                                                                                                          |
@@ -68,7 +68,12 @@ Every flag can also be set with an environment variable of the same name, upperc
 | `--rate-limit-global`     | `RATE_LIMIT_GLOBAL`     | `1200`                                                  | Trakt requests per minute across all users, so the instance stays inside the application's Trakt budget.                                                                                 |
 | `--openai-apps-challenge` | `OPENAI_APPS_CHALLENGE` | none                                                    | OpenAI domain-verification token, served as plain text at `/.well-known/openai-apps-challenge`. Without it, that path answers 404. See [directory submissions](directory-submission.md). |
 
-`serve` requires `--base-url`, `--site-url`, `--db-path`, `--trakt-client-id` and `ENCRYPTION_KEYS`. `rekey` needs only `--db-path` and `ENCRYPTION_KEYS`. `disconnect` also needs the Trakt client id, to revoke the grant at Trakt. `TRAKT_CLIENT_SECRET` is optional for all three.
+Required values per command:
+
+- `serve`: `--base-url`, `--site-url`, `--db-path`, `--trakt-client-id`, `ENCRYPTION_KEYS`.
+- `disconnect`: `--db-path`, `--trakt-client-id`, `ENCRYPTION_KEYS`. The client id revokes the grant at Trakt.
+- `rekey`: `--db-path`, `ENCRYPTION_KEYS`.
+- `TRAKT_CLIENT_SECRET` is optional for all three.
 
 **Name collisions.** The unprefixed names can clash with variables your host or shell already sets. Check these before you deploy: `BASE_URL`, `SITE_URL`, `LISTEN`, `DB_PATH`, `TRAKT_CLIENT_ID`, `TRAKT_CLIENT_SECRET`, `ENCRYPTION_KEYS`, `ENABLE_DCR`, `LOG_LEVEL`, `METRICS`, `METRICS_PATH`, `METRICS_LISTEN`, `METRICS_USER`, `METRICS_PASSWORD`, `METRICS_PASSWORD_FILE`, `RATE_LIMIT_READS`, `RATE_LIMIT_WRITES`, `RATE_LIMIT_GLOBAL`, `OPENAI_APPS_CHALLENGE`, plus `PORT`.
 
