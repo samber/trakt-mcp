@@ -29,7 +29,7 @@
   - `gen/filterspec`: filters Trakt's official OpenAPI file down to `endpoints.txt`, applies overlay patches.
 - `internal/tools`: MCP server and tools. Tool table in `registry.go` (plus `catalog.go`); one file per area.
 - `internal/web`: HTTP mux (MCP, OAuth), `GET /` redirect to `--site-url`, `GET /.well-known/openai-apps-challenge` (only with `--openai-apps-challenge`), metrics basic auth. Renders no page.
-- `plugin/openai/`: ChatGPT/Codex plugin package (`.agent-plugin/plugin.json`, `mcp.json`, icon); `make plugin-openai` zips it into `dist/trakt-openai-plugin.zip`. Submission steps for it and for the Claude connector: `docs/directory-submission.md`.
+- `plugin/openai/`: ChatGPT/Codex plugin package (`.agent-plugin/plugin.json`, `.mcp.json`, icon); `make plugin-openai` zips it into `dist/trakt-openai-plugin.zip`. Submission steps for it and for the Claude connector: `docs/directory-submission.md`.
 - `site/`: Astro website (landing page, privacy policy, terms) for the hosted instance; own gates and rules in `site/CLAUDE.md`.
 
 ## Gates
