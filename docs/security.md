@@ -31,7 +31,7 @@ Each instance is its own OAuth 2.1 authorization server toward MCP clients, buil
 ## Trakt sign-in
 
 - The server signs users in with Trakt using PKCE with S256. Trakt has no granular scopes: a connected user grants full access to their account.
-- A sign-in that fails after Trakt's code exchange (profile lookup, or saving the user or their Trakt token) revokes the new Trakt grant, so no unused grant stays live at Trakt.
+- A sign-in that fails after Trakt's code exchange (profile lookup, or saving the user or their Trakt token) tries to revoke the new Trakt grant. If Trakt refuses or does not answer within 10 seconds, the server logs a warning and the grant stays until the user removes the application at Trakt.
 - Trakt tokens are encrypted with AES-256-GCM, bound to the user they belong to. Keys rotate with `genkey` and `rekey`. The server never forwards an assistant's token to Trakt.
 - Trakt refresh tokens are single-use. Refresh runs under a per-user lock and stores the new pair before releasing it, so concurrent calls never burn the grant.
 - Users inactive for 180 days are purged daily: their rows are deleted first, tokens issued to assistants included, then the Trakt grant is revoked. A user who used the server or reconnected in the meantime is kept.
