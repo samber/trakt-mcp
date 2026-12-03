@@ -886,6 +886,27 @@ func TestRejectedCurrentTokenForcesRefresh(t *testing.T) {
 	}
 }
 
+// TestForceRefreshFailureDropsRejectedToken: Trakt rejected the current,
+// unexpired access token and the grant is revoked, so the forced refresh
+// fails. The rejected token must not be handed out again.
+func TestForceRefreshFailureDropsRejectedToken(t *testing.T) {
+	t.Parallel()
+
+	env := newUpEnv(t, false)
+	env.fake.setToken(func(w http.ResponseWriter, _ map[string]string) {
+		writeOAuthError(w, http.StatusUnauthorized, oauthErrInvalidGrant)
+	})
+
+	src := env.source(t)
+	if _, err := src.Rejected(context.Background(), upOldAccess); !errors.Is(err, ErrUpstreamAuth) {
+		t.Fatalf("Rejected err = %v, want ErrUpstreamAuth", err)
+	}
+
+	if tok, err := src.AccessToken(context.Background()); !errors.Is(err, ErrUpstreamAuth) {
+		t.Errorf("AccessToken = %q, %v; want ErrUpstreamAuth", tok, err)
+	}
+}
+
 func TestAuthCodeURLHasS256Challenge(t *testing.T) {
 	t.Parallel()
 
