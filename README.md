@@ -179,7 +179,7 @@ On Team and Enterprise plans, an owner may have to add the connector first.
 
 Available plans change often: check OpenAI's documentation before you start.
 
-**One reconnect after the sign-in change.** The first release built on the shared authorization server changes how the server signs you in, and signs every assistant out once. When your assistant asks, connect again: approve the consent page, then Trakt's page if it appears. The connector stays as it is: nothing to remove or re-add.
+**One reconnect after the sign-in change.** The first build with migration `003_mcpauth_switch.sql` moves the server to the shared authorization server. It changes how the server signs you in, and signs every assistant out once. When your assistant asks, connect again: approve the consent page, then Trakt's page if it appears. The connector stays as it is: nothing to remove or re-add.
 
 ### 2. Example prompts
 
