@@ -20,6 +20,7 @@
   - `jwks.go`: SSRF-guarded, cached fetcher of the key sets that verify `private_key_jwt` assertions; fosite's default fetcher is never used.
   - `flow.go` `checkAuthorizeShape`: refuses a repeated or oversized authorization parameter before anything is stored.
   - `provider.go` `providerClient` delegates the `fosite.OpenIDConnectClient` methods; without that fosite refuses `private_key_jwt`.
+- `internal/mcpauth`: shared OAuth authorization server package, copied byte-identical (import prefix aside) from google-contacts-mcp. Not yet wired. Reference: `internal/mcpauth/README.md`.
 - `internal/obs`: Prometheus metrics (namespace `trakt_mcp`), per-call tool logging.
 - `internal/store`: SQLite store, embedded migrations (`migrations/*.sql`), fosite storage, replay table for client assertions (`jti`), users and encrypted Trakt tokens. `Open` refuses, before migrating, a database recording a migration this binary does not embed (`ErrUnknownMigration`); such a file is never deleted.
 - `internal/trakt`: hand-written wrapper.
@@ -58,6 +59,11 @@ Other `make` targets: `build`, `coverage` (writes `cover.out`, `cover.html`), `b
 - `.github/workflows/security.yml`: push to `main`, PRs, weekly cron, manual; Bearer, CodeQL, two Trivy jobs. `govulncheck` job commented out.
 - `.github/workflows/release.yml`: manual dispatch with a `semver` input (owner only); runs `make test`, tags, creates a GitHub release. Publishes no binary and no Docker image.
 - `.github/workflows/dependabot-automerge.yaml`: auto-merge (squash) of Dependabot `github_actions` PRs only.
+
+## Shared package rule
+
+- `internal/mcpauth` is a copy of google-contacts-mcp's canonical package. Never edit it here: `TestTreeMatchesSource` fails on a local edit.
+- Change it in google-contacts-mcp, then redo the copy with the procedure in that repo's `CLAUDE.md`, section "Shared package rule".
 
 ## Domain jargon
 
