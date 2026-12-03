@@ -172,8 +172,9 @@ func authConfig(cfg config.Config, kr *crypto.Keyring, log *slog.Logger, metrics
 }
 
 // appDeps is what newApp wires together. auth is complete (issuer, callback,
-// secret...); trakt names the Trakt client and its endpoints, and gets its
-// redirect URL from auth.
+// secret...); trakt names the Trakt client and its endpoints. newApp sets 4
+// of trakt's fields itself: RedirectURL (auth's issuer and callback path),
+// UserAgent, HTTP (the metrics transport) and Logger (log).
 type appDeps struct {
 	cfg       config.Config
 	auth      mcpauth.Config

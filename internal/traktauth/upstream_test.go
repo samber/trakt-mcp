@@ -112,8 +112,13 @@ func newEnv(t *testing.T) *env {
 
 	up.UsePages(pages)
 
-	browser := srv.Client()
-	browser.CheckRedirect = func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }
+	// The browser has its own client: a CheckRedirect set on srv.Client(),
+	// which the Trakt client shares, would also stop the API client's
+	// redirects.
+	browser := &http.Client{
+		Transport:     srv.Client().Transport,
+		CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },
+	}
 
 	return &env{t: t, trakt: fake, cfg: cfg, traktUp: traktUp, st: st, up: up, logs: logs, browser: browser}
 }
@@ -142,11 +147,31 @@ func openAuthStore(t *testing.T) *mcpauth.Store {
 	return mcpauth.OpenStore(db, nil)
 }
 
+// recorder is an httptest.ResponseRecorder that also records WriteHeader
+// calls: its Code reads 200 both when nothing was written and after an
+// explicit WriteHeader(200).
+type recorder struct {
+	*httptest.ResponseRecorder
+	// headerWrites lists the statuses passed to WriteHeader, in order.
+	headerWrites []int
+}
+
+func (r *recorder) WriteHeader(code int) {
+	r.headerWrites = append(r.headerWrites, code)
+	r.ResponseRecorder.WriteHeader(code)
+}
+
+// wroteNothing reports a response untouched: no WriteHeader, no header, no
+// body.
+func (r *recorder) wroteNothing() bool {
+	return len(r.headerWrites) == 0 && len(r.Header()) == 0 && r.Body.Len() == 0
+}
+
 // attempt is one Finish call and what it left.
 type attempt struct {
 	res mcpauth.FinishResult
 	err error
-	rec *httptest.ResponseRecorder
+	rec *recorder
 	// secrets are the sign-in's Trakt code and PKCE verifier: neither may
 	// reach the logs or the page.
 	secrets []string
@@ -207,7 +232,7 @@ func (e *env) callback(authURL *url.URL) *http.Request {
 func (e *env) finish(up *traktauth.Upstream, p *mcpauth.Pending, cb *http.Request, secrets ...string) attempt {
 	e.t.Helper()
 
-	rec := httptest.NewRecorder()
+	rec := &recorder{ResponseRecorder: httptest.NewRecorder()}
 	res, err := up.Finish(rec, cb, p)
 
 	return attempt{res: res, err: err, rec: rec, secrets: append(secrets, cb.URL.Query().Get("code"))}
@@ -394,8 +419,8 @@ func TestFinish_StoresUserAndTraktGrant(t *testing.T) {
 	}
 
 	// The server writes the redirect with its code: Finish writes nothing.
-	if a.rec.Code != http.StatusOK || a.rec.Body.Len() != 0 {
-		t.Errorf("Finish wrote %d %q", a.rec.Code, a.rec.Body)
+	if !a.rec.wroteNothing() {
+		t.Errorf("Finish wrote statuses %v, header %v, body %q", a.rec.headerWrites, a.rec.Header(), a.rec.Body)
 	}
 
 	u := e.user()
@@ -522,8 +547,9 @@ func TestFinish_NoPagesWritesNothing(t *testing.T) {
 	e.trakt.FailExchange(http.StatusUnauthorized)
 
 	a := e.signInWith(bare)
-	if a.err == nil || a.rec.Code != http.StatusOK || a.rec.Body.Len() != 0 || len(a.rec.Header()) != 0 {
-		t.Errorf("Finish = %v, wrote %d %v %q; want an error and nothing written", a.err, a.rec.Code, a.rec.Header(), a.rec.Body)
+	if a.err == nil || !a.rec.wroteNothing() {
+		t.Errorf("Finish = %v, wrote statuses %v, header %v, body %q; want an error and nothing written",
+			a.err, a.rec.headerWrites, a.rec.Header(), a.rec.Body)
 	}
 
 	e.wantNoUser()

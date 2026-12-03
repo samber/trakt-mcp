@@ -75,7 +75,7 @@ func NewMetrics(reg prometheus.Registerer) *Metrics {
 		toolCalls: prometheus.NewCounterVec(prometheus.CounterOpts{
 			Namespace: namespace,
 			Name:      "tool_calls_total",
-			Help:      "MCP tool calls by tool and status (ok, error, rate_limited, canceled).",
+			Help:      "MCP tool calls by tool and status (ok, error, rate_limited, canceled, invalid_input).",
 		}, []string{labelTool, labelStatus}),
 		toolDuration: prometheus.NewHistogramVec(prometheus.HistogramOpts{
 			Namespace: namespace,
