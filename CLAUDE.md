@@ -29,7 +29,7 @@
   - `gen/filterspec`: filters Trakt's official OpenAPI file down to `endpoints.txt`, applies overlay patches.
 - `internal/tools`: MCP server and tools. Tool table in `registry.go` (plus `catalog.go`); one file per area.
 - `internal/web`: HTTP mux (MCP, OAuth), `GET /` redirect to `--site-url`, `GET /.well-known/openai-apps-challenge` (only with `--openai-apps-challenge`), metrics basic auth. Renders no page.
-- `plugin/openai/`: ChatGPT/Codex plugin package (`.agent-plugin/plugin.json`, `mcp.json`, icon); `make plugin-openai` zips it into `dist/trakt-openai-plugin.zip`. Submission steps for it and for the Claude connector: `docs/directory-submission.md`.
+- `plugin/openai/`: ChatGPT/Codex plugin package (`.agent-plugin/plugin.json`, `.mcp.json`, icon); `make plugin-openai` zips it into `dist/trakt-openai-plugin.zip`. `internal/tools/plugin_test.go` checks that the manifest names `.mcp.json`, that `.mcp.json` holds only `mcpServers` (`TestOpenAIPluginPackage`) and that the icon is a copy of `site/public/web-app-manifest-512x512.png` (`TestOpenAIPluginIconMatchesSiteIcon`). Submission steps for it and for the Claude connector: `docs/directory-submission.md`.
 - `site/`: Astro website (landing page, privacy policy, terms) for the hosted instance; own gates and rules in `site/CLAUDE.md`.
 
 ## Gates
@@ -54,7 +54,7 @@ Other `make` targets: `build`, `coverage` (writes `cover.out`, `cover.html`), `b
 
 - `.github/workflows/test.yml`: push to `main` and PRs; matrix Go `go.mod` + `stable`; checks the generated Trakt client offline (`go generate` + `git diff`), then `make build`, `make test`, `make coverage`, Codecov upload.
 - `.github/workflows/spec-drift.yml`: weekly cron + manual; reruns `make generate` against Trakt's live OpenAPI file, fails on diff. Never on PRs.
-- `.github/workflows/lint.yml`: push to `main`, PRs, weekly cron, manual; `golangci-lint-action` with `.golangci.yml`.
+- `.github/workflows/lint.yml`: push to `main`, PRs, weekly cron, manual; `golangci-lint-action` with `.golangci.yml` on Go `stable`. Linter version not pinned.
 - `.github/workflows/security.yml`: push to `main`, PRs, weekly cron, manual; Bearer, CodeQL, two Trivy jobs. `govulncheck` job commented out.
 - `.github/workflows/release.yml`: manual dispatch with a `semver` input (owner only); runs `make test`, tags, creates a GitHub release. Publishes no binary and no Docker image.
 - `.github/workflows/dependabot-automerge.yaml`: auto-merge (squash) of Dependabot `github_actions` PRs only.
