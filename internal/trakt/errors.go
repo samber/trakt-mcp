@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"io"
+	"log/slog"
 	"math"
 	"net/http"
 	"strconv"
@@ -30,6 +31,12 @@ const (
 	// revokedMessage is the fixed text for a token Trakt still refuses after a
 	// refresh; it tells the user the one action that helps.
 	revokedMessage = "Trakt access was revoked; reconnect this connector"
+
+	// Log keys of ErrorAttr: the attribute, then the fields of a *Error in it.
+	logKeyError  = "error"
+	logKeyStatus = "status"
+	logKeyKind   = "kind"
+	logKeyCause  = "cause"
 )
 
 // ErrUpstreamAuth means Trakt rejected the user's token even after one
@@ -134,6 +141,24 @@ func (e *Error) Error() string {
 // Unwrap exposes ErrUpstreamAuth, context.Canceled or the network cause.
 func (e *Error) Unwrap() error {
 	return e.cause
+}
+
+// ErrorAttr is the log attribute of a failed Trakt call, under "error". A
+// *Error, found anywhere in err's chain, is logged by status, kind and cause
+// only: its Message can quote Trakt's error_description, which is response
+// body text. Any other error is logged as it is.
+func ErrorAttr(err error) slog.Attr {
+	te, ok := errors.AsType[*Error](err)
+	if !ok {
+		return slog.Any(logKeyError, err)
+	}
+
+	attrs := []any{slog.Int(logKeyStatus, te.Status), slog.String(logKeyKind, te.Kind.String())}
+	if te.cause != nil {
+		attrs = append(attrs, slog.Any(logKeyCause, te.cause))
+	}
+
+	return slog.Group(logKeyError, attrs...)
 }
 
 // kindForStatus maps a non-2xx HTTP status to a Kind.

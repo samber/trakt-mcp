@@ -1,13 +1,16 @@
 package jobs
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
+	"log/slog"
 	"net/http"
 	"net/http/httptest"
 	"path/filepath"
 	"slices"
+	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -408,5 +411,59 @@ func TestCleanup_DeletesExpiredAuthRows(t *testing.T) {
 
 	if n, err := f.auth.DeleteExpired(ctx, later()); err != nil || n != 0 {
 		t.Errorf("rows left after cleanup = %d, err %v; want 0", n, err)
+	}
+}
+
+// logBuffer is a bytes.Buffer safe for concurrent writes: the default logger
+// is shared with the package's other tests.
+type logBuffer struct {
+	mu  sync.Mutex
+	buf bytes.Buffer
+}
+
+func (b *logBuffer) Write(p []byte) (int, error) {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+
+	return b.buf.Write(p)
+}
+
+func (b *logBuffer) String() string {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+
+	return b.buf.String()
+}
+
+// TestPurgeUser_RevokeFailureLogsStatusAndKind: a revoke Trakt refuses after
+// the purge is logged with Trakt's status and the error's kind as
+// attributes, never with the token.
+func TestPurgeUser_RevokeFailureLogsStatusAndKind(t *testing.T) {
+	t.Parallel()
+
+	f := newFixture(t, newFakeRevoke(t, http.StatusServiceUnavailable))
+
+	// purgeUser logs through the default logger. Other tests of the package
+	// may write to the buffer meanwhile; the checks below look for this
+	// user's line only.
+	var logs logBuffer
+
+	prev := slog.Default()
+
+	slog.SetDefault(slog.New(slog.NewJSONHandler(&logs, nil)))
+	t.Cleanup(func() { slog.SetDefault(prev) })
+
+	purgeUser(context.Background(), f.st, f.up, f.withToken.ID, time.Now().Add(time.Hour))
+
+	var line string
+
+	for l := range strings.Lines(logs.String()) {
+		if strings.Contains(l, "jobs: trakt revoke failed after deleting the user") && strings.Contains(l, f.withToken.ID) {
+			line = l
+		}
+	}
+
+	if !strings.Contains(line, `"error":{"status":503,"kind":"server"}`) || strings.Contains(line, "refresh-a") {
+		t.Errorf("revoke warning = %q, want error status 503 and kind server, without the token", line)
 	}
 }

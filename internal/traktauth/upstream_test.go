@@ -714,11 +714,12 @@ func TestFinish_RevokeFailureKeepsPage(t *testing.T) {
 	e.wantRefused(e.signIn(), http.StatusBadGateway, titleTraktFailed, msgTraktFailed)
 	e.wantRevoked()
 
-	// The warning names Trakt's status; wantRefused checked it holds no token.
+	// The warning carries Trakt's status and the error's kind as attributes;
+	// wantRefused checked that it holds no token.
 	for _, r := range e.logs.Records() {
 		if r.Level == slog.LevelWarn && r.Message == logRevokeFailed {
-			if !strings.Contains(r.Attrs["error"], strconv.Itoa(http.StatusServiceUnavailable)) {
-				t.Errorf("revoke warning %v lacks Trakt's status", r.Attrs)
+			if r.Attrs["error.status"] != strconv.Itoa(http.StatusServiceUnavailable) || r.Attrs["error.kind"] != trakt.KindServer.String() {
+				t.Errorf("revoke warning %v, want error.status 503 and error.kind %s", r.Attrs, trakt.KindServer)
 			}
 
 			return

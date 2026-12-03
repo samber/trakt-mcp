@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/samber/trakt-mcp/internal/store"
+	"github.com/samber/trakt-mcp/internal/trakt"
 )
 
 const (
@@ -172,7 +173,7 @@ func purgeUser(ctx context.Context, st *store.Store, rv Revoker, userID string, 
 
 	if err := rv.Revoke(ctx, refresh); err != nil {
 		slog.WarnContext(ctx, "jobs: trakt revoke failed after deleting the user",
-			slog.String("user_id", userID), slog.Any("error", err))
+			slog.String("user_id", userID), trakt.ErrorAttr(err))
 	}
 }
 

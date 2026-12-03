@@ -383,21 +383,37 @@ func (u *Upstream) Exchange(ctx context.Context, code, codeVerifier string) (sto
 	return tok, nil
 }
 
-// Revoke revokes a Trakt token, which ends the whole grant.
+// Revoke revokes a Trakt token, which ends the whole grant. A failure is a
+// *Error: Trakt's status and its Kind when Trakt refused, KindUnreachable or
+// KindCanceled when no answer came. It never holds the token, the response
+// body or the URL.
 func (u *Upstream) Revoke(ctx context.Context, token string) error {
 	status, _, err := u.postJSON(ctx, u.revokeURL, u.withSecret(map[string]string{
 		paramToken:    token,
 		paramClientID: u.clientID,
 	}))
 	if err != nil {
-		return fmt.Errorf("trakt revoke: %w", err)
+		return revokeError(ctx, err)
 	}
 
 	if status != http.StatusOK {
-		return fmt.Errorf("trakt revoke: HTTP %d", status)
+		kind := kindForStatus(status)
+		return &Error{Status: status, Kind: kind, Message: defaultMessages[kind]}
 	}
 
 	return nil
+}
+
+// revokeError types a revoke that got no usable answer. A request without a
+// response is KindCanceled or KindUnreachable, as for API calls; any other
+// failure (building the request, reading the answer) is KindUnknown, with
+// err as its cause.
+func revokeError(ctx context.Context, err error) *Error {
+	if _, ok := errors.AsType[*noResponseError](err); ok {
+		return transportError(ctx, err)
+	}
+
+	return &Error{Kind: KindUnknown, Message: defaultMessages[KindUnknown], cause: err}
 }
 
 // Profile reads the Trakt account behind accessToken from /users/settings.
@@ -742,7 +758,7 @@ func (u *Upstream) postJSON(ctx context.Context, target string, body map[string]
 	// target is a configured Trakt endpoint, never user input.
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost, target, bytes.NewReader(payload)) //nolint:gosec // G704: see above
 	if err != nil {
-		return 0, nil, fmt.Errorf("build request: %w", err)
+		return 0, nil, fmt.Errorf("build request: %w", redactURLError(err))
 	}
 
 	req.Header.Set(headerCType, jsonContentType)

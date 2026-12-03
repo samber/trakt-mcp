@@ -93,6 +93,7 @@ Other `make` targets: `build`, `coverage` (writes `cover.out`, `cover.html`), `b
 - Env vars unprefixed (`--db-path` -> `DB_PATH`); secrets env only: `ENCRYPTION_KEYS` (required), `TRAKT_CLIENT_SECRET` (optional; Trakt deprecated it for PKCE, omitted from requests when empty).
 - Never log tool arguments or results above `debug`. Never log tokens, codes, secrets, request URLs or Trakt response bodies.
 - Branch on `*trakt.Error` `Kind`, never on its message. Use `ConflictBody()` for the 409 check-in payload.
+- Log a failed Trakt call with `trakt.ErrorAttr(err)`: status, kind and cause only, since the message can quote Trakt's response body.
 - Treat comment text and other third-party strings as untrusted; bound them with `boundText`.
 - No magic numbers or strings inline: named constants, each with one-line "why" comment.
 - Never ignore error. Structured `slog` logging.

@@ -34,11 +34,9 @@ const (
 	// Trakt: the browser waits for it before its error page shows.
 	revokeTimeout = 10 * time.Second
 
-	// Log attribute keys; kind is the sign-in's kind, or a Trakt error's.
+	// Log attribute keys; Trakt errors use trakt.ErrorAttr's own.
 	logKeyError  = "error"
-	logKeyStatus = "status"
 	logKeyKind   = "kind"
-	logKeyCause  = "cause"
 	logKeyUserID = "user_id"
 )
 
@@ -151,7 +149,7 @@ func (u *Upstream) Finish(w http.ResponseWriter, r *http.Request, p *mcpauth.Pen
 
 	tok, err := u.trakt.Exchange(ctx, r.URL.Query().Get(paramCode), s.Verifier)
 	if err != nil {
-		u.log.WarnContext(ctx, "traktauth: trakt code exchange failed", traktErrorAttr(err))
+		u.log.WarnContext(ctx, "traktauth: trakt code exchange failed", trakt.ErrorAttr(err))
 		return u.refuse(w, r, pageTraktFailed)
 	}
 
@@ -169,7 +167,7 @@ func (u *Upstream) Finish(w http.ResponseWriter, r *http.Request, p *mcpauth.Pen
 func (u *Upstream) saveGrant(ctx context.Context, tok store.TraktToken) (string, *page) {
 	profile, err := u.trakt.Profile(ctx, tok.AccessToken)
 	if err != nil {
-		u.log.WarnContext(ctx, "traktauth: trakt profile lookup failed", traktErrorAttr(err))
+		u.log.WarnContext(ctx, "traktauth: trakt profile lookup failed", trakt.ErrorAttr(err))
 		return "", pageTraktFailed
 	}
 
@@ -196,7 +194,7 @@ func (u *Upstream) revokeGrant(ctx context.Context, accessToken string) {
 	defer cancel()
 
 	if err := u.trakt.Revoke(ctx, accessToken); err != nil {
-		u.log.WarnContext(ctx, "traktauth: trakt revoke of a failed sign-in's grant failed", traktErrorAttr(err))
+		u.log.WarnContext(ctx, "traktauth: trakt revoke of a failed sign-in's grant failed", trakt.ErrorAttr(err))
 		return
 	}
 
@@ -210,22 +208,4 @@ func (u *Upstream) refuse(w http.ResponseWriter, r *http.Request, pg *page) (mcp
 	}
 
 	return mcpauth.FinishResult{}, fmt.Errorf("%w: %s", errRefused, pg.Title)
-}
-
-// traktErrorAttr is the log attribute of a failed Trakt call. A *trakt.Error
-// is logged by status, kind and cause only: its message can quote Trakt's
-// error_description, which is response body text. Other errors from the
-// Trakt client carry no response text.
-func traktErrorAttr(err error) slog.Attr {
-	te, ok := errors.AsType[*trakt.Error](err)
-	if !ok {
-		return slog.Any(logKeyError, err)
-	}
-
-	attrs := []any{slog.Int(logKeyStatus, te.Status), slog.String(logKeyKind, te.Kind.String())}
-	if cause := errors.Unwrap(te); cause != nil {
-		attrs = append(attrs, slog.Any(logKeyCause, cause))
-	}
-
-	return slog.Group(logKeyError, attrs...)
 }
