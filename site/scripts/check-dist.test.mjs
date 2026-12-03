@@ -12,6 +12,7 @@ import { fileURLToPath } from 'node:url';
 const SCRIPT = fileURLToPath(new URL('./check-dist.mjs', import.meta.url));
 const DIST = fileURLToPath(new URL('../dist/', import.meta.url));
 const GO_TOOLS_DIR = fileURLToPath(new URL('../../internal/tools/', import.meta.url));
+const { SITE_URL, TOOLS } = await import('../src/data/site.ts');
 
 assert.ok(existsSync(DIST), 'dist/ is missing: run `npm run build` before these tests');
 
@@ -114,3 +115,19 @@ test('the gate fails on a page that claims no analytics or no cookies', () => {
   assert.equal(result.status, 1, 'the gate passed');
   assert.match(result.stderr, /privacy\.html: claims the site sets no cookies or runs no analytics/);
 });
+
+// Plain-text files for assistants: llms-full.txt exists, holds every tool, and llms.txt and every page link it.
+const LLMS_CASES = [
+  ['a missing llms-full.txt', { 'llms-full.txt': null }, /llms-full\.txt is missing/],
+  ['llms-full.txt without a tool', { 'llms-full.txt': (txt) => txt.replaceAll(`\`${TOOLS[0].name}\``, '') }, new RegExp(`llms-full\\.txt does not mention ${TOOLS[0].name}`)],
+  ['llms.txt without its link to llms-full.txt', { 'llms.txt': (txt) => txt.replaceAll(`${SITE_URL}/llms-full.txt`, '') }, /llms\.txt does not link .*\/llms-full\.txt/],
+  ['a page without its alternate link to llms-full.txt', { 'terms.html': (html) => html.replace(/<link rel="alternate" type="text\/plain" href="\/llms-full\.txt"[^>]*>/, '') }, /terms\.html: no alternate link to \/llms-full\.txt/],
+];
+
+for (const [name, pages, expected] of LLMS_CASES) {
+  test(`the gate fails on ${name}`, () => {
+    const result = runGate({ pages });
+    assert.equal(result.status, 1, `${name}: the gate passed`);
+    assert.match(result.stderr, expected);
+  });
+}

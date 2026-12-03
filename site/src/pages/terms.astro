@@ -6,13 +6,11 @@ import {
   NOT_AFFILIATED,
   OPERATOR_EMAIL,
   OPERATOR_NAME,
+  READS_PER_MINUTE,
   TRAKT_CONNECTED_APPS_URL,
+  WRITES_PER_MINUTE,
 } from '../data/site';
 
-// Limits of the hosted instance. They must equal RATE_LIMIT_READS and RATE_LIMIT_WRITES on the
-// deployed server; these are the server defaults.
-const READS_PER_MINUTE = 120;
-const WRITES_PER_MINUTE = 30;
 // Owner: these terms are a plain-language draft written from how the service behaves.
 // They are not legal advice. Have a lawyer read them if you want certainty.
 // (A JS comment: an HTML comment would be published in the page.)

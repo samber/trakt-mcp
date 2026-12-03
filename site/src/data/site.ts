@@ -39,6 +39,13 @@ export const TRAKT_PRIVACY_URL = 'https://trakt.tv/privacy';
 /** Days of inactivity after which the server purges an account. Matches `inactivityWindow` in internal/jobs. */
 export const INACTIVITY_DAYS = 180;
 
+/**
+ * Per-user limits of the hosted instance, shown on /terms and in llms-full.txt. They must equal
+ * RATE_LIMIT_READS and RATE_LIMIT_WRITES on the deployed server; these are the server defaults.
+ */
+export const READS_PER_MINUTE = 120;
+export const WRITES_PER_MINUTE = 30;
+
 /** Public contact address for privacy and terms questions. */
 export const OPERATOR_EMAIL = 'hello@samuel-berthe.fr';
 
