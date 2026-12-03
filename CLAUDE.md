@@ -17,7 +17,7 @@
   - Daily purge of users inactive 180 days: delete rows first (`mcpauth` rows in the same transaction), then revoke at Trakt; guarded against reconnects.
   - `mcpauth` purge of clients unused 180 days or never used after 24 h.
 - `internal/limits`: per-user read/write token buckets (burst = per-minute count), global Trakt budget bucket, per-user write lock.
-- `internal/mcpauth`: shared OAuth authorization server package: metadata, CIMD, DCR, consent, upstream callback, token, revoke, bearer verifier. Reference: `internal/mcpauth/README.md`.
+- `internal/mcpauth`: shared OAuth authorization server package: metadata, CIMD, DCR, consent, upstream callback, token, revoke, bearer verifier, per-user client list and revoke for app dashboards (`UserClients`, `RevokeUserClient`). Reference: `internal/mcpauth/README.md`.
   - Copied byte-identical (import prefix aside) from google-contacts-mcp. `SOURCE` records the tree hash; `TestTreeMatchesSource` fails on a local edit.
 - `internal/obs`: Prometheus metrics (namespace `trakt_mcp`), per-call tool logging. `Metrics.Auth()` maps `mcpauth.Metrics`; every metric and label value is listed in `docs/self-hosting.md`.
 - `internal/store`: SQLite store, embedded migrations (`migrations/*.sql`), users and encrypted Trakt tokens. `AuthStore` opens the `mcpauth` store on the same database.
