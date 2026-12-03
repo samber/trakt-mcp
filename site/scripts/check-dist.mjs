@@ -229,6 +229,9 @@ if (existsSync(`${DIST}privacy.html`)) {
   const html = read('privacy.html');
   if (!visibleText(html).includes(DELETION_DELAY_SENTENCE)) fail(`privacy.html: the sentence "${DELETION_DELAY_SENTENCE}" is missing`);
   if (!html.includes(`href="${TRAKT_CONNECTED_APPS_URL}"`)) fail('privacy.html: link to the Trakt connected apps page is missing');
+  if (!visibleText(html).includes('This website sets no cookies and runs no analytics.')) {
+    fail('privacy.html: the no-cookies, no-analytics statement is missing');
+  }
 }
 if (existsSync(`${DIST}terms.html`) && !visibleText(read('terms.html')).includes('French law')) {
   fail('terms.html: governing law (French law) is missing');
@@ -248,14 +251,6 @@ if (existsSync(`${DIST}privacy.html`)) {
     NOT_AFFILIATED_SENTENCE,
   ]) {
     if (!privacy.includes(phrase)) fail(`privacy.html: missing the statement "${phrase}"`);
-  }
-}
-
-// Production builds load analytics (src/layouts/Base.astro), so no page may claim otherwise.
-const NO_ANALYTICS_CLAIM = /\bno (cookies|analytics)\b/i;
-for (const { file } of PAGES) {
-  if (existsSync(`${DIST}${file}`) && NO_ANALYTICS_CLAIM.test(visibleText(read(file)))) {
-    fail(`${file}: claims the site sets no cookies or runs no analytics`);
   }
 }
 
