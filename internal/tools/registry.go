@@ -236,6 +236,9 @@ func handle[In, Out any](deps Deps, spec Spec, h func(context.Context, *trakt.Us
 
 		markHandlerRan(ctx)
 
+		ctx, cancel := callContext(ctx)
+		defer cancel()
+
 		start := time.Now()
 		ctx, traktStatus := obs.WithCallRecorder(ctx)
 		userID, _ := mcpauth.UserID(ctx)

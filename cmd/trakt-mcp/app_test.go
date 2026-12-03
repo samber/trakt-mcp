@@ -66,7 +66,8 @@ type testApp struct {
 	outer *http.ServeMux
 	// app serves every path but the fake Trakt's.
 	app atomic.Pointer[http.Handler]
-	// endStreams is the built app's: it ends the long-lived MCP streams.
+	// endStreams closes the built app's tools.Deps.Draining: it ends the
+	// long-lived MCP streams.
 	endStreams func()
 }
 
@@ -106,6 +107,9 @@ func newTestApp(t *testing.T, opts mcpauth.Config) *testApp {
 		log = slog.New(slog.DiscardHandler)
 	}
 
+	draining, endStreams := newDraining()
+	a.endStreams = endStreams
+
 	built, err := newApp(appDeps{
 		cfg: config.Config{
 			BaseURL: base, SiteURL: site, TraktClientID: trakttest.ClientID, TraktClientSecret: trakttest.ClientSecret,
@@ -118,13 +122,13 @@ func newTestApp(t *testing.T, opts mcpauth.Config) *testApp {
 		trakt:     a.trakt.Config(""),
 		log:       log,
 		metrics:   obs.NewMetrics(prometheus.NewRegistry()),
+		draining:  draining,
 	})
 	if err != nil {
 		t.Fatalf("newApp: %v", err)
 	}
 
 	a.app.Store(&built.handler)
-	a.endStreams = built.endStreams
 
 	return a
 }
@@ -320,10 +324,17 @@ func (b bearer) RoundTrip(r *http.Request) (*http.Response, error) {
 func callTool(t *testing.T, a *testApp, token, name string) error {
 	t.Helper()
 
+	return callToolAt(t, a.srv.URL+"/mcp", token, name)
+}
+
+// callToolAt is callTool against the MCP endpoint at endpoint.
+func callToolAt(t *testing.T, endpoint, token, name string) error {
+	t.Helper()
+
 	client := mcp.NewClient(&mcp.Implementation{Name: "test-client", Version: "1"}, nil)
 
 	cs, err := client.Connect(t.Context(), &mcp.StreamableClientTransport{
-		Endpoint: a.srv.URL + "/mcp", HTTPClient: &http.Client{Transport: bearer{token: token}},
+		Endpoint: endpoint, HTTPClient: &http.Client{Transport: bearer{token: token}},
 		MaxRetries: -1, DisableStandaloneSSE: true,
 	}, nil)
 	if err != nil {
