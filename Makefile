@@ -1,5 +1,3 @@
-MODULES=$(shell go list -m)
-
 # Trakt's official OpenAPI document. Only the filtered subset is committed.
 SPEC_URL := https://developer.trakt.tv/openapi.json
 # Download timeout in seconds: the spec is about 2 MB.
@@ -19,8 +17,6 @@ generate:
 	@if [ ! -f "$(SPEC_IN)" ]; then $(MAKE) spec-fetch SPEC_OUT="$(SPEC_IN)"; fi
 	go run ./internal/trakt/gen/filterspec -spec "$(SPEC_IN)" -endpoints internal/trakt/endpoints.txt -out internal/trakt/openapi.filtered.json
 	go generate ./internal/trakt/api
-
-.PHONY: spec-fetch generate
 
 # VERSION is stamped into the binary as main.version. Outside a git checkout
 # it is empty, and the binary falls back to the version Go embeds.
@@ -42,11 +38,6 @@ test:
 watch-test:
 	reflex -t 50ms -s -- sh -c 'gotest -race -v ./...'
 
-bench:
-	go test -benchmem -count 3 -bench ${MODULES} ./...
-watch-bench:
-	reflex -t 50ms -s -- sh -c 'go test -benchmem -count 3 -bench ${MODULES} ./...'
-
 coverage:
 	go test -v -coverprofile=cover.out -covermode=atomic ./...
 	go tool cover -html=cover.out -o cover.html
@@ -56,7 +47,7 @@ tools:
 	go install github.com/rakyll/gotest@latest
 	go install github.com/psampaz/go-mod-outdated@latest
 	go install github.com/jondot/goweight@latest
-	go install github.com/golangci/golangci-lint/cmd/golangci-lint@latest
+	go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@latest
 	go get -t -u golang.org/x/tools/cmd/cover
 	go install github.com/sonatype-nexus-community/nancy@latest
 	go install golang.org/x/perf/cmd/benchstat@latest
@@ -64,9 +55,9 @@ tools:
 	go mod tidy
 
 lint:
-	golangci-lint run --timeout 5m --max-same-issues 50 ./...
+	golangci-lint run --timeout 60s --max-same-issues 50 ./...
 lint-fix:
-	golangci-lint run --timeout 5m --max-same-issues 50 --fix ./...
+	golangci-lint run --timeout 60s --max-same-issues 50 --fix ./...
 
 audit:
 	go list -json -m all | nancy sleuth

@@ -55,13 +55,13 @@ go generate ./internal/trakt/api && git diff --exit-code internal/trakt   # gene
 - Run `make plugin-openai` whenever anything in `plugin/openai/` changes, or a tool name, title or description changes. Bump `version` in `plugin/openai/.agent-plugin/plugin.json` first: OpenAI rejects a changed package with an old version.
 - Change the tool count in one test only (`TestRegistryHas79Tools`, renamed with the count); keep README, plugin and site lists in sync.
 
-Other `make` targets: `build` (compiles every package, then writes `bin/trakt-mcp` stamped with `git describe`; `VERSION=` overrides), `coverage` (writes `cover.out`, `cover.html`), `bench`, `watch-test`, `watch-bench`, `tools`, `lint-fix`, `audit`, `outdated`, `weight`. `generate`, `spec-fetch` and `plugin-openai` are described above.
+Other `make` targets: `build` (compiles every package, then writes `bin/trakt-mcp` stamped with `git describe`; `VERSION=` overrides), `coverage` (writes `cover.out`, `cover.html`), `watch-test`, `tools` (golangci-lint v2 among them), `lint-fix`, `audit`, `outdated`, `weight`. `generate`, `spec-fetch` and `plugin-openai` are described above.
 
 ## CI and automation
 
 - `.github/workflows/test.yml`: push to `main` and PRs; matrix Go `go.mod` + `stable`; checks the generated Trakt client offline (`go generate` + `git diff`), then `make build`, `make test`, `make coverage`, Codecov upload.
 - `.github/workflows/spec-drift.yml`: weekly cron + manual; reruns `make generate` against Trakt's live OpenAPI file, fails on diff. Never on PRs.
-- `.github/workflows/lint.yml`: push to `main`, PRs, weekly cron, manual; `golangci-lint-action` with `.golangci.yml` on Go `stable`. Linter version not pinned.
+- `.github/workflows/lint.yml`: push to `main`, PRs, weekly cron, manual; `golangci-lint-action` with `.golangci.yml` on Go `stable`, 120 s timeout (`make lint`: 60 s). Linter version not pinned.
 - `.github/workflows/security.yml`: push to `main`, PRs, weekly cron, manual; Bearer, CodeQL, two Trivy jobs. `govulncheck` job commented out.
 - `.github/workflows/release.yml`: manual dispatch with a `semver` input (owner only); runs `make test`, tags, creates a GitHub release. Publishes no binary and no Docker image.
 - `.github/workflows/dependabot-automerge.yaml`: auto-merge (squash) of Dependabot `github_actions` PRs only.
