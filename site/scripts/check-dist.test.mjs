@@ -107,3 +107,10 @@ for (const [name, pages, expected] of OG_CASES) {
     assert.match(result.stderr, expected);
   });
 }
+
+// Production builds load analytics, so no page may claim the site runs none or sets no cookies.
+test('the gate fails on a page that claims no analytics or no cookies', () => {
+  const result = runGate({ pages: { 'privacy.html': (html) => html.replace('</main>', '<p>This website sets no cookies and runs no analytics.</p></main>') } });
+  assert.equal(result.status, 1, 'the gate passed');
+  assert.match(result.stderr, /privacy\.html: claims the site sets no cookies or runs no analytics/);
+});
