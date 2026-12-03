@@ -15,7 +15,7 @@ import (
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
 	"github.com/samber/trakt-mcp/internal/limits"
-	"github.com/samber/trakt-mcp/internal/oauth"
+	"github.com/samber/trakt-mcp/internal/mcpauth"
 	"github.com/samber/trakt-mcp/internal/obs"
 	"github.com/samber/trakt-mcp/internal/trakt"
 )
@@ -83,10 +83,11 @@ type Deps struct {
 	Trakt   TraktClients
 	Store   UserToucher
 	Limiter *limits.Limiter
-	// Verifier checks bearer tokens; (*oauth.Server).Verifier() in production.
+	// Verifier checks bearer tokens; (*mcpauth.Server).Verifier() in
+	// production, whose user id mcpauth.UserID reads in each call.
 	Verifier auth.TokenVerifier
 	// ResourceMetadataURL goes into the WWW-Authenticate header of 401
-	// answers; (*oauth.Server).ResourceMetadataURL() in production.
+	// answers; (*mcpauth.Server).ResourceMetadataURL() in production.
 	ResourceMetadataURL string
 	// Version is the server version advertised to clients.
 	Version string
@@ -212,7 +213,7 @@ func (s *Server) recordRejectedInput(next mcp.MethodHandler) mcp.MethodHandler {
 		call, isCall := req.(*mcp.CallToolRequest)
 
 		if isResult && isCall && result.IsError && call.Params != nil && s.registered(call.Params.Name) {
-			userID, _ := oauth.UserID(ctx)
+			userID, _ := mcpauth.UserID(ctx)
 			s.deps.finishCall(ctx, callRecord{
 				tool:     call.Params.Name,
 				userID:   userID,
@@ -238,8 +239,9 @@ func (s *Server) Specs() []Spec {
 	return append([]Spec(nil), s.specs...)
 }
 
-// NewHandler returns the POST /mcp handler: bearer check, then a stateless
-// Streamable HTTP handler sharing one server across requests.
+// NewHandler returns the /mcp handler: bearer check, then a stateless
+// Streamable HTTP handler sharing one server across requests, which serves
+// POST only.
 func NewHandler(deps Deps) http.Handler {
 	return newHandler(deps, catalog)
 }
