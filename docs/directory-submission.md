@@ -47,16 +47,16 @@ Both listings are named `Trakt MCP` and say the project is independent. Either r
 
 Portal steps and the answers this project gives:
 
-| Step       | Answer                                                                                                                                                                                |
-| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Connection | `https://mcp.trakt-mcp.samber.dev/mcp`, one URL for every user.                                                                                                                       |
-| Tools      | Synced from the server. Every tool carries a title and hints.                                                                                                                         |
-| Listing    | Text below. Documentation URL: `https://trakt-mcp.samber.dev`. Privacy: `/privacy`.                                                                                                   |
-| Use cases  | Reads and writes. Users need a Trakt account; some features need Trakt VIP.                                                                                                           |
-| Company    | Samuel Berthe, `https://github.com/samber`, contact `hello@samuel-berthe.fr`.                                                                                                         |
-| Auth       | Required. OAuth 2.0, server speaks CIMD and DCR (client auth `none`, or `private_key_jwt` for CIMD clients), so no client id is entered in the portal. Users then sign in with Trakt. |
-| Data       | First-party: the server calls the Trakt API for the signed-in user. No health data. No ads.                                                                                           |
-| Test       | Run the tools in MCP Inspector and as a custom connector in Claude, then tick the box.                                                                                                |
+| Step       | Answer                                                                                                                                                              |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Connection | `https://mcp.trakt-mcp.samber.dev/mcp`, one URL for every user.                                                                                                     |
+| Tools      | Synced from the server. Every tool carries a title and hints.                                                                                                       |
+| Listing    | Text below. Documentation URL: `https://trakt-mcp.samber.dev`. Privacy: `/privacy`.                                                                                 |
+| Use cases  | Reads and writes. Users need a Trakt account; some features need Trakt VIP.                                                                                         |
+| Company    | Samuel Berthe, `https://github.com/samber`, contact `hello@samuel-berthe.fr`.                                                                                       |
+| Auth       | Required. OAuth 2.0, server speaks CIMD and DCR (client auth `none` or `private_key_jwt`), so no client id is entered in the portal. Users then sign in with Trakt. |
+| Data       | First-party: the server calls the Trakt API for the signed-in user. No health data. No ads.                                                                         |
+| Test       | Run the tools in MCP Inspector and as a custom connector in Claude, then tick the box.                                                                              |
 
 Listing text (limits: name 100, one-liner 200, description 2,000 characters):
 
