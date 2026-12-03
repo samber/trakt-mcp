@@ -6,6 +6,7 @@
 package traktauth
 
 import (
+	"context"
 	"embed"
 	"encoding/json"
 	"errors"
@@ -13,6 +14,7 @@ import (
 	"io/fs"
 	"log/slog"
 	"net/http"
+	"time"
 
 	"github.com/samber/trakt-mcp/internal/mcpauth"
 	"github.com/samber/trakt-mcp/internal/store"
@@ -27,6 +29,10 @@ const (
 	pageError = "trakt_error.html"
 	// templatesDir holds the adapter's pages, one *.html file each.
 	templatesDir = "templates"
+
+	// revokeTimeout bounds the revoke of the grant a failed sign-in leaves at
+	// Trakt: the browser waits for it before its error page shows.
+	revokeTimeout = 10 * time.Second
 
 	// Log attribute keys; kind is the sign-in's kind, or a Trakt error's.
 	logKeyError  = "error"
@@ -132,7 +138,8 @@ func (u *Upstream) Start(w http.ResponseWriter, r *http.Request, p *mcpauth.Pend
 
 // Finish implements mcpauth.Upstream: it ends Trakt's sign-in and stores the
 // user and their Trakt grant. A refused sign-in gets the adapter's page and
-// stores nothing.
+// stores no Trakt token. One refused after the code exchange also revokes the
+// grant the exchange created, so it does not stay live at Trakt.
 func (u *Upstream) Finish(w http.ResponseWriter, r *http.Request, p *mcpauth.Pending) (mcpauth.FinishResult, error) {
 	ctx := r.Context()
 
@@ -148,24 +155,52 @@ func (u *Upstream) Finish(w http.ResponseWriter, r *http.Request, p *mcpauth.Pen
 		return u.refuse(w, r, pageTraktFailed)
 	}
 
+	userID, pg := u.saveGrant(ctx, tok)
+	if pg != nil {
+		u.revokeGrant(ctx, tok.AccessToken)
+		return u.refuse(w, r, pg)
+	}
+
+	return mcpauth.FinishResult{UserID: userID}, nil
+}
+
+// saveGrant reads the profile behind tok and stores the user and tok. It
+// returns the user id, or the page of the step that failed, logged.
+func (u *Upstream) saveGrant(ctx context.Context, tok store.TraktToken) (string, *page) {
 	profile, err := u.trakt.Profile(ctx, tok.AccessToken)
 	if err != nil {
 		u.log.WarnContext(ctx, "traktauth: trakt profile lookup failed", traktErrorAttr(err))
-		return u.refuse(w, r, pageTraktFailed)
+		return "", pageTraktFailed
 	}
 
 	user, err := u.st.UpsertUser(ctx, profile.TraktID, profile.Slug)
 	if err != nil {
 		u.log.ErrorContext(ctx, "traktauth: upsert user", slog.Any(logKeyError, err))
-		return u.refuse(w, r, pageInternal)
+		return "", pageInternal
 	}
 	// A new consent always replaces the stored grant (spec §7).
 	if err := u.st.SaveTraktToken(ctx, user.ID, tok); err != nil {
 		u.log.ErrorContext(ctx, "traktauth: save trakt token", slog.String(logKeyUserID, user.ID), slog.Any(logKeyError, err))
-		return u.refuse(w, r, pageInternal)
+		return "", pageInternal
 	}
 
-	return mcpauth.FinishResult{UserID: user.ID}, nil
+	return user.ID, nil
+}
+
+// revokeGrant revokes, at Trakt, the grant of a sign-in that failed after the
+// code exchange. It runs detached from the request, so a browser that leaves
+// does not cancel it, and within revokeTimeout. A failure is only logged: the
+// user can still remove the application at Trakt.
+func (u *Upstream) revokeGrant(ctx context.Context, accessToken string) {
+	ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), revokeTimeout)
+	defer cancel()
+
+	if err := u.trakt.Revoke(ctx, accessToken); err != nil {
+		u.log.WarnContext(ctx, "traktauth: trakt revoke of a failed sign-in's grant failed", traktErrorAttr(err))
+		return
+	}
+
+	u.log.InfoContext(ctx, "traktauth: revoked a failed sign-in's grant at trakt")
 }
 
 // refuse ends the sign-in with pg, when a renderer is set.

@@ -1,6 +1,7 @@
 package traktauth_test
 
 import (
+	"context"
 	"crypto/sha256"
 	"database/sql"
 	"encoding/base64"
@@ -11,6 +12,7 @@ import (
 	"net/http/httptest"
 	"net/url"
 	"path/filepath"
+	"slices"
 	"strconv"
 	"strings"
 	"testing"
@@ -44,6 +46,15 @@ const (
 	msgTraktFailed   = "Trakt did not complete the sign-in. Start again from your assistant."
 	titleInternal    = "Something went wrong"
 	msgInternal      = "The server could not complete the sign-in. Start again from your assistant."
+
+	// logRevoked and logRevokeFailed report the revoke after a failed sign-in.
+	logRevoked      = "traktauth: revoked a failed sign-in's grant at trakt"
+	logRevokeFailed = "traktauth: trakt revoke of a failed sign-in's grant failed"
+	// pathSettings is the Trakt API path of the profile lookup.
+	pathSettings = "/users/settings"
+	// rawDSN opens a second connection on the store's file while the store
+	// holds its own.
+	rawDSN = "?_pragma=busy_timeout(5000)"
 )
 
 // env is the adapter wired to a fake Trakt, a temporary store and a real
@@ -58,6 +69,10 @@ type env struct {
 	logs    *conformance.LogRecorder
 	// browser follows no redirect: each step reads the Location it gets.
 	browser *http.Client
+	// mux serves the fake at "/"; a test may route one path elsewhere.
+	mux *http.ServeMux
+	// dbPath is the store's SQLite file.
+	dbPath string
 }
 
 func newEnv(t *testing.T) *env {
@@ -73,7 +88,9 @@ func newEnv(t *testing.T) *env {
 		t.Fatalf("ParseKeyring: %v", err)
 	}
 
-	st, err := store.Open(t.Context(), filepath.Join(t.TempDir(), "db.sqlite"), kr)
+	dbPath := filepath.Join(t.TempDir(), "db.sqlite")
+
+	st, err := store.Open(t.Context(), dbPath, kr)
 	if err != nil {
 		t.Fatalf("store.Open: %v", err)
 	}
@@ -120,7 +137,10 @@ func newEnv(t *testing.T) *env {
 		CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },
 	}
 
-	return &env{t: t, trakt: fake, cfg: cfg, traktUp: traktUp, st: st, up: up, logs: logs, browser: browser}
+	return &env{
+		t: t, trakt: fake, cfg: cfg, traktUp: traktUp, st: st, up: up, logs: logs, browser: browser,
+		mux: mux, dbPath: dbPath,
+	}
 }
 
 // openAuthStore opens the mcpauth server's own store on a temporary
@@ -339,6 +359,15 @@ func (e *env) wantSecretsKept(a attempt) {
 func (e *env) wantRefused(a attempt, status int, title, message string) {
 	e.t.Helper()
 
+	e.wantRefusedPage(a, status, title, message)
+	e.wantNoUser()
+}
+
+// wantRefusedPage checks a sign-in refused with a page of status showing
+// title and message, that kept every secret.
+func (e *env) wantRefusedPage(a attempt, status int, title, message string) {
+	e.t.Helper()
+
 	if a.err == nil {
 		e.t.Fatal("Finish accepted the sign-in")
 	}
@@ -357,8 +386,16 @@ func (e *env) wantRefused(a attempt, status int, title, message string) {
 		}
 	}
 
-	e.wantNoUser()
 	e.wantSecretsKept(a)
+}
+
+// wantRevoked checks the tokens revoked at the fake Trakt, in order.
+func (e *env) wantRevoked(want ...string) {
+	e.t.Helper()
+
+	if got := e.trakt.Revoked(); !slices.Equal(got, want) {
+		e.t.Errorf("revoked at Trakt = %v, want %v", got, want)
+	}
 }
 
 // wantLog checks that a record at level carries message.
@@ -438,6 +475,7 @@ func TestFinish_StoresUserAndTraktGrant(t *testing.T) {
 
 	e.wantTraktGrant(u.ID)
 	e.wantSecretsKept(a)
+	e.wantRevoked()
 }
 
 // TestFinish_SlugChangeKeepsUser: an account renamed on Trakt since its last
@@ -474,7 +512,7 @@ func TestFinish_SlugChangeKeepsUser(t *testing.T) {
 
 // TestFinish_ExchangeFailureShowsPage: Trakt's token endpoint refusing the
 // code (expired, replayed) or failing ends in the failed-sign-in page, with
-// no user stored and the code kept out of the logs.
+// no user stored, the code kept out of the logs and nothing to revoke.
 func TestFinish_ExchangeFailureShowsPage(t *testing.T) {
 	t.Parallel()
 
@@ -487,12 +525,14 @@ func TestFinish_ExchangeFailureShowsPage(t *testing.T) {
 
 			e.wantRefused(e.signIn(), http.StatusBadGateway, titleTraktFailed, msgTraktFailed)
 			e.wantLog(slog.LevelWarn, "traktauth: trakt code exchange failed")
+			e.wantRevoked()
 		})
 	}
 }
 
 // TestFinish_ProfileFailureShowsPage: a users/settings failure, or a profile
-// without a slug, ends in the failed-sign-in page with no user stored.
+// without a slug, ends in the failed-sign-in page with no user stored, and
+// revokes the grant the exchange created.
 func TestFinish_ProfileFailureShowsPage(t *testing.T) {
 	t.Parallel()
 
@@ -511,6 +551,8 @@ func TestFinish_ProfileFailureShowsPage(t *testing.T) {
 
 			e.wantRefused(e.signIn(), http.StatusBadGateway, titleTraktFailed, msgTraktFailed)
 			e.wantLog(slog.LevelWarn, "traktauth: trakt profile lookup failed")
+			e.wantRevoked(trakttest.AccessToken)
+			e.wantLog(slog.LevelInfo, logRevoked)
 		})
 	}
 }
@@ -554,4 +596,118 @@ func TestFinish_NoPagesWritesNothing(t *testing.T) {
 
 	e.wantNoUser()
 	e.wantSecretsKept(a)
+}
+
+// TestFinish_StoreFailureRevokesGrant: a store failure after the exchange,
+// saving the user or the Trakt token, ends in the internal error page and
+// revokes the grant the exchange created.
+func TestFinish_StoreFailureRevokesGrant(t *testing.T) {
+	t.Parallel()
+
+	cases := map[string]struct {
+		breakStore func(e *env)
+		log        string
+	}{
+		"user save": {
+			breakStore: func(e *env) {
+				if err := e.st.Close(); err != nil {
+					e.t.Fatalf("store.Close: %v", err)
+				}
+			},
+			log: "traktauth: upsert user",
+		},
+		"token save": {
+			breakStore: func(e *env) {
+				e.execRaw(`CREATE TRIGGER refuse_token_save BEFORE INSERT ON trakt_tokens
+					BEGIN SELECT RAISE(ABORT, 'token save refused'); END`)
+			},
+			log: "traktauth: save trakt token",
+		},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			e := newEnv(t)
+			tc.breakStore(e)
+
+			e.wantRefusedPage(e.signIn(), http.StatusInternalServerError, titleInternal, msgInternal)
+			e.wantLog(slog.LevelError, tc.log)
+			e.wantRevoked(trakttest.AccessToken)
+		})
+	}
+}
+
+// TestFinish_RevokeFailureKeepsPage: a revoke Trakt refuses after a failed
+// sign-in is logged at warn without the token, and the page stays the one
+// the sign-in's own failure chose.
+func TestFinish_RevokeFailureKeepsPage(t *testing.T) {
+	t.Parallel()
+
+	e := newEnv(t)
+	e.trakt.FailProfile(http.StatusInternalServerError)
+	e.trakt.FailRevoke(http.StatusServiceUnavailable)
+
+	e.wantRefused(e.signIn(), http.StatusBadGateway, titleTraktFailed, msgTraktFailed)
+	e.wantRevoked()
+
+	// The warning names Trakt's status; wantRefused checked it holds no token.
+	for _, r := range e.logs.Records() {
+		if r.Level == slog.LevelWarn && r.Message == logRevokeFailed {
+			if !strings.Contains(r.Attrs["error"], strconv.Itoa(http.StatusServiceUnavailable)) {
+				t.Errorf("revoke warning %v lacks Trakt's status", r.Attrs)
+			}
+
+			return
+		}
+	}
+
+	t.Errorf("no warning %q in %+v", logRevokeFailed, e.logs.Records())
+}
+
+// TestFinish_RevokeOutlivesRequest: a browser that leaves after the exchange
+// cancels the request, and with it the profile lookup; the revoke still runs
+// and reaches Trakt.
+func TestFinish_RevokeOutlivesRequest(t *testing.T) {
+	t.Parallel()
+
+	e := newEnv(t)
+	p, authURL := e.start(e.up, testPendingID)
+	ctx, cancel := context.WithCancel(t.Context())
+
+	t.Cleanup(cancel)
+
+	// The profile lookup cancels the callback request, as a closed browser
+	// would, and answers once the client has given up.
+	e.mux.HandleFunc("GET "+pathSettings, func(w http.ResponseWriter, r *http.Request) {
+		cancel()
+		<-r.Context().Done()
+		w.WriteHeader(http.StatusServiceUnavailable)
+	})
+
+	cb := e.callback(authURL).WithContext(ctx)
+
+	e.wantRefused(e.finish(e.up, p, cb, verifierOf(t, p)), http.StatusBadGateway, titleTraktFailed, msgTraktFailed)
+	e.wantRevoked(trakttest.AccessToken)
+}
+
+// execRaw runs query on the store's file through a connection of its own.
+func (e *env) execRaw(query string) {
+	e.t.Helper()
+
+	db, err := sql.Open("sqlite", e.dbPath+rawDSN)
+	if err != nil {
+		e.t.Fatalf("open store file: %v", err)
+	}
+
+	defer func() {
+		if err := db.Close(); err != nil {
+			e.t.Errorf("close store file: %v", err)
+		}
+	}()
+
+	if _, err := db.ExecContext(e.t.Context(), query); err != nil {
+		e.t.Fatalf("exec on store file: %v", err)
+	}
 }

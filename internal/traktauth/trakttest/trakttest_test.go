@@ -143,8 +143,8 @@ func TestDenyNext(t *testing.T) {
 }
 
 // TestRevoke: the revoke endpoint records the tokens a known client revokes,
-// in order, and refuses an unknown client or a missing token without
-// recording anything. Revoked returns a copy.
+// in order, and refuses an unknown client, a missing token or a revoke
+// failed by FailRevoke without recording anything. Revoked returns a copy.
 func TestRevoke(t *testing.T) {
 	t.Parallel()
 
@@ -164,6 +164,15 @@ func TestRevoke(t *testing.T) {
 			t.Errorf("%s: status = %d, want 401", name, status)
 		}
 	}
+
+	fake.FailRevoke(http.StatusServiceUnavailable)
+
+	failing := map[string]string{fieldClientID: trakttest.ClientID, fieldToken: firstToken}
+	if status := revoke(t, fake, client, failing); status != http.StatusServiceUnavailable {
+		t.Errorf("FailRevoke: status = %d, want 503", status)
+	}
+
+	fake.FailRevoke(0)
 
 	if got := fake.Revoked(); len(got) != 0 {
 		t.Fatalf("Revoked after refused calls = %v, want none", got)

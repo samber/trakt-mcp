@@ -83,9 +83,10 @@ type Fake struct {
 	mu sync.Mutex
 	// traktID and slug are the account behind every access token.
 	traktID, slug string
-	// exchangeStatus and profileStatus, when non-zero, make the token
-	// endpoint and users/settings fail with that status.
-	exchangeStatus, profileStatus int
+	// exchangeStatus, profileStatus and revokeStatus, when non-zero, make the
+	// token endpoint, users/settings and the revoke endpoint fail with that
+	// status.
+	exchangeStatus, profileStatus, revokeStatus int
 	// denyNext makes the next authorization request end in access_denied.
 	denyNext bool
 	codes    map[string]grant
@@ -139,6 +140,15 @@ func (f *Fake) FailProfile(status int) {
 	defer f.mu.Unlock()
 
 	f.profileStatus = status
+}
+
+// FailRevoke makes the revoke endpoint answer status from now on, recording
+// nothing; 0 restores it.
+func (f *Fake) FailRevoke(status int) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+
+	f.revokeStatus = status
 }
 
 // DenyNext makes the next authorization request end as a user refusing the
@@ -251,7 +261,9 @@ func (f *Fake) serveToken(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
-// serveRevoke records the token a known client revokes.
+// serveRevoke records the token a known client revokes. A failure set by
+// FailRevoke quotes the token in its error description, so a test sees
+// whether response bodies reach logs.
 func (f *Fake) serveRevoke(w http.ResponseWriter, r *http.Request) {
 	body, ok := f.decodeBody(w, r)
 	if !ok {
@@ -263,11 +275,25 @@ func (f *Fake) serveRevoke(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	f.mu.Lock()
-	f.revoked = append(f.revoked, body["token"])
-	f.mu.Unlock()
+	if failure := f.recordRevoke(body["token"]); failure != 0 {
+		f.writeOAuthError(w, failure, oauthErrorFor(failure), "token "+body["token"]+" refused")
+		return
+	}
 
 	f.writeJSON(w, http.StatusOK, map[string]any{})
+}
+
+// recordRevoke records token as revoked, unless FailRevoke set a failure:
+// it returns that status, or 0 once recorded.
+func (f *Fake) recordRevoke(token string) int {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+
+	if f.revokeStatus == 0 {
+		f.revoked = append(f.revoked, token)
+	}
+
+	return f.revokeStatus
 }
 
 // serveSettings answers the account behind AccessToken. A failure set by
