@@ -18,15 +18,15 @@ The Trakt application's redirect URI is `https://mcp.trakt-mcp.samber.dev/oauth/
 
 ## What the repository already provides
 
-| Requirement                                                                                  | Where                                                                                                                          |
-| -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| Remote HTTPS Streamable HTTP endpoint                                                        | `POST /mcp`                                                                                                                    |
-| OAuth 2.1 with PKCE, DCR and CIMD; client auth `none`, or `private_key_jwt` for CIMD clients | `internal/oauth`                                                                                                               |
-| `title` on every tool                                                                        | `internal/tools/registry.go`                                                                                                   |
-| `readOnlyHint`, `destructiveHint`, `openWorldHint`                                           | `internal/tools/registry.go`, pinned by `TestToolAnnotations`                                                                  |
-| Privacy policy, terms, support contact                                                       | `site/src/pages/privacy.astro`, `terms.astro`, `OPERATOR_EMAIL`; the package's `supportURL` is the GitHub issues page          |
-| OpenAI domain verification                                                                   | `--openai-apps-challenge`, served at `/.well-known/openai-apps-challenge`                                                      |
-| OpenAI plugin package                                                                        | `plugin/openai/`, built by `make plugin-openai`, pinned by `TestOpenAIPluginPackage` and `TestOpenAIPluginIconMatchesSiteIcon` |
+| Requirement                                                                | Where                                                                                                                          |
+| -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| Remote HTTPS Streamable HTTP endpoint                                      | `POST /mcp`                                                                                                                    |
+| OAuth 2.1 with PKCE, DCR and CIMD; client auth `none` or `private_key_jwt` | `internal/mcpauth` (shared package, see its README), Trakt sign-in in `internal/traktauth`                                     |
+| `title` on every tool                                                      | `internal/tools/registry.go`                                                                                                   |
+| `readOnlyHint`, `destructiveHint`, `openWorldHint`                         | `internal/tools/registry.go`, pinned by `TestToolAnnotations`                                                                  |
+| Privacy policy, terms, support contact                                     | `site/src/pages/privacy.astro`, `terms.astro`, `OPERATOR_EMAIL`; the package's `supportURL` is the GitHub issues page          |
+| OpenAI domain verification                                                 | `--openai-apps-challenge`, served at `/.well-known/openai-apps-challenge`                                                      |
+| OpenAI plugin package                                                      | `plugin/openai/`, built by `make plugin-openai`, pinned by `TestOpenAIPluginPackage` and `TestOpenAIPluginIconMatchesSiteIcon` |
 
 Each tool's `Access` in `internal/tools/registry.go` sets its hints: read tools set `readOnlyHint: true`; write tools set `readOnlyHint: false`, and those that remove or clear data also set `destructiveHint: true`. Every tool reaches Trakt (`openWorldHint: true`).
 
@@ -47,16 +47,16 @@ Both listings are named `Trakt MCP` and say the project is independent. Either r
 
 Portal steps and the answers this project gives:
 
-| Step       | Answer                                                                                                                                                                                |
-| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Connection | `https://mcp.trakt-mcp.samber.dev/mcp`, one URL for every user.                                                                                                                       |
-| Tools      | Synced from the server. Every tool carries a title and hints.                                                                                                                         |
-| Listing    | Text below. Documentation URL: `https://trakt-mcp.samber.dev`. Privacy: `/privacy`.                                                                                                   |
-| Use cases  | Reads and writes. Users need a Trakt account; some features need Trakt VIP.                                                                                                           |
-| Company    | Samuel Berthe, `https://github.com/samber`, contact `hello@samuel-berthe.fr`.                                                                                                         |
-| Auth       | Required. OAuth 2.0, server speaks CIMD and DCR (client auth `none`, or `private_key_jwt` for CIMD clients), so no client id is entered in the portal. Users then sign in with Trakt. |
-| Data       | First-party: the server calls the Trakt API for the signed-in user. No health data. No ads.                                                                                           |
-| Test       | Run the tools in MCP Inspector and as a custom connector in Claude, then tick the box.                                                                                                |
+| Step       | Answer                                                                                                                                                              |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Connection | `https://mcp.trakt-mcp.samber.dev/mcp`, one URL for every user.                                                                                                     |
+| Tools      | Synced from the server. Every tool carries a title and hints.                                                                                                       |
+| Listing    | Text below. Documentation URL: `https://trakt-mcp.samber.dev`. Privacy: `/privacy`.                                                                                 |
+| Use cases  | Reads and writes. Users need a Trakt account; some features need Trakt VIP.                                                                                         |
+| Company    | Samuel Berthe, `https://github.com/samber`, contact `hello@samuel-berthe.fr`.                                                                                       |
+| Auth       | Required. OAuth 2.0, server speaks CIMD and DCR (client auth `none` or `private_key_jwt`), so no client id is entered in the portal. Users then sign in with Trakt. |
+| Data       | First-party: the server calls the Trakt API for the signed-in user. No health data. No ads.                                                                         |
+| Test       | Run the tools in MCP Inspector and as a custom connector in Claude, then tick the box.                                                                              |
 
 Listing text (limits: name 100, one-liner 200, description 2,000 characters):
 

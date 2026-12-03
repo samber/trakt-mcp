@@ -14,7 +14,6 @@ import (
 
 	"github.com/samber/trakt-mcp/internal/config"
 	"github.com/samber/trakt-mcp/internal/crypto"
-	"github.com/samber/trakt-mcp/internal/oauth"
 )
 
 // serveWait bounds startup and shutdown in the serve test.
@@ -249,11 +248,11 @@ func TestServeWiresTraktUpstream(t *testing.T) {
 
 	// The Trakt callback is mounted: without a pending flow it answers an
 	// error page, never the mux's 404.
-	resp := httpGet(t, base+oauth.CallbackPath)
+	resp := httpGet(t, base+traktCallbackPath)
 	closeBody(t, resp)
 
 	if resp.StatusCode == http.StatusNotFound {
-		t.Errorf("GET %s: status 404, want the OAuth callback handler", oauth.CallbackPath)
+		t.Errorf("GET %s: status 404, want the OAuth callback handler", traktCallbackPath)
 	}
 
 	if err := stop(); err != nil {

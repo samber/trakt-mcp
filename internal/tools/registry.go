@@ -19,7 +19,7 @@ import (
 	"github.com/google/jsonschema-go/jsonschema"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
-	"github.com/samber/trakt-mcp/internal/oauth"
+	"github.com/samber/trakt-mcp/internal/mcpauth"
 	"github.com/samber/trakt-mcp/internal/obs"
 	"github.com/samber/trakt-mcp/internal/trakt"
 )
@@ -238,7 +238,7 @@ func handle[In, Out any](deps Deps, spec Spec, h func(context.Context, *trakt.Us
 
 		start := time.Now()
 		ctx, traktStatus := obs.WithCallRecorder(ctx)
-		userID, _ := oauth.UserID(ctx)
+		userID, _ := mcpauth.UserID(ctx)
 		res, out, err = runTool(ctx, deps, userID, spec.Access, h, in)
 		deps.finishCall(ctx, callRecord{
 			tool:        spec.Name,

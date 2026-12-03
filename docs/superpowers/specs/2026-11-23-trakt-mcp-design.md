@@ -141,7 +141,7 @@ The scope is `trakt`; the upstream step is the Trakt authorization-code exchange
 - Trakt access and refresh tokens are encrypted with AES-256-GCM, additional data = our user id. `ENCRYPTION_KEYS` is a comma-separated `keyid:base64(32 bytes)` list; the first is active for new writes. `rekey` re-encrypts every row. Rotation: add the new key, restart, run `rekey`, remove the old key.
 - **Single-use refresh.** The per-user token source serializes refresh through a per-user lock held across read, call and write. The new token pair is written to SQLite before the lock is released. A failed refresh never discards the stored refresh token, unless Trakt answers `invalid_grant`. Concurrent tool calls share one refresh.- A Trakt 401 drops the cached access token and forces one refresh; if that works the call is retried once, and a second 401 returns "Trakt access was revoked; reconnect this connector". `invalid_grant` on refresh means the user revoked the application at Trakt: delete all rows for that user (which also kills our tokens) and return the same tool error. The client's next MCP request then gets 401 `invalid_token` and restarts the OAuth flow.
 - One Trakt grant per user, shared by all of that user's MCP clients. Each new consent replaces the stored Trakt tokens.
-- `POST /oauth/revoke` from a client revokes only our tokens for that client, never at Trakt. Only `disconnect` (CLI) and the 180-day purge revoke at Trakt (`POST /oauth/revoke`).
+- `POST /oauth/revoke` from a client revokes only our tokens for that client, never at Trakt. Only `disconnect` (CLI), the 180-day purge and a sign-in that fails after the code exchange (its new grant) revoke at Trakt (`POST /oauth/revoke`).
 - Per-user write lock: Trakt mutations of one user run sequentially.
 
 ## 8. Tools
@@ -304,3 +304,9 @@ The unprefixed names (`BASE_URL`, `LISTEN`, `LOG_LEVEL`, `METRICS`) can collide 
 - Smart-list `list_id` grammar: the tool accepts a bounded slug or a numeric id, so a real smart-list slug containing `_` or `.` may be rejected before any Trakt call. Unverified live.
 - Confirm the public hostname.
 - Test whether ChatGPT scheduled tasks can call developer-mode apps.
+- Revoke scope at Trakt, unverified live. A sign-in that fails after the code exchange tries to revoke its new access token (section 7), and an existing user's stored grant must survive that. Check with a test Trakt account:
+  1. Consent twice to the same application.
+  2. Compare the 2 access tokens: a new consent must return a new pair.
+  3. Revoke the second access token with `POST /oauth/revoke`.
+  4. Call `/users/settings` with the first access token, then refresh with the first refresh token. Both must succeed.
+- Whether `POST /oauth/revoke` accepts a refresh token. `disconnect` and the 180-day purge send the stored refresh token, while Trakt's documentation describes the `token` field as an access token. Unverified live.

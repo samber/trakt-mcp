@@ -16,19 +16,37 @@ import (
 	"github.com/prometheus/client_golang/prometheus/collectors"
 	"github.com/prometheus/client_golang/prometheus/promhttp"
 
+	"github.com/samber/trakt-mcp/internal/brand"
 	"github.com/samber/trakt-mcp/internal/config"
 	"github.com/samber/trakt-mcp/internal/crypto"
 	"github.com/samber/trakt-mcp/internal/jobs"
 	"github.com/samber/trakt-mcp/internal/limits"
-	"github.com/samber/trakt-mcp/internal/oauth"
+	"github.com/samber/trakt-mcp/internal/mcpauth"
 	"github.com/samber/trakt-mcp/internal/obs"
 	"github.com/samber/trakt-mcp/internal/store"
 	"github.com/samber/trakt-mcp/internal/tools"
 	"github.com/samber/trakt-mcp/internal/trakt"
+	"github.com/samber/trakt-mcp/internal/traktauth"
 	"github.com/samber/trakt-mcp/internal/web"
 )
 
 const (
+	// traktCallbackPath is the Trakt redirect URI path registered on the
+	// Trakt application; the authorization server serves it as its upstream
+	// callback.
+	traktCallbackPath = "/oauth/trakt/callback"
+	// authScope is the only scope the authorization server grants.
+	authScope = "trakt"
+	// authScopeSentence completes the consent page's "It will be able to ...".
+	authScopeSentence = "read and change your Trakt account: history, watchlist, collection, ratings, lists and check-ins"
+	// authNextStep tells the user, under the consent buttons, what follows Allow.
+	authNextStep = "Next, Trakt asks you to sign in and to approve this server."
+	// refreshTokenTTL is how long an unused refresh token lives (spec §6.4);
+	// the 180-day inactivity purge of internal/jobs matches it.
+	refreshTokenTTL = 180 * 24 * time.Hour
+	// authSecretLabel is the HKDF label deriving the authorization server's
+	// secrets (token signatures) from the encryption keys.
+	authSecretLabel = "mcpauth-secret" //nolint:gosec // G101: an HKDF label, not a credential
 	// readHeaderTimeout bounds slow-header (Slowloris) clients.
 	readHeaderTimeout = 10 * time.Second
 	// readTimeout bounds reading a whole request, body included, so a client
@@ -74,48 +92,28 @@ func runServe(ctx context.Context, cfg config.Config, stdout io.Writer) (err err
 	reg.MustRegister(collectors.NewGoCollector(), collectors.NewProcessCollector(collectors.ProcessCollectorOpts{}))
 	metrics := obs.NewMetrics(reg)
 
-	base := strings.TrimSuffix(cfg.BaseURL.String(), "/")
-	up := trakt.NewUpstream(trakt.UpstreamConfig{
-		ClientID:     cfg.TraktClientID,
-		ClientSecret: cfg.TraktClientSecret,
-		RedirectURL:  base + oauth.CallbackPath,
-		UserAgent:    userAgent(),
-		// Always wired, metrics or not: the transport also records the Trakt
-		// status that tool-call log lines report.
-		HTTP:   &http.Client{Transport: metrics.Transport(nil)},
-		Logger: log,
-	}, st)
-
-	osrv, err := oauth.New(cfg, oauth.Deps{
-		Store:    st,
-		Clients:  oauth.NewClientResolver(st, oauth.NewCIMDFetcher(oauth.CIMDOptions{})),
-		Upstream: up,
-		Keyring:  kr,
-		Logger:   log,
-		Metrics:  metrics,
-	})
-	if err != nil {
-		return err
-	}
-
-	lim := limits.New(cfg.RateLimitReads, cfg.RateLimitWrites, limits.WithGlobal(cfg.RateLimitGlobal))
-	mcpHandler := tools.NewHandler(tools.Deps{
-		Trakt:               up,
-		Store:               st,
-		Limiter:             lim,
-		Verifier:            osrv.Verifier(),
-		ResourceMetadataURL: osrv.ResourceMetadataURL(),
-		Version:             version,
-		Logger:              log,
-		Metrics:             metrics,
-	})
-
 	var metricsHandler http.Handler
 	if cfg.Metrics {
 		metricsHandler = promhttp.HandlerFor(reg, promhttp.HandlerOpts{})
 	}
 
-	servers := []*http.Server{newHTTPServer(cfg.Listen, web.New(cfg, osrv, mcpHandler, metricsHandler), log)}
+	authStore := st.AuthStore(time.Now)
+
+	a, err := newApp(appDeps{
+		cfg:            cfg,
+		auth:           authConfig(cfg, kr, log, metrics),
+		st:             st,
+		authStore:      authStore,
+		trakt:          trakt.UpstreamConfig{ClientID: cfg.TraktClientID, ClientSecret: cfg.TraktClientSecret},
+		log:            log,
+		metrics:        metrics,
+		metricsHandler: metricsHandler,
+	})
+	if err != nil {
+		return err
+	}
+
+	servers := []*http.Server{newHTTPServer(cfg.Listen, a.handler, log)}
 	if cfg.Metrics && cfg.MetricsListen != "" {
 		servers = append(servers, newHTTPServer(cfg.MetricsListen, web.NewMetricsHandler(cfg, metricsHandler), log))
 	}
@@ -129,8 +127,8 @@ func runServe(ctx context.Context, cfg config.Config, stdout io.Writer) (err err
 	defer stopBackground()
 
 	var bg sync.WaitGroup
-	bg.Go(func() { lim.Run(bgCtx) })
-	bg.Go(func() { jobs.Run(bgCtx, st, up, time.Now) })
+	bg.Go(func() { a.limiter.Run(bgCtx) })
+	bg.Go(func() { jobs.Run(bgCtx, st, authStore, a.trakt, time.Now) })
 
 	runErr := serveUntilDone(ctx, log, servers, listeners)
 
@@ -139,9 +137,103 @@ func runServe(ctx context.Context, cfg config.Config, stdout io.Writer) (err err
 
 	// Jobs and abandoned requests may still run a detached refresh whose
 	// rotated token must be saved before the deferred st.Close.
-	waitRefreshes(ctx, log, up)
+	waitRefreshes(ctx, log, a.trakt)
 
 	return runErr
+}
+
+// authConfig is the authorization server's configuration for cfg: trakt-mcp's
+// scope, consent lines, refresh lifetime and branding, and its Trakt callback.
+func authConfig(cfg config.Config, kr *crypto.Keyring, log *slog.Logger, metrics *obs.Metrics) mcpauth.Config {
+	siteURL := ""
+	if cfg.SiteURL != nil {
+		siteURL = cfg.SiteURL.String()
+	}
+
+	// The active key signs; the older keys, in keyring order, still verify the
+	// tokens they signed, so a key rotation signs nobody out while the old
+	// key stays listed (docs/self-hosting.md).
+	secret, rotated := kr.HMACSecrets(authSecretLabel)
+
+	return mcpauth.Config{
+		Issuer:         strings.TrimSuffix(cfg.BaseURL.String(), "/"),
+		Scope:          authScope,
+		ScopeSentence:  authScopeSentence,
+		NextStep:       authNextStep,
+		RefreshTTL:     refreshTokenTTL,
+		EnableDCR:      cfg.EnableDCR,
+		CallbackPath:   traktCallbackPath,
+		Branding:       brand.Branding(siteURL),
+		Secret:         secret,
+		RotatedSecrets: rotated,
+		Logger:         log,
+		Metrics:        metrics.Auth(),
+	}
+}
+
+// appDeps is what newApp wires together. auth is complete (issuer, callback,
+// secret...); trakt names the Trakt client and its endpoints. newApp sets 4
+// of trakt's fields itself: RedirectURL (auth's issuer and callback path),
+// UserAgent, HTTP (the metrics transport) and Logger (log).
+type appDeps struct {
+	cfg       config.Config
+	auth      mcpauth.Config
+	st        *store.Store
+	authStore *mcpauth.Store
+	trakt     trakt.UpstreamConfig
+	log       *slog.Logger
+	metrics   *obs.Metrics
+	// metricsHandler serves Prometheus on the main listener; nil (nullable)
+	// when metrics are off.
+	metricsHandler http.Handler
+}
+
+// app is the main listener's handler and the parts runServe drives beside it.
+type app struct {
+	handler http.Handler
+	trakt   *trakt.Upstream
+	limiter *limits.Limiter
+}
+
+// newApp builds the HTTP surface: the authorization server with its Trakt
+// sign-in, and the MCP endpoint behind its bearer check.
+func newApp(d appDeps) (*app, error) {
+	tcfg := d.trakt
+	tcfg.RedirectURL = d.auth.Issuer + d.auth.CallbackPath
+	tcfg.UserAgent = userAgent()
+	// Always wired, metrics or not: the transport also records the Trakt
+	// status that tool-call log lines report.
+	tcfg.HTTP = &http.Client{Transport: d.metrics.Transport(nil)}
+	tcfg.Logger = d.log
+	up := trakt.NewUpstream(tcfg, d.st)
+
+	signIn := traktauth.New(d.st, up, d.log)
+
+	acfg := d.auth
+	if acfg.PageTemplates == nil {
+		acfg.PageTemplates = traktauth.PageTemplates()
+	}
+
+	authSrv, err := mcpauth.New(acfg, d.authStore, signIn)
+	if err != nil {
+		return nil, err
+	}
+
+	signIn.UsePages(authSrv)
+
+	lim := limits.New(d.cfg.RateLimitReads, d.cfg.RateLimitWrites, limits.WithGlobal(d.cfg.RateLimitGlobal))
+	mcpHandler := tools.NewHandler(tools.Deps{
+		Trakt:               up,
+		Store:               d.st,
+		Limiter:             lim,
+		Verifier:            authSrv.Verifier(),
+		ResourceMetadataURL: authSrv.ResourceMetadataURL(),
+		Version:             version,
+		Logger:              d.log,
+		Metrics:             d.metrics,
+	})
+
+	return &app{handler: web.New(d.cfg, authSrv, mcpHandler, d.metricsHandler), trakt: up, limiter: lim}, nil
 }
 
 // refreshWaiter is the part of trakt.Upstream that shutdown waits on.

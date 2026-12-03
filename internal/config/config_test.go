@@ -9,11 +9,17 @@ import (
 	"testing"
 )
 
+// argSiteURL and argClientID are the required serve flags besides --base-url.
+const (
+	argSiteURL  = "--site-url=https://site.example.com"
+	argClientID = "--trakt-client-id=client-id"
+)
+
 // requiredArgs holds the minimum flags Load accepts; tests append to it.
 var requiredArgs = []string{
 	"--base-url=https://trakt-mcp.example.com",
-	"--site-url=https://site.example.com",
-	"--trakt-client-id=client-id",
+	argSiteURL,
+	argClientID,
 }
 
 // testEncryptionKeys is a syntactically plausible keyring entry; Load only
@@ -361,7 +367,6 @@ func TestLoad_BaseURLMustBeHTTPS(t *testing.T) {
 		"https://":                  false,
 		"not a url":                 false,
 		"https://example.com":       true,
-		"https://example.com/mcp/":  true,
 		"http://localhost":          true,
 		"http://localhost:8080":     true,
 		"http://127.0.0.1":          true,
@@ -374,8 +379,8 @@ func TestLoad_BaseURLMustBeHTTPS(t *testing.T) {
 
 			args := []string{
 				"--base-url=" + raw,
-				"--site-url=https://site.example.com",
-				"--trakt-client-id=client-id",
+				argSiteURL,
+				argClientID,
 			}
 
 			_, err := Load(CmdServe, args, envFunc(nil))
@@ -385,6 +390,49 @@ func TestLoad_BaseURLMustBeHTTPS(t *testing.T) {
 
 			if !ok && err == nil {
 				t.Error("err = nil, want error")
+			}
+		})
+	}
+}
+
+// TestConfig_BaseURLMustBeOrigin: the base URL is the OAuth issuer, to which
+// every endpoint path is appended, so it is an origin alone; a trailing slash
+// is the only path allowed.
+func TestConfig_BaseURLMustBeOrigin(t *testing.T) {
+	t.Parallel()
+
+	cases := map[string]bool{
+		"https://example.com":         true,
+		"https://example.com/":        true,
+		"http://localhost:8080/":      true,
+		"https://example.com/mcp":     false,
+		"https://example.com/mcp/":    false,
+		"https://example.com?x=1":     false,
+		"https://example.com/?x=1":    false,
+		"https://example.com?":        false,
+		"https://example.com#x":       false,
+		"https://example.com#":        false,
+		"https://u@example.com":       false,
+		"https://u:p@example.com":     false,
+		"http://localhost:8080/oauth": false,
+	}
+	for raw, ok := range cases {
+		t.Run(raw, func(t *testing.T) {
+			t.Parallel()
+
+			args := []string{
+				"--base-url=" + raw,
+				argSiteURL,
+				argClientID,
+			}
+
+			_, err := Load(CmdServe, args, envFunc(nil))
+			if ok && err != nil {
+				t.Errorf("err = %v, want nil", err)
+			}
+
+			if !ok && (err == nil || !strings.Contains(err.Error(), "must be an origin")) {
+				t.Errorf("err = %v, want an origin error", err)
 			}
 		})
 	}

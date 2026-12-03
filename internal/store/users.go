@@ -360,10 +360,8 @@ func (s *Store) DeleteUserIfRefresh(ctx context.Context, userID, expectedRefresh
 		return false, err
 	}
 
-	for _, query := range deleteUserChildren {
-		if _, err := tx.ExecContext(ctx, query, userID); err != nil {
-			return false, fmt.Errorf("store: delete user rows: %w", err)
-		}
+	if err := s.deleteChildRows(ctx, tx, userID); err != nil {
+		return false, err
 	}
 
 	if _, err := tx.ExecContext(ctx, `DELETE FROM users WHERE id = ?`, userID); err != nil {
@@ -448,15 +446,17 @@ func unixOrZero(t time.Time) int64 {
 	return t.Unix()
 }
 
-// deleteUserChildren removes every row owned by a user, run before the user
-// row itself so the foreign keys never see an orphan.
+// deleteUserChildren removes every row of the app's tables owned by a user,
+// run before the user row itself so the foreign keys never see an orphan. The
+// shared authorization server's rows go through its DeleteUserRows
+// (deleteChildRows).
 var deleteUserChildren = []string{
 	`DELETE FROM trakt_tokens WHERE user_id = ?`,
-	`DELETE FROM oauth_tokens WHERE user_id = ?`,
 }
 
-// DeleteUser removes a user with their Trakt tokens and every fosite row
-// bound to them, in one transaction. It returns ErrNotFound for an unknown id.
+// DeleteUser removes a user with their Trakt tokens and every token the
+// authorization server issued them, in one transaction. It returns
+// ErrNotFound for an unknown id.
 func (s *Store) DeleteUser(ctx context.Context, userID string) (err error) {
 	tx, err := s.db.BeginTx(ctx, nil)
 	if err != nil {
@@ -468,10 +468,8 @@ func (s *Store) DeleteUser(ctx context.Context, userID string) (err error) {
 		}
 	}()
 
-	for _, query := range deleteUserChildren {
-		if _, err := tx.ExecContext(ctx, query, userID); err != nil {
-			return fmt.Errorf("store: delete user rows: %w", err)
-		}
+	if err := s.deleteChildRows(ctx, tx, userID); err != nil {
+		return err
 	}
 
 	res, err := tx.ExecContext(ctx, `DELETE FROM users WHERE id = ?`, userID)
@@ -536,7 +534,7 @@ func (s *Store) DeleteUserIfInactive(ctx context.Context, userID string, cutoff 
 		return false, err
 	}
 
-	if err := deleteChildRows(ctx, tx, userID); err != nil {
+	if err := s.deleteChildRows(ctx, tx, userID); err != nil {
 		return false, err
 	}
 
@@ -567,12 +565,17 @@ func (s *Store) tokenGuardMatches(ctx context.Context, tx *sql.Tx, userID string
 	}
 }
 
-// deleteChildRows runs every deleteUserChildren statement for userID inside tx.
-func deleteChildRows(ctx context.Context, tx *sql.Tx, userID string) error {
+// deleteChildRows removes every row owned by userID inside tx: the app's
+// (deleteUserChildren) and the authorization server's (DeleteUserRows).
+func (s *Store) deleteChildRows(ctx context.Context, tx *sql.Tx, userID string) error {
 	for _, query := range deleteUserChildren {
 		if _, err := tx.ExecContext(ctx, query, userID); err != nil {
 			return fmt.Errorf("store: delete user rows: %w", err)
 		}
+	}
+
+	if err := s.auth.DeleteUserRows(ctx, tx, userID); err != nil {
+		return fmt.Errorf("store: %w", err)
 	}
 
 	return nil

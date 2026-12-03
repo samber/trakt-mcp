@@ -195,7 +195,7 @@ func disconnectUser(ctx context.Context, st *store.Store, rv revoker, who string
 		return fmt.Errorf("disconnect %q: %w", who, err)
 	default:
 		if err := rv.Revoke(ctx, tok.RefreshToken); err != nil {
-			slog.WarnContext(ctx, "trakt revoke failed, deleting user anyway", "user_id", u.ID, "error", err)
+			slog.WarnContext(ctx, "trakt revoke failed, deleting user anyway", slog.String("user_id", u.ID), trakt.ErrorAttr(err))
 		}
 	}
 

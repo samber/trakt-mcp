@@ -1,18 +1,25 @@
 package jobs
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
+	"log"
+	"log/slog"
 	"net/http"
 	"net/http/httptest"
 	"path/filepath"
 	"slices"
+	"strings"
 	"sync"
 	"testing"
 	"time"
 
+	"github.com/ory/fosite"
+
 	"github.com/samber/trakt-mcp/internal/crypto"
+	"github.com/samber/trakt-mcp/internal/mcpauth"
 	"github.com/samber/trakt-mcp/internal/store"
 	"github.com/samber/trakt-mcp/internal/trakt"
 )
@@ -64,8 +71,9 @@ func (f *fakeRevoke) revoked() []string {
 }
 
 type fixture struct {
-	st *store.Store
-	up *trakt.Upstream
+	st   *store.Store
+	auth *mcpauth.Store
+	up   *trakt.Upstream
 	// withToken has a stored Trakt grant, withoutToken has none.
 	withToken, withoutToken store.User
 }
@@ -105,15 +113,16 @@ func newFixture(t *testing.T, rv *fakeRevoke) *fixture {
 		t.Fatalf("UpsertUser: %v", err)
 	}
 
-	if err := st.SaveClient(ctx, &store.OAuthClient{
-		ID: "client-1", Kind: store.ClientKindDCR, Name: "Old", RedirectURIs: []string{"https://app.example.com/cb"},
+	auth := st.AuthStore(nil)
+	if err := auth.SaveClient(ctx, &mcpauth.Client{
+		ID: "client-1", Source: mcpauth.ClientSourceDCR, Name: "Old", RedirectURIs: []string{"https://app.example.com/cb"},
 	}); err != nil {
 		t.Fatalf("SaveClient: %v", err)
 	}
 
 	up := trakt.NewUpstream(trakt.UpstreamConfig{RevokeURL: rv.srv.URL, HTTP: rv.srv.Client()}, st)
 
-	return &fixture{st: st, up: up, withToken: a, withoutToken: b}
+	return &fixture{st: st, auth: auth, up: up, withToken: a, withoutToken: b}
 }
 
 // inactiveClock is past the purge window for users and clients created now.
@@ -133,7 +142,7 @@ func startRun(t *testing.T, f *fixture, now func() time.Time) (stop func()) {
 	go func() {
 		defer close(done)
 
-		Run(ctx, f.st, f.up, now)
+		Run(ctx, f.st, f.auth, f.up, now)
 	}()
 
 	return func() {
@@ -198,14 +207,14 @@ func waitFor(t *testing.T, what string, cond func() bool) {
 }
 
 // waitClientGone polls until the client no longer exists.
-func waitClientGone(t *testing.T, st *store.Store, clientID string) {
+func waitClientGone(t *testing.T, auth *mcpauth.Store, clientID string) {
 	t.Helper()
 
 	waitFor(t, "client "+clientID+" to be purged", func() bool {
-		_, err := st.ClientByID(context.Background(), clientID)
+		_, err := auth.ClientByID(context.Background(), clientID)
 
 		switch {
-		case errors.Is(err, store.ErrNotFound):
+		case errors.Is(err, mcpauth.ErrNotFound):
 			return true
 		case err != nil:
 			t.Fatalf("ClientByID: %v", err)
@@ -222,7 +231,7 @@ func TestJobs_PurgesInactiveAndRevokes(t *testing.T) {
 	f := newFixture(t, rv)
 	stop := startRun(t, f, inactiveClock())
 	waitDeleted(t, f.st, f.withToken, f.withoutToken)
-	waitClientGone(t, f.st, "client-1")
+	waitClientGone(t, f.auth, "client-1")
 	stop()
 
 	if got := rv.revoked(); !slices.Equal(got, []string{"refresh-a"}) {
@@ -233,7 +242,7 @@ func TestJobs_PurgesInactiveAndRevokes(t *testing.T) {
 		t.Errorf("TraktToken after purge: err = %v, want ErrNotFound", err)
 	}
 
-	if _, err := f.st.ClientByID(context.Background(), "client-1"); !errors.Is(err, store.ErrNotFound) {
+	if _, err := f.auth.ClientByID(context.Background(), "client-1"); !errors.Is(err, mcpauth.ErrNotFound) {
 		t.Errorf("ClientByID after purge: err = %v, want ErrNotFound", err)
 	}
 }
@@ -274,7 +283,7 @@ func TestJobs_ActiveUsersKept(t *testing.T) {
 		t.Errorf("revoked = %q, want none", got)
 	}
 
-	if _, err := f.st.ClientByID(context.Background(), "client-1"); err != nil {
+	if _, err := f.auth.ClientByID(context.Background(), "client-1"); err != nil {
 		t.Errorf("recent client purged: %v", err)
 	}
 }
@@ -312,5 +321,156 @@ func TestPurgeUser_ReconnectedMeanwhileKept(t *testing.T) {
 	tok, err := f.st.TraktToken(context.Background(), f.withToken.ID)
 	if err != nil || tok.RefreshToken != "refresh-a" {
 		t.Errorf("TraktToken = %+v, %v; want the grant kept", tok, err)
+	}
+}
+
+// grantAuthToken stores an access token the authorization server issued to
+// userID, as a signed-in assistant holds.
+func grantAuthToken(t *testing.T, auth *mcpauth.Store, userID string) {
+	t.Helper()
+
+	req := fosite.NewRequest()
+	req.ID = "req-" + userID
+	req.Client = &mcpauth.Client{ID: "client-1"}
+	req.Session = &fosite.DefaultSession{Subject: userID}
+
+	if err := auth.CreateAccessTokenSession(context.Background(), "sig-"+userID, req); err != nil {
+		t.Fatalf("CreateAccessTokenSession: %v", err)
+	}
+}
+
+// hasAuthToken reports whether the access token grantAuthToken stored for
+// userID still exists.
+func hasAuthToken(t *testing.T, auth *mcpauth.Store, userID string) bool {
+	t.Helper()
+
+	_, err := auth.GetAccessTokenSession(context.Background(), "sig-"+userID, new(fosite.DefaultSession))
+	switch {
+	case err == nil:
+		return true
+	case errors.Is(err, fosite.ErrNotFound):
+		return false
+	default:
+		t.Fatalf("GetAccessTokenSession: %v", err)
+		return false
+	}
+}
+
+// TestPurge_DeletesAuthRowsOfPurgedUser: the inactivity purge removes the
+// tokens the authorization server issued to the purged user with the user,
+// and leaves an active user's tokens alone.
+func TestPurge_DeletesAuthRowsOfPurgedUser(t *testing.T) {
+	t.Parallel()
+
+	ctx := context.Background()
+	f := newFixture(t, newFakeRevoke(t, http.StatusOK))
+
+	grantAuthToken(t, f.auth, f.withToken.ID)
+	grantAuthToken(t, f.auth, f.withoutToken.ID)
+
+	purgeUser(ctx, f.st, f.up, f.withToken.ID, time.Now().Add(inactivityWindow))
+
+	if _, err := f.st.UserBySlugOrTraktID(ctx, f.withToken.TraktID); !errors.Is(err, store.ErrNotFound) {
+		t.Fatalf("inactive user kept: err = %v, want ErrNotFound", err)
+	}
+
+	if hasAuthToken(t, f.auth, f.withToken.ID) {
+		t.Error("purged user's auth token kept")
+	}
+
+	if !hasAuthToken(t, f.auth, f.withoutToken.ID) {
+		t.Error("other user's auth token deleted")
+	}
+}
+
+// TestCleanup_DeletesExpiredAuthRows: the hourly pass removes the
+// authorization server's sign-ins in progress once they expire.
+func TestCleanup_DeletesExpiredAuthRows(t *testing.T) {
+	t.Parallel()
+
+	ctx := context.Background()
+	f := newFixture(t, newFakeRevoke(t, http.StatusOK))
+
+	if err := f.auth.SavePending(ctx, "pending-1", mcpauth.PendingRecord{Kind: mcpauth.KindMCP, Data: []byte("{}")},
+		time.Minute); err != nil {
+		t.Fatalf("SavePending: %v", err)
+	}
+
+	cleanup(ctx, f.auth, time.Now)
+
+	if _, err := f.auth.TakePending(ctx, "pending-1"); err != nil {
+		t.Fatalf("live sign-in deleted: %v", err)
+	}
+
+	if err := f.auth.SavePending(ctx, "pending-2", mcpauth.PendingRecord{Kind: mcpauth.KindMCP, Data: []byte("{}")},
+		time.Minute); err != nil {
+		t.Fatalf("SavePending: %v", err)
+	}
+
+	later := func() time.Time { return time.Now().Add(time.Hour) }
+	cleanup(ctx, f.auth, later)
+
+	if n, err := f.auth.DeleteExpired(ctx, later()); err != nil || n != 0 {
+		t.Errorf("rows left after cleanup = %d, err %v; want 0", n, err)
+	}
+}
+
+// logBuffer is a bytes.Buffer safe for concurrent writes: the default logger
+// is shared with the package's other tests.
+type logBuffer struct {
+	mu  sync.Mutex
+	buf bytes.Buffer
+}
+
+func (b *logBuffer) Write(p []byte) (int, error) {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+
+	return b.buf.Write(p)
+}
+
+func (b *logBuffer) String() string {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+
+	return b.buf.String()
+}
+
+// TestPurgeUser_RevokeFailureLogsStatusAndKind: a revoke Trakt refuses after
+// the purge is logged with Trakt's status and the error's kind as
+// attributes, never with the token.
+func TestPurgeUser_RevokeFailureLogsStatusAndKind(t *testing.T) {
+	t.Parallel()
+
+	f := newFixture(t, newFakeRevoke(t, http.StatusServiceUnavailable))
+
+	// purgeUser logs through the default logger. Other tests of the package
+	// may write to the buffer meanwhile; the checks below look for this
+	// user's line only.
+	var logs logBuffer
+
+	prev, prevOutput, prevFlags := slog.Default(), log.Writer(), log.Flags()
+
+	slog.SetDefault(slog.New(slog.NewJSONHandler(&logs, nil)))
+	// SetDefault also redirects the log package (output and flags), which
+	// restoring the default slog logger leaves as it is.
+	t.Cleanup(func() {
+		slog.SetDefault(prev)
+		log.SetOutput(prevOutput)
+		log.SetFlags(prevFlags)
+	})
+
+	purgeUser(context.Background(), f.st, f.up, f.withToken.ID, time.Now().Add(time.Hour))
+
+	var line string
+
+	for l := range strings.Lines(logs.String()) {
+		if strings.Contains(l, "jobs: trakt revoke failed after deleting the user") && strings.Contains(l, f.withToken.ID) {
+			line = l
+		}
+	}
+
+	if !strings.Contains(line, `"error":{"status":503,"kind":"server"}`) || strings.Contains(line, "refresh-a") {
+		t.Errorf("revoke warning = %q, want error status 503 and kind server, without the token", line)
 	}
 }

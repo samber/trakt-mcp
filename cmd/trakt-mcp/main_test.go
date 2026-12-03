@@ -4,7 +4,9 @@ import (
 	"bytes"
 	"context"
 	"errors"
+	"log"
 	"log/slog"
+	"net/http"
 	"path/filepath"
 	"reflect"
 	"strings"
@@ -14,6 +16,7 @@ import (
 	"github.com/samber/trakt-mcp/internal/config"
 	"github.com/samber/trakt-mcp/internal/crypto"
 	"github.com/samber/trakt-mcp/internal/store"
+	"github.com/samber/trakt-mcp/internal/trakt"
 )
 
 const (
@@ -244,16 +247,27 @@ func (f *fakeRevoker) Revoke(_ context.Context, token string) error {
 func TestDisconnectBySlug(t *testing.T) {
 	t.Parallel()
 
+	// refused is a revoke Trakt answered 503; its message quotes the token, as
+	// an error_description can, and must not reach the logs.
+	refused := &trakt.Error{
+		Status: http.StatusServiceUnavailable, Kind: trakt.KindServer, Message: "token " + testRefreshToken + " refused",
+	}
+
 	cases := []struct {
 		name        string
 		who         string
 		token       bool
 		revokeErr   error
 		wantRevoked []string
+		// wantLogPart is a fragment the logs must hold; empty checks nothing.
+		wantLogPart string
 	}{
 		{name: "slug revokes then deletes", who: testSlug, token: true, wantRevoked: []string{testRefreshToken}},
 		{name: "trakt id revokes then deletes", who: testTraktID, token: true, wantRevoked: []string{testRefreshToken}},
-		{name: "revoke failure still deletes", who: testSlug, token: true, revokeErr: errors.New("HTTP 503"), wantRevoked: []string{testRefreshToken}},
+		{
+			name: "revoke failure still deletes", who: testSlug, token: true, revokeErr: refused,
+			wantRevoked: []string{testRefreshToken}, wantLogPart: `"error":{"status":503,"kind":"server"}`,
+		},
 		{name: "no token deletes only", who: testSlug, token: false},
 	}
 	for _, tc := range cases {
@@ -267,10 +281,16 @@ func TestDisconnectBySlug(t *testing.T) {
 
 			var out, logs bytes.Buffer
 
-			prev := slog.Default()
+			prev, prevOutput, prevFlags := slog.Default(), log.Writer(), log.Flags()
 
 			slog.SetDefault(slog.New(slog.NewJSONHandler(&logs, nil)))
-			t.Cleanup(func() { slog.SetDefault(prev) })
+			// SetDefault also redirects the log package (output and flags), which
+			// restoring the default slog logger leaves as it is.
+			t.Cleanup(func() {
+				slog.SetDefault(prev)
+				log.SetOutput(prevOutput)
+				log.SetFlags(prevFlags)
+			})
 
 			if err := disconnectUser(ctx, st, rv, tc.who, &out); err != nil {
 				t.Fatalf("disconnectUser: %v", err)
@@ -281,8 +301,12 @@ func TestDisconnectBySlug(t *testing.T) {
 				t.Errorf("logs = %s, want %s", logs.String(), wantLog)
 			}
 
-			if strings.Contains(logs.String(), testSlug) {
-				t.Errorf("logs name the Trakt slug: %s", logs.String())
+			if strings.Contains(logs.String(), testSlug) || strings.Contains(logs.String(), testRefreshToken) {
+				t.Errorf("logs name the Trakt slug or token: %s", logs.String())
+			}
+
+			if !strings.Contains(logs.String(), tc.wantLogPart) {
+				t.Errorf("logs = %s, want %s", logs.String(), tc.wantLogPart)
 			}
 
 			if !reflect.DeepEqual(rv.revoked, tc.wantRevoked) {
