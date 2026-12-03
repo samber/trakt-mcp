@@ -14,7 +14,10 @@ import (
 	"testing"
 	"time"
 
+	"github.com/ory/fosite"
+
 	"github.com/samber/trakt-mcp/internal/crypto"
+	"github.com/samber/trakt-mcp/internal/mcpauth"
 )
 
 // Fixed test keys: 32 bytes each, base64-encoded.
@@ -56,6 +59,33 @@ func openTemp(t *testing.T) *Store {
 	return openAt(t, filepath.Join(t.TempDir(), "nested", "dir", "db.sqlite"), testKeyA)
 }
 
+// grantAuthToken stores an access token the authorization server issued to userID.
+func grantAuthToken(t *testing.T, s *Store, userID string) {
+	t.Helper()
+
+	req := fosite.NewRequest()
+	req.ID = "req-" + userID
+	req.Client = &mcpauth.Client{ID: "client-1"}
+	req.Session = &fosite.DefaultSession{Subject: userID}
+
+	if err := s.AuthStore(nil).CreateAccessTokenSession(context.Background(), "sig-"+userID, req); err != nil {
+		t.Fatalf("CreateAccessTokenSession: %v", err)
+	}
+}
+
+// authTokenCount counts the authorization server's tokens owned by userID.
+func authTokenCount(t *testing.T, s *Store, userID string) int {
+	t.Helper()
+
+	var n int
+	if err := s.db.QueryRowContext(context.Background(),
+		`SELECT count(*) FROM auth_tokens WHERE user_id = ?`, userID).Scan(&n); err != nil {
+		t.Fatalf("count auth_tokens: %v", err)
+	}
+
+	return n
+}
+
 func TestOpen_MigratesTwiceIdempotent(t *testing.T) {
 	t.Parallel()
 
@@ -83,14 +113,20 @@ func TestOpen_MigratesTwiceIdempotent(t *testing.T) {
 		t.Fatalf("count migrations: %v", err)
 	}
 
-	// Reopening applies nothing twice: one row per embedded migration file.
+	// Reopening applies nothing twice: one row per embedded migration file,
+	// the app's and the authorization server's.
 	files, err := fs.ReadDir(migrationsFS, migrationsDir)
 	if err != nil {
 		t.Fatalf("list migrations: %v", err)
 	}
 
-	if n != len(files) {
-		t.Errorf("schema_migrations rows = %d, want %d", n, len(files))
+	authFiles, err := fs.Glob(mcpauth.Migrations(), authMigrationGlob)
+	if err != nil {
+		t.Fatalf("list auth migrations: %v", err)
+	}
+
+	if want := len(files) + len(authFiles); n != want {
+		t.Errorf("schema_migrations rows = %d, want %d", n, want)
 	}
 
 	if _, err := s2.UserBySlugOrTraktID(ctx, "1001"); err != nil {
@@ -465,11 +501,7 @@ func TestDeleteUser_Cascades(t *testing.T) {
 			t.Fatalf("SaveTraktToken: %v", err)
 		}
 
-		if _, err := s.db.ExecContext(ctx,
-			`INSERT INTO oauth_tokens (signature, kind, request_id, user_id, client_id, data, expires_at, active)
-			 VALUES (?, 'access', 'req', ?, 'client', x'00', 0, 1)`, "sig-"+id, id); err != nil {
-			t.Fatalf("insert oauth_tokens: %v", err)
-		}
+		grantAuthToken(t, s, id)
 	}
 
 	if err := s.DeleteUser(ctx, u.ID); err != nil {
@@ -490,12 +522,12 @@ func TestDeleteUser_Cascades(t *testing.T) {
 		t.Errorf("trakt_tokens rows left = %d", n)
 	}
 
-	if n := count(`SELECT count(*) FROM oauth_tokens WHERE user_id = ?`, u.ID); n != 0 {
-		t.Errorf("oauth_tokens rows left = %d", n)
+	if n := authTokenCount(t, s, u.ID); n != 0 {
+		t.Errorf("auth_tokens rows left = %d", n)
 	}
 
-	if n := count(`SELECT count(*) FROM oauth_tokens WHERE user_id = ?`, keep.ID); n != 1 {
-		t.Errorf("other user's oauth_tokens rows = %d, want 1", n)
+	if n := authTokenCount(t, s, keep.ID); n != 1 {
+		t.Errorf("other user's auth_tokens rows = %d, want 1", n)
 	}
 
 	if _, err := s.UserBySlugOrTraktID(ctx, "1001"); !errors.Is(err, ErrNotFound) {
@@ -504,6 +536,77 @@ func TestDeleteUser_Cascades(t *testing.T) {
 
 	if err := s.DeleteUser(ctx, u.ID); !errors.Is(err, ErrNotFound) {
 		t.Errorf("second DeleteUser err = %v, want ErrNotFound", err)
+	}
+}
+
+// TestDeleteUser_RemovesAuthRows: every user deletion (operator disconnect,
+// invalid Trakt grant, inactivity purge) removes the tokens the authorization
+// server issued to that user, and only theirs.
+func TestDeleteUser_RemovesAuthRows(t *testing.T) {
+	t.Parallel()
+
+	const refresh = "refresh-1"
+
+	ptr := func(v string) *string { return &v }
+
+	deletions := map[string]func(ctx context.Context, s *Store, userID string) error{
+		"DeleteUser": func(ctx context.Context, s *Store, userID string) error {
+			return s.DeleteUser(ctx, userID)
+		},
+		"DeleteUserIfRefresh": func(ctx context.Context, s *Store, userID string) error {
+			if ok, err := s.DeleteUserIfRefresh(ctx, userID, refresh); err != nil || !ok {
+				return fmt.Errorf("deleted %v, err %w", ok, err)
+			}
+
+			return nil
+		},
+		"DeleteUserIfInactive": func(ctx context.Context, s *Store, userID string) error {
+			cutoff := s.now().Add(time.Hour)
+			if ok, err := s.DeleteUserIfInactive(ctx, userID, cutoff, ptr(refresh)); err != nil || !ok {
+				return fmt.Errorf("deleted %v, err %w", ok, err)
+			}
+
+			return nil
+		},
+	}
+
+	for name, del := range deletions {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			ctx := context.Background()
+			s := openTemp(t)
+
+			u, err := s.UpsertUser(ctx, "1001", "alice")
+			if err != nil {
+				t.Fatalf("UpsertUser: %v", err)
+			}
+
+			keep, err := s.UpsertUser(ctx, "1002", "bob")
+			if err != nil {
+				t.Fatalf("UpsertUser: %v", err)
+			}
+
+			for _, id := range []string{u.ID, keep.ID} {
+				if err := s.SaveTraktToken(ctx, id, TraktToken{RefreshToken: refresh, AccessToken: "a"}); err != nil {
+					t.Fatalf("SaveTraktToken: %v", err)
+				}
+
+				grantAuthToken(t, s, id)
+			}
+
+			if err := del(ctx, s, u.ID); err != nil {
+				t.Fatalf("%s: %v", name, err)
+			}
+
+			if n := authTokenCount(t, s, u.ID); n != 0 {
+				t.Errorf("auth_tokens rows of the deleted user = %d, want 0", n)
+			}
+
+			if n := authTokenCount(t, s, keep.ID); n != 1 {
+				t.Errorf("auth_tokens rows of the other user = %d, want 1", n)
+			}
+		})
 	}
 }
 
@@ -1075,11 +1178,7 @@ func TestDeleteUserIfRefresh(t *testing.T) {
 		t.Fatalf("SaveTraktToken: %v", err)
 	}
 
-	if _, err := s.db.ExecContext(ctx,
-		`INSERT INTO oauth_tokens (signature, kind, request_id, user_id, client_id, data, expires_at, active)
-		 VALUES ('sig', 'access', 'req', ?, 'client', x'00', 0, 1)`, u.ID); err != nil {
-		t.Fatalf("insert oauth_tokens: %v", err)
-	}
+	grantAuthToken(t, s, u.ID)
 
 	if ok, err := s.DeleteUserIfRefresh(ctx, u.ID, "r1"); err != nil || ok {
 		t.Fatalf("mismatch: deleted %v, err %v; want false, nil", ok, err)
@@ -1107,9 +1206,8 @@ func assertDeleteIfRefreshMatches(t *testing.T, s *Store, u User) {
 		t.Errorf("user still found: %v", err)
 	}
 
-	var n int
-	if err := s.db.QueryRowContext(ctx, `SELECT count(*) FROM oauth_tokens WHERE user_id = ?`, u.ID).Scan(&n); err != nil || n != 0 {
-		t.Errorf("oauth_tokens left = %d, err %v", n, err)
+	if n := authTokenCount(t, s, u.ID); n != 0 {
+		t.Errorf("auth_tokens left = %d", n)
 	}
 
 	if ok, err := s.DeleteUserIfRefresh(ctx, u.ID, "r2"); err != nil || ok {

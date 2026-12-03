@@ -5,12 +5,15 @@ import (
 	"errors"
 	"net/http"
 	"net/http/httptest"
+	"slices"
 	"strings"
 	"testing"
 	"time"
 
 	"github.com/prometheus/client_golang/prometheus"
 	"github.com/prometheus/client_golang/prometheus/testutil"
+
+	"github.com/samber/trakt-mcp/internal/mcpauth"
 )
 
 // metricPrefix is the required prefix of every metric name.
@@ -243,5 +246,144 @@ func closeBody(t *testing.T, resp *http.Response) {
 
 	if err := resp.Body.Close(); err != nil {
 		t.Fatal(err)
+	}
+}
+
+func TestMetrics_AuthCounts(t *testing.T) {
+	t.Parallel()
+
+	reg := prometheus.NewRegistry()
+	m := NewMetrics(reg)
+	auth := m.Auth()
+	auth.ClientAuth("ok")
+	auth.KeySetFetch("stale")
+	auth.DocumentRefused("status_404")
+	auth.Grant(mcpauth.GrantRefreshToken)
+
+	checks := map[string]*prometheus.CounterVec{
+		"client auth":       m.clientAuth,
+		"key set fetches":   m.keySetFetches,
+		"documents refused": m.documentsRefused,
+		"grants":            m.grants,
+	}
+	labels := map[string]string{
+		"client auth":       "ok",
+		"key set fetches":   "stale",
+		"documents refused": "status_404",
+		"grants":            mcpauth.GrantRefreshToken,
+	}
+
+	for name, vec := range checks {
+		if got := testutil.ToFloat64(vec.WithLabelValues(labels[name])); got != 1 {
+			t.Errorf("%s = %v, want 1", name, got)
+		}
+	}
+
+	families, err := reg.Gather()
+	if err != nil {
+		t.Fatalf("gather: %v", err)
+	}
+
+	names := map[string]bool{}
+	for _, f := range families {
+		names[f.GetName()] = true
+	}
+
+	for _, want := range []string{
+		"trakt_mcp_oauth_client_auth_total",
+		"trakt_mcp_oauth_key_set_fetches_total",
+		"trakt_mcp_oauth_documents_refused_total",
+		"trakt_mcp_oauth_grants_total",
+	} {
+		if !names[want] {
+			t.Errorf("metric %s not exposed", want)
+		}
+	}
+}
+
+func TestMetrics_AuthNilSafe(t *testing.T) {
+	t.Parallel()
+
+	auth := (*Metrics)(nil).Auth()
+	auth.ClientAuth("ok")
+	auth.KeySetFetch("stale")
+	auth.DocumentRefused("status_404")
+	auth.Grant(mcpauth.GrantAuthorizationCode)
+}
+
+// TestMetrics_HelpAndLabels pins the help text and label names that
+// Prometheus shows for the tool call counter and the three oauth_ counters
+// fed by the shared authorization server. docs/self-hosting.md lists the
+// same label values.
+func TestMetrics_HelpAndLabels(t *testing.T) {
+	t.Parallel()
+
+	reg := prometheus.NewRegistry()
+	m := NewMetrics(reg)
+	m.ToolCall("list_trending", "ok", time.Millisecond)
+
+	auth := m.Auth()
+	auth.ClientAuth("ok")
+	auth.KeySetFetch("ok")
+	auth.DocumentRefused("status_404")
+
+	want := map[string]struct {
+		help   string
+		labels []string
+	}{
+		"trakt_mcp_tool_calls_total": {
+			help:   "MCP tool calls by tool and status (ok, error, rate_limited, canceled, invalid_input).",
+			labels: []string{"status", "tool"},
+		},
+		"trakt_mcp_oauth_client_auth_total": {
+			help:   "Client authentications at the token and revocation endpoints, by result.",
+			labels: []string{"result"},
+		},
+		"trakt_mcp_oauth_key_set_fetches_total": {
+			help:   "Fetches of private_key_jwt clients' key sets (jwks_uri), by result.",
+			labels: []string{"result"},
+		},
+		"trakt_mcp_oauth_documents_refused_total": {
+			help:   "Client ID Metadata Documents refused, by reason.",
+			labels: []string{"reason"},
+		},
+	}
+
+	families, err := reg.Gather()
+	if err != nil {
+		t.Fatalf("Gather: %v", err)
+	}
+
+	seen := map[string]bool{}
+
+	for _, f := range families {
+		w, ok := want[f.GetName()]
+		if !ok {
+			continue
+		}
+
+		seen[f.GetName()] = true
+
+		if f.GetHelp() != w.help {
+			t.Errorf("%s help = %q, want %q", f.GetName(), f.GetHelp(), w.help)
+		}
+
+		for _, metric := range f.GetMetric() {
+			var names []string
+			for _, l := range metric.GetLabel() {
+				names = append(names, l.GetName())
+			}
+
+			// Gather sorts label pairs by name.
+			if !slices.Equal(names, w.labels) {
+				t.Errorf("%s labels = %v, want %v", f.GetName(), names, w.labels)
+			}
+		}
+	}
+
+	for name := range want {
+		if !seen[name] {
+			t.Errorf("metric %s not gathered", name)
+		}
 	}
 }

@@ -12,6 +12,8 @@ import (
 	"time"
 
 	"github.com/prometheus/client_golang/prometheus"
+
+	"github.com/samber/trakt-mcp/internal/mcpauth"
 )
 
 const (
@@ -25,6 +27,8 @@ const (
 	labelEndpoint = "endpoint"
 	labelCode     = "code"
 	labelKind     = "kind"
+	labelResult   = "result"
+	labelReason   = "reason"
 
 	// endpointOther groups every path outside knownEndpoints, so an
 	// unexpected path can never add a label value per id.
@@ -58,6 +62,10 @@ type Metrics struct {
 	traktDuration *prometheus.HistogramVec
 	rateLimited   *prometheus.CounterVec
 	grants        *prometheus.CounterVec
+
+	clientAuth       *prometheus.CounterVec
+	keySetFetches    *prometheus.CounterVec
+	documentsRefused *prometheus.CounterVec
 }
 
 // NewMetrics creates the metrics and registers them on reg. It panics when a
@@ -67,7 +75,7 @@ func NewMetrics(reg prometheus.Registerer) *Metrics {
 		toolCalls: prometheus.NewCounterVec(prometheus.CounterOpts{
 			Namespace: namespace,
 			Name:      "tool_calls_total",
-			Help:      "MCP tool calls by tool and status (ok, error, rate_limited, canceled).",
+			Help:      "MCP tool calls by tool and status (ok, error, rate_limited, canceled, invalid_input).",
 		}, []string{labelTool, labelStatus}),
 		toolDuration: prometheus.NewHistogramVec(prometheus.HistogramOpts{
 			Namespace: namespace,
@@ -99,8 +107,24 @@ func NewMetrics(reg prometheus.Registerer) *Metrics {
 			Name:      "oauth_grants_total",
 			Help:      "Access tokens issued to MCP clients, by grant type.",
 		}, []string{labelKind}),
+		clientAuth: prometheus.NewCounterVec(prometheus.CounterOpts{
+			Namespace: namespace,
+			Name:      "oauth_client_auth_total",
+			Help:      "Client authentications at the token and revocation endpoints, by result.",
+		}, []string{labelResult}),
+		keySetFetches: prometheus.NewCounterVec(prometheus.CounterOpts{
+			Namespace: namespace,
+			Name:      "oauth_key_set_fetches_total",
+			Help:      "Fetches of private_key_jwt clients' key sets (jwks_uri), by result.",
+		}, []string{labelResult}),
+		documentsRefused: prometheus.NewCounterVec(prometheus.CounterOpts{
+			Namespace: namespace,
+			Name:      "oauth_documents_refused_total",
+			Help:      "Client ID Metadata Documents refused, by reason.",
+		}, []string{labelReason}),
 	}
-	reg.MustRegister(m.toolCalls, m.toolDuration, m.traktCalls, m.traktDuration, m.rateLimited, m.grants)
+	reg.MustRegister(m.toolCalls, m.toolDuration, m.traktCalls, m.traktDuration, m.rateLimited,
+		m.grants, m.clientAuth, m.keySetFetches, m.documentsRefused)
 
 	return m
 }
@@ -142,6 +166,47 @@ func (m *Metrics) Grant(kind string) {
 
 	m.grants.WithLabelValues(kind).Inc()
 }
+
+// Auth returns the recorder the shared authorization server reports to,
+// mapped onto these metrics. On a nil *Metrics it records nothing.
+func (m *Metrics) Auth() mcpauth.Metrics { return authMetrics{m: m} }
+
+// authMetrics is the mcpauth.Metrics view of Metrics. The label values are
+// the shared package's own fixed sets.
+type authMetrics struct{ m *Metrics }
+
+var _ mcpauth.Metrics = authMetrics{}
+
+// ClientAuth implements mcpauth.Metrics.
+func (a authMetrics) ClientAuth(result string) {
+	if a.m == nil {
+		return
+	}
+
+	a.m.clientAuth.WithLabelValues(result).Inc()
+}
+
+// KeySetFetch implements mcpauth.Metrics.
+func (a authMetrics) KeySetFetch(result string) {
+	if a.m == nil {
+		return
+	}
+
+	a.m.keySetFetches.WithLabelValues(result).Inc()
+}
+
+// DocumentRefused implements mcpauth.Metrics.
+func (a authMetrics) DocumentRefused(reason string) {
+	if a.m == nil {
+		return
+	}
+
+	a.m.documentsRefused.WithLabelValues(reason).Inc()
+}
+
+// Grant implements mcpauth.Metrics; kind is mcpauth.GrantAuthorizationCode
+// or mcpauth.GrantRefreshToken. It counts on the same series as Metrics.Grant.
+func (a authMetrics) Grant(kind string) { a.m.Grant(kind) }
 
 // Transport wraps base (http.DefaultTransport when nil) so every Trakt round
 // trip is counted by endpoint group and status, and its status is recorded

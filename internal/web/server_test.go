@@ -9,16 +9,18 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/samber/trakt-mcp/internal/config"
 	"github.com/samber/trakt-mcp/internal/crypto"
-	"github.com/samber/trakt-mcp/internal/oauth"
+	"github.com/samber/trakt-mcp/internal/mcpauth"
+	"github.com/samber/trakt-mcp/internal/mcpauth/conformance"
 	"github.com/samber/trakt-mcp/internal/store"
-	"github.com/samber/trakt-mcp/internal/trakt"
 )
 
 const (
 	testKey         = "A:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
+	testAuthSecret  = "0123456789abcdef0123456789abcdef"
 	testBaseURL     = "https://trakt-mcp.example.com"
 	testSiteURL     = "https://site.example.com"
 	testMetricsPath = "/metrics"
@@ -52,7 +54,7 @@ func testConfig(t *testing.T) config.Config {
 	}
 }
 
-func newOAuth(t *testing.T, cfg config.Config) *oauth.Server {
+func newAuth(t *testing.T, cfg config.Config) *mcpauth.Server {
 	t.Helper()
 
 	kr, err := crypto.ParseKeyring(testKey)
@@ -71,16 +73,16 @@ func newOAuth(t *testing.T, cfg config.Config) *oauth.Server {
 		}
 	})
 
-	up := trakt.NewUpstream(trakt.UpstreamConfig{ClientID: "client-id", ClientSecret: "secret", RedirectURL: testBaseURL + oauth.CallbackPath}, st)
-
-	srv, err := oauth.New(cfg, oauth.Deps{
-		Store:    st,
-		Clients:  oauth.NewClientResolver(st, oauth.NewCIMDFetcher(oauth.CIMDOptions{})),
-		Upstream: up,
-		Keyring:  kr,
-	})
+	srv, err := mcpauth.New(mcpauth.Config{
+		Issuer:       testBaseURL,
+		Scope:        "trakt",
+		RefreshTTL:   time.Hour,
+		EnableDCR:    cfg.EnableDCR,
+		CallbackPath: "/oauth/trakt/callback",
+		Secret:       []byte(testAuthSecret),
+	}, st.AuthStore(nil), conformance.NewFakeUpstream("user-1"))
 	if err != nil {
-		t.Fatalf("oauth.New: %v", err)
+		t.Fatalf("mcpauth.New: %v", err)
 	}
 
 	return srv
@@ -100,7 +102,7 @@ func newHandler(t *testing.T, mutate func(*config.Config)) http.Handler {
 		mutate(&cfg)
 	}
 
-	return New(cfg, newOAuth(t, cfg), fixed(mcpBody), fixed(metricsBody))
+	return New(cfg, newAuth(t, cfg), fixed(mcpBody), fixed(metricsBody))
 }
 
 type response struct {
@@ -241,7 +243,7 @@ func TestMetrics_SeparateListenerNotOnMain(t *testing.T) {
 	cfg := testConfig(t)
 	cfg.Metrics = true
 	cfg.MetricsListen = "127.0.0.1:9090"
-	main := New(cfg, newOAuth(t, cfg), fixed(mcpBody), fixed(metricsBody))
+	main := New(cfg, newAuth(t, cfg), fixed(mcpBody), fixed(metricsBody))
 	auth := func(r *http.Request) { r.SetBasicAuth(testMetricsUser, testMetricsPass) }
 
 	unknown := do(t, main, http.MethodGet, "/no-such-page", nil)
@@ -265,8 +267,11 @@ func TestRoutes_MCPAndOAuthMounted(t *testing.T) {
 	t.Parallel()
 
 	h := newHandler(t, nil)
-	if res := do(t, h, http.MethodPost, "/mcp", nil); res.status != http.StatusOK || res.body != mcpBody {
-		t.Errorf("POST /mcp: status %d body %q", res.status, res.body)
+	// Every method reaches the MCP handler, which owns the bearer challenge.
+	for _, method := range []string{http.MethodPost, http.MethodGet, http.MethodDelete} {
+		if res := do(t, h, method, "/mcp", nil); res.status != http.StatusOK || res.body != mcpBody {
+			t.Errorf("%s /mcp: status %d body %q", method, res.status, res.body)
+		}
 	}
 
 	res := do(t, h, http.MethodGet, "/.well-known/oauth-authorization-server", nil)

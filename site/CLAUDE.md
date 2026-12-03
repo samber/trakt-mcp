@@ -50,6 +50,7 @@ Run `check`, `test`, `build`, `verify` before every commit that touches `site/`.
 - Example data is fictional. Never the owner's or a real person's data. The only real profile link is the operator's own LinkedIn (`OPERATOR_LINKEDIN`, footer), exempted by name in `check-dist.mjs`; `www.linkedin.com` is on its host allowlist for that link only.
 - Anyone with a Trakt account can connect. Some Trakt features need VIP and Trakt's account caps apply; `/terms` ("Who can use it") says so. Update it if Trakt's policy changes.
 - Edit `LEGAL_UPDATED` in `src/data/site.ts` whenever `/privacy` or `/terms` changes.
+- `src/styles/tokens.css` and `public/favicon.svg` have byte-identical copies in `internal/brand/` (the server's consent and error pages). Copy them there after any change: `TestBrand_*` fails otherwise. The same holds for the font after an `@fontsource-variable/schibsted-grotesk` upgrade; its test runs only once `npm ci` has installed `node_modules`.
 - The rate limits in `/terms` (120 reads, 30 writes per user per minute) must equal `RATE_LIMIT_READS` and `RATE_LIMIT_WRITES` on the deployed server; they are the server defaults.
 - Build output is `build.format: 'file'`, `trailingSlash: 'never'`: the host must serve `/privacy` from `privacy.html` and `/terms` from `terms.html`. `python3 -m http.server` does not; use the `.html` URLs locally.
 

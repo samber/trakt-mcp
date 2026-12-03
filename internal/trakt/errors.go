@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"io"
+	"log/slog"
 	"math"
 	"net/http"
 	"strconv"
@@ -30,6 +31,16 @@ const (
 	// revokedMessage is the fixed text for a token Trakt still refuses after a
 	// refresh; it tells the user the one action that helps.
 	revokedMessage = "Trakt access was revoked; reconnect this connector"
+	// revokeClientRefusedMessage is a revoke's 401: at the revoke endpoint it
+	// means this application failed to authenticate (RFC 7009 section
+	// 2.2.1), not that the user revoked access.
+	revokeClientRefusedMessage = "Trakt refused this application's client credentials"
+
+	// Log keys of ErrorAttr: the attribute, then the fields of a *Error in it.
+	logKeyError  = "error"
+	logKeyStatus = "status"
+	logKeyKind   = "kind"
+	logKeyCause  = "cause"
 )
 
 // ErrUpstreamAuth means Trakt rejected the user's token even after one
@@ -103,9 +114,11 @@ type Error struct {
 	Message string
 	// RetryAfter is set for KindRateLimited when Trakt sent Retry-After.
 	RetryAfter time.Duration
-	// cause is ErrUpstreamAuth for KindUnauthorized, or the network or context
-	// error (without the url.Error wrapper that carries the URL) for
-	// KindUnreachable and KindCanceled.
+	// cause is nullable. It is ErrUpstreamAuth for an API call's
+	// KindUnauthorized; the network or context error, without the url.Error
+	// wrapper that carries the URL, for KindUnreachable and KindCanceled; and
+	// the build or read error of a revoke that failed outside Trakt's answer
+	// (KindUnknown). It is nil otherwise, a revoke's 401 included.
 	cause error
 	// conflictBody is the first maxErrorBodyBytes of a 409 response; nil for
 	// every other kind.
@@ -131,9 +144,28 @@ func (e *Error) Error() string {
 	return "trakt: status " + strconv.Itoa(e.Status) + ": " + e.Message
 }
 
-// Unwrap exposes ErrUpstreamAuth, context.Canceled or the network cause.
+// Unwrap returns the cause: ErrUpstreamAuth, the context or network error, a
+// revoke's build or read error, or nil.
 func (e *Error) Unwrap() error {
 	return e.cause
+}
+
+// ErrorAttr is the log attribute of a failed Trakt call, under "error". A
+// *Error, found anywhere in err's chain, is logged by status, kind and cause
+// only: its Message can quote Trakt's error_description, which is response
+// body text. Any other error is logged as it is.
+func ErrorAttr(err error) slog.Attr {
+	te, ok := errors.AsType[*Error](err)
+	if !ok {
+		return slog.Any(logKeyError, err)
+	}
+
+	attrs := []any{slog.Int(logKeyStatus, te.Status), slog.String(logKeyKind, te.Kind.String())}
+	if te.cause != nil {
+		attrs = append(attrs, slog.Any(logKeyCause, te.cause))
+	}
+
+	return slog.Group(logKeyError, attrs...)
 }
 
 // kindForStatus maps a non-2xx HTTP status to a Kind.
