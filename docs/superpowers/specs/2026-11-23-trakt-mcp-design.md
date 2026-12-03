@@ -304,3 +304,9 @@ The unprefixed names (`BASE_URL`, `LISTEN`, `LOG_LEVEL`, `METRICS`) can collide 
 - Smart-list `list_id` grammar: the tool accepts a bounded slug or a numeric id, so a real smart-list slug containing `_` or `.` may be rejected before any Trakt call. Unverified live.
 - Confirm the public hostname.
 - Test whether ChatGPT scheduled tasks can call developer-mode apps.
+- Revoke scope at Trakt, unverified live. A sign-in that fails after the code exchange tries to revoke its new access token (section 7), and an existing user's stored grant must survive that. Check with a test Trakt account:
+  1. Consent twice to the same application.
+  2. Compare the 2 access tokens: a new consent must return a new pair.
+  3. Revoke the second access token with `POST /oauth/revoke`.
+  4. Call `/users/settings` with the first access token, then refresh with the first refresh token. Both must succeed.
+- Whether `POST /oauth/revoke` accepts a refresh token. `disconnect` and the 180-day purge send the stored refresh token, while Trakt's documentation describes the `token` field as an access token. Unverified live.
