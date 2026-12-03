@@ -296,6 +296,38 @@ if (!existsSync(`${DIST}llms.txt`)) {
 }
 if (!existsSync(`${DIST}og.png`)) fail('og.png is missing');
 
+// Search result snippets of the indexable pages: titles and descriptions that fit, each unique.
+{
+  // Google cuts result titles near 600 px, about 60 characters, and snippets near 160; below 70 it often writes its own.
+  const TITLE_MAX = 60;
+  const DESCRIPTION_MIN = 70;
+  const DESCRIPTION_MAX = 160;
+  const decode = (text) =>
+    text
+      .replace(/&quot;/g, '"')
+      .replace(/&#39;|&apos;/g, "'")
+      .replace(/&lt;/g, '<')
+      .replace(/&gt;/g, '>')
+      .replace(/&amp;/g, '&');
+
+  const seenTitles = new Map();
+  const seenDescriptions = new Map();
+  for (const { file } of PAGES.filter(({ path }) => path !== null)) {
+    if (!existsSync(`${DIST}${file}`)) continue;
+    const html = read(file);
+    const title = decode(html.match(/<title>([^<]*)<\/title>/)?.[1] ?? '');
+    const description = decode(html.match(/<meta\s+name="description"\s+content="([^"]*)"/)?.[1] ?? '');
+    if (title.length > TITLE_MAX) fail(`${file}: title is ${title.length} characters, limit ${TITLE_MAX}: "${title}"`);
+    if (description && (description.length < DESCRIPTION_MIN || description.length > DESCRIPTION_MAX)) {
+      fail(`${file}: meta description is ${description.length} characters, want ${DESCRIPTION_MIN} to ${DESCRIPTION_MAX}`);
+    }
+    if (title && seenTitles.has(title)) fail(`${file}: title "${title}" duplicates ${seenTitles.get(title)}`);
+    if (description && seenDescriptions.has(description)) fail(`${file}: meta description duplicates ${seenDescriptions.get(description)}`);
+    seenTitles.set(title, file);
+    seenDescriptions.set(description, file);
+  }
+}
+
 if (failures.length > 0) {
   // bearer:disable javascript_lang_logger_leak
   console.error(`${failures.length} check(s) failed:`);

@@ -15,14 +15,22 @@ const GO_TOOLS_DIR = fileURLToPath(new URL('../../internal/tools/', import.meta.
 
 assert.ok(existsSync(DIST), 'dist/ is missing: run `npm run build` before these tests');
 
-/** Runs the gate on a copy of dist/ whose index.html is rewritten by `mutate`. */
-function runGate({ mutate, goToolsDir = GO_TOOLS_DIR } = {}) {
+/**
+ * Runs the gate on a copy of dist/. `mutate` rewrites index.html; `pages` maps another built file to a function
+ * receiving its text and returning the new text; null deletes the file.
+ */
+function runGate({ mutate, pages = {}, goToolsDir = GO_TOOLS_DIR } = {}) {
   const copy = mkdtempSync(join(tmpdir(), 'dist-gate-'));
   try {
     cpSync(DIST, copy, { recursive: true });
     if (mutate) {
       const file = join(copy, 'index.html');
       writeFileSync(file, mutate(readFileSync(file, 'utf8')));
+    }
+    for (const [name, build] of Object.entries(pages)) {
+      const target = join(copy, name);
+      if (build === null) rmSync(target, { force: true });
+      else writeFileSync(target, build(readFileSync(target, 'utf8')));
     }
     return spawnSync(process.execPath, [SCRIPT], {
       env: { ...process.env, DIST_DIR: copy, GO_TOOLS_DIR: goToolsDir },
@@ -63,3 +71,23 @@ test('the gate fails when the Go tools directory is missing instead of skipping 
   assert.equal(result.status, 1);
   assert.match(result.stderr, /internal\/tools/);
 });
+
+// Search result snippets. Each test breaks one rule in a copy of dist/ and expects the gate to name it.
+const titleOf = (file) => readFileSync(`${DIST}${file}`, 'utf8').match(/<title>([^<]*)<\/title>/)[1];
+const descriptionTagOf = (file) => readFileSync(`${DIST}${file}`, 'utf8').match(/<meta name="description" content="[^"]*"/)[0];
+
+const SEO_CASES = [
+  ['a duplicate title', { 'terms.html': (html) => html.replace(/<title>[^<]*<\/title>/, `<title>${titleOf('privacy.html')}</title>`) }, /terms\.html: title .* duplicates privacy\.html/],
+  ['a title over 60 characters', { 'terms.html': (html) => html.replace('<title>', '<title>A much longer prefix that pushes it over: ') }, /terms\.html: title is \d+ characters, limit 60/],
+  ['a meta description over 160 characters', { 'privacy.html': (html) => html.replace(/(<meta name="description" content=")/, `$1${'x'.repeat(170)} `) }, /privacy\.html: meta description is \d+ characters, want 70 to 160/],
+  ['a meta description under 70 characters', { 'privacy.html': (html) => html.replace(/<meta name="description" content="[^"]*"/, '<meta name="description" content="Too short."') }, /privacy\.html: meta description is \d+ characters, want 70 to 160/],
+  ['a duplicate meta description', { 'terms.html': (html) => html.replace(/<meta name="description" content="[^"]*"/, descriptionTagOf('privacy.html')) }, /terms\.html: meta description duplicates privacy\.html/],
+];
+
+for (const [name, pages, expected] of SEO_CASES) {
+  test(`the gate fails on ${name}`, () => {
+    const result = runGate({ pages });
+    assert.equal(result.status, 1, `${name}: the gate passed`);
+    assert.match(result.stderr, expected);
+  });
+}
