@@ -33,6 +33,7 @@ npm test         # unit tests of the page scripts
 npm run build    # static build into dist/
 npm run verify   # contrast of the tokens + the dist gate (run after build)
 node scripts/og.mjs  # regenerate public/og.png by hand when the design changes
+node scripts/optimize-images.mjs  # then write public/og-optimized.png from it; commit both PNGs
 ```
 
 ## Gates
@@ -40,7 +41,7 @@ node scripts/og.mjs  # regenerate public/og.png by hand when the design changes
 Run `check`, `test`, `build`, `verify` before every commit that touches `site/`.
 
 - `scripts/check-contrast.mjs`: WCAG contrast of the palette tokens, light and dark.
-- `scripts/check-dist.mjs`: built pages, canonical URLs, one `h1`, footer links, external hosts only from `ALLOWED_HOSTS` (site, GitHub, the operator's LinkedIn and Ko-fi (`DONATE_URL`, header pill and footer link), Trakt, MCP docs, CNIL, and the three analytics hosts), JSON-LD, sitemap, `robots.txt`, `llms.txt`, `og.png`, scripts under 1.5 KB gzipped, tool list equal to `internal/tools`, privacy and terms requirements (including the "deletion can take up to 180 days" sentence), no "Google" or "contacts" in visible text, Trakt in every title, and on the indexable pages titles of at most 60 characters and descriptions of 70 to 160, each unique.
+- `scripts/check-dist.mjs`: built pages, canonical URLs, one `h1`, footer links, external hosts only from `ALLOWED_HOSTS` (site, GitHub, the operator's LinkedIn and Ko-fi (`DONATE_URL`, header pill and footer link), Trakt, MCP docs, CNIL, and the three analytics hosts), JSON-LD, sitemap, `robots.txt`, `llms.txt`, `og.png` kept as the original with every page's `og:image` and `twitter:image` on `og-optimized.png`, scripts under 1.5 KB gzipped, tool list equal to `internal/tools`, privacy and terms requirements (including the "deletion can take up to 180 days" sentence), no "Google" or "contacts" in visible text, Trakt in every title, and on the indexable pages titles of at most 60 characters and descriptions of 70 to 160, each unique.
 - Lighthouse on `/` and `/privacy` is a manual pre-launch check: target above 90 on all four scores.
 
 ## Rules

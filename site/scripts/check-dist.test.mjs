@@ -91,3 +91,19 @@ for (const [name, pages, expected] of SEO_CASES) {
     assert.match(result.stderr, expected);
   });
 }
+
+// Social preview: pages reference the optimized copy, and the original stays published.
+const OG_CASES = [
+  ['a missing og-optimized.png', { 'og-optimized.png': null }, /og-optimized\.png is missing/],
+  ['a missing original og.png', { 'og.png': null }, /og\.png is missing/],
+  ['a page whose og:image is the original', { 'privacy.html': (html) => html.replace(/(<meta property="og:image" content="[^"]*)og-optimized\.png"/, '$1og.png"') }, /privacy\.html: og:image is .*, want .*og-optimized\.png/],
+  ['a page whose twitter:image is the original', { 'terms.html': (html) => html.replace(/(<meta name="twitter:image" content="[^"]*)og-optimized\.png"/, '$1og.png"') }, /terms\.html: twitter:image is .*, want .*og-optimized\.png/],
+];
+
+for (const [name, pages, expected] of OG_CASES) {
+  test(`the gate fails on ${name}`, () => {
+    const result = runGate({ pages });
+    assert.equal(result.status, 1, `${name}: the gate passed`);
+    assert.match(result.stderr, expected);
+  });
+}
