@@ -55,6 +55,15 @@ const (
 	// rawDSN opens a second connection on the store's file while the store
 	// holds its own.
 	rawDSN = "?_pragma=busy_timeout(5000)"
+	// refuseTokenSaves makes every write of a Trakt token row fail, after the
+	// user row is saved.
+	refuseTokenSaves = `CREATE TRIGGER refuse_token_save BEFORE INSERT ON trakt_tokens
+		BEGIN SELECT RAISE(ABORT, 'token save refused'); END`
+
+	// secondAccess and secondRefresh are the pair of a later consent, so the
+	// first sign-in's stored pair stays distinct from it.
+	secondAccess  = "trakt-access-second"
+	secondRefresh = "trakt-refresh-second"
 )
 
 // env is the adapter wired to a fake Trakt, a temporary store and a real
@@ -617,11 +626,8 @@ func TestFinish_StoreFailureRevokesGrant(t *testing.T) {
 			log: "traktauth: upsert user",
 		},
 		"token save": {
-			breakStore: func(e *env) {
-				e.execRaw(`CREATE TRIGGER refuse_token_save BEFORE INSERT ON trakt_tokens
-					BEGIN SELECT RAISE(ABORT, 'token save refused'); END`)
-			},
-			log: "traktauth: save trakt token",
+			breakStore: func(e *env) { e.execRaw(refuseTokenSaves) },
+			log:        "traktauth: save trakt token",
 		},
 	}
 
@@ -635,6 +641,62 @@ func TestFinish_StoreFailureRevokesGrant(t *testing.T) {
 			e.wantRefusedPage(e.signIn(), http.StatusInternalServerError, titleInternal, msgInternal)
 			e.wantLog(slog.LevelError, tc.log)
 			e.wantRevoked(trakttest.AccessToken)
+		})
+	}
+}
+
+// TestFinish_FailedReSignInKeepsStoredGrant: a user who signs in again and
+// fails after the exchange keeps their user row and their stored Trakt
+// grant, and only the new consent's grant is revoked. Whether Trakt's revoke
+// spares the stored grant is Trakt's half of the contract, which the fake
+// cannot model (design spec section 17).
+func TestFinish_FailedReSignInKeepsStoredGrant(t *testing.T) {
+	t.Parallel()
+
+	cases := map[string]struct {
+		breakStep           func(e *env)
+		status              int
+		title, message, log string
+		level               slog.Level
+	}{
+		"profile lookup": {
+			breakStep: func(e *env) { e.trakt.FailProfile(http.StatusInternalServerError) },
+			status:    http.StatusBadGateway, title: titleTraktFailed, message: msgTraktFailed,
+			log: "traktauth: trakt profile lookup failed", level: slog.LevelWarn,
+		},
+		"token save": {
+			breakStep: func(e *env) { e.execRaw(refuseTokenSaves) },
+			status:    http.StatusInternalServerError, title: titleInternal, message: msgInternal,
+			log: "traktauth: save trakt token", level: slog.LevelError,
+		},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			e := newEnv(t)
+
+			first := e.signIn()
+			if first.err != nil {
+				t.Fatalf("first Finish: %v", first.err)
+			}
+
+			e.trakt.SetTokens(secondAccess, secondRefresh)
+			tc.breakStep(e)
+
+			again := e.signIn()
+			again.secrets = append(again.secrets, secondAccess, secondRefresh)
+
+			e.wantRefusedPage(again, tc.status, tc.title, tc.message)
+			e.wantLog(tc.level, tc.log)
+
+			if u := e.user(); u.ID != first.res.UserID {
+				t.Errorf("user = %+v, want the first sign-in's %s", u, first.res.UserID)
+			}
+
+			e.wantTraktGrant(first.res.UserID)
+			e.wantRevoked(secondAccess)
 		})
 	}
 }

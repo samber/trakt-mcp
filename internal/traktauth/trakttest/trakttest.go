@@ -26,9 +26,10 @@ const (
 	// request without one passes too, as at Trakt, which deprecated it for PKCE.
 	ClientSecret = "trakt-client-secret" //nolint:gosec // G101: a test value, not a credential
 
-	// AccessToken is the Trakt access token every exchange returns.
+	// AccessToken is the Trakt access token every exchange returns unless a
+	// test calls SetTokens.
 	AccessToken = "trakt-access-token" //nolint:gosec // G101: a test value, not a credential
-	// RefreshToken is the Trakt refresh token every exchange returns.
+	// RefreshToken is the Trakt refresh token paired with AccessToken.
 	RefreshToken = "trakt-refresh-token" //nolint:gosec // G101: a test value, not a credential
 
 	// DefaultTraktID is the Trakt user id every sign-in yields unless a test
@@ -83,6 +84,9 @@ type Fake struct {
 	mu sync.Mutex
 	// traktID and slug are the account behind every access token.
 	traktID, slug string
+	// accessToken and refreshToken are the pair the next exchange returns;
+	// users/settings accepts that access token only.
+	accessToken, refreshToken string
 	// exchangeStatus, profileStatus and revokeStatus, when non-zero, make the
 	// token endpoint, users/settings and the revoke endpoint fail with that
 	// status.
@@ -98,7 +102,10 @@ type Fake struct {
 func New(t *testing.T, baseURL string) *Fake {
 	t.Helper()
 
-	return &Fake{t: t, base: baseURL, traktID: DefaultTraktID, slug: DefaultSlug, codes: map[string]grant{}}
+	return &Fake{
+		t: t, base: baseURL, traktID: DefaultTraktID, slug: DefaultSlug,
+		accessToken: AccessToken, refreshToken: RefreshToken, codes: map[string]grant{},
+	}
 }
 
 // Config is the trakt.UpstreamConfig that reaches the fake, with redirectURL
@@ -123,6 +130,16 @@ func (f *Fake) SetAccount(traktID, slug string) {
 	defer f.mu.Unlock()
 
 	f.traktID, f.slug = traktID, slug
+}
+
+// SetTokens makes every later exchange return this pair, and users/settings
+// accept this access token instead of the previous one, as for a new consent
+// at Trakt.
+func (f *Fake) SetTokens(accessToken, refreshToken string) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+
+	f.accessToken, f.refreshToken = accessToken, refreshToken
 }
 
 // FailExchange makes the token endpoint answer status from now on; 0 restores
@@ -231,7 +248,7 @@ func (f *Fake) serveToken(w http.ResponseWriter, r *http.Request) {
 	g, known := f.codes[code]
 	// A code works once, failed exchanges included.
 	delete(f.codes, code)
-	failure := f.exchangeStatus
+	failure, accessToken, refreshToken := f.exchangeStatus, f.accessToken, f.refreshToken
 	f.mu.Unlock()
 
 	if failure != 0 {
@@ -252,8 +269,8 @@ func (f *Fake) serveToken(w http.ResponseWriter, r *http.Request) {
 	}
 
 	f.writeJSON(w, http.StatusOK, map[string]any{
-		"access_token":  AccessToken,
-		"refresh_token": RefreshToken,
+		"access_token":  accessToken,
+		"refresh_token": refreshToken,
 		"token_type":    "bearer",
 		"expires_in":    int64(accessTokenLifetime.Seconds()),
 		"scope":         "public",
@@ -296,12 +313,12 @@ func (f *Fake) recordRevoke(token string) int {
 	return f.revokeStatus
 }
 
-// serveSettings answers the account behind AccessToken. A failure set by
-// FailProfile quotes the presented token in its error description, so a test
-// sees whether response bodies reach logs.
+// serveSettings answers the account behind the current access token. A
+// failure set by FailProfile quotes the presented token in its error
+// description, so a test sees whether response bodies reach logs.
 func (f *Fake) serveSettings(w http.ResponseWriter, r *http.Request) {
 	f.mu.Lock()
-	failure, traktID, slug := f.profileStatus, f.traktID, f.slug
+	failure, traktID, slug, accessToken := f.profileStatus, f.traktID, f.slug, f.accessToken
 	f.mu.Unlock()
 
 	auth := r.Header.Get(headerAuth)
@@ -316,7 +333,7 @@ func (f *Fake) serveSettings(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if auth != bearerPrefix+AccessToken {
+	if auth != bearerPrefix+accessToken {
 		f.writeOAuthError(w, http.StatusUnauthorized, errInvalidGrant, "invalid token")
 		return
 	}
