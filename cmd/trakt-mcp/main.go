@@ -19,9 +19,6 @@ import (
 	"github.com/samber/trakt-mcp/internal/trakt"
 )
 
-// version is set at build time with -ldflags "-X main.version=<tag>".
-var version = "dev"
-
 const (
 	cmdGenkey  = "genkey"
 	cmdVersion = "version"
@@ -63,7 +60,7 @@ func run(args []string, getenv func(string) string, stdout, stderr io.Writer) in
 
 // runVersion prints the build version.
 func runVersion(stdout io.Writer) int {
-	if _, err := fmt.Fprintln(stdout, version); err != nil {
+	if _, err := fmt.Fprintln(stdout, appVersion()); err != nil {
 		return exitFailure
 	}
 
@@ -209,9 +206,4 @@ func disconnectUser(ctx context.Context, st *store.Store, rv revoker, who string
 	_, err = fmt.Fprintf(stdout, "disconnected trakt id %s (slug %s, user %s)\n", u.TraktID, u.TraktSlug, u.ID)
 
 	return err
-}
-
-// userAgent identifies this project and build to Trakt, never a user.
-func userAgent() string {
-	return "trakt-mcp/" + version
 }

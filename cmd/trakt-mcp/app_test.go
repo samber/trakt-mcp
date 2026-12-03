@@ -342,15 +342,17 @@ func callTool(t *testing.T, a *testApp, token, name string) error {
 }
 
 // statsAPI is Trakt's /users/me/stats on the fake's prefix; it records the
-// Authorization header of every call.
+// Authorization and User-Agent headers of every call.
 type statsAPI struct {
-	mu    sync.Mutex
-	auths []string
+	mu     sync.Mutex
+	auths  []string
+	agents []string
 }
 
 func (s *statsAPI) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	s.mu.Lock()
 	s.auths = append(s.auths, r.Header.Get("Authorization"))
+	s.agents = append(s.agents, r.Header.Get("User-Agent"))
 	s.mu.Unlock()
 
 	w.Header().Set("Content-Type", "application/json")
@@ -362,6 +364,33 @@ func (s *statsAPI) authorizations() []string {
 	defer s.mu.Unlock()
 
 	return slices.Clone(s.auths)
+}
+
+func (s *statsAPI) userAgents() []string {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	return slices.Clone(s.agents)
+}
+
+// TestApp_UserAgentOnTraktCalls: a Trakt API call made for a tool names this
+// binary and its version, as Trakt asks every application to.
+func TestApp_UserAgentOnTraktCalls(t *testing.T) {
+	t.Parallel()
+
+	a := newTestApp(t, servedAuthConfig(t, slog.New(slog.DiscardHandler)))
+
+	stats := &statsAPI{}
+	a.outer.Handle("GET "+fakeTraktPrefix+"/users/me/stats", stats)
+
+	if err := callTool(t, a, connectClient(t, a), toolUserStats); err != nil {
+		t.Fatal(err)
+	}
+
+	want := "trakt-mcp/" + appVersion()
+	if got := stats.userAgents(); !slices.Equal(got, []string{want}) {
+		t.Errorf("Trakt API calls carried User-Agent %q, want [%q]", got, want)
+	}
 }
 
 // TestApp_UserIDReachesTools: the user id Trakt's sign-in returned travels in

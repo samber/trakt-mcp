@@ -22,7 +22,13 @@ The server listens on `127.0.0.1:8080`, stores its database in `./data/trakt-mcp
 
 Plain `http` is accepted only for `localhost` and `127.0.0.1`. Claude and ChatGPT connect from their own cloud, so they cannot reach a server on your laptop: to try them, expose the server through an HTTPS tunnel and use the tunnel URL as `--base-url`, or deploy it on a server with a public HTTPS address.
 
-No prebuilt binary or Docker image is published today: build with `go install` or `go build ./cmd/trakt-mcp` (`CGO_ENABLED=0` works); `make build` only checks that every package compiles.
+No prebuilt binary or Docker image is published today: build with `go install`, `go build ./cmd/trakt-mcp` or `make build` (`CGO_ENABLED=0` works).
+
+The build sets the version that `trakt-mcp version` prints and that every request to Trakt sends in its `User-Agent` header (`trakt-mcp/<version>`):
+
+- `make build` compiles every package, then writes `bin/trakt-mcp` stamped with the output of `git describe --tags --always --dirty`. Run `make build VERSION=v1.2.3` to stamp another value.
+- Without make, stamp it yourself: `go build -ldflags "-X main.version=v1.2.3" ./cmd/trakt-mcp`.
+- An unstamped binary reports the module version that `go install ...@v1.2.3` records. Failing that, it reports the commit (12 characters, plus `-dirty` when the checkout had uncommitted changes), else `dev`.
 
 ## Commands
 

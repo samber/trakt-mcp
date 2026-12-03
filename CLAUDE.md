@@ -9,7 +9,8 @@
 
 ## Package map
 
-- `cmd/trakt-mcp`: subcommands `serve`, `genkey`, `rekey`, `disconnect <trakt slug or numeric trakt id>`, `version`, listed once in `allCommands` for the unknown-command message; wiring in `serve.go` (`authConfig`, `newApp`). `TestConformanceTR` runs the shared suite against that wiring, Trakt faked.
+- `cmd/trakt-mcp`: subcommands `serve`, `genkey`, `rekey`, `disconnect <trakt slug or numeric trakt id>`, `version`, listed once in `allCommands` for the unknown-command message; wiring in `serve.go` (`authConfig`, `newApp`).
+  - `version.go`: `main.version`, stamped by `make build` (`git describe`); empty, it falls back to the build info (module version, then 12-character VCS revision with `-dirty`, then `dev`). `userAgent()` sends `trakt-mcp/<version>` on every Trakt call. `TestConformanceTR` runs the shared suite against that wiring, Trakt faked.
   - `TestMain` (`sqlite_test.go`) turns off SQLite sync on every test connection: a CI disk can take over half a second per fsync, enough to break the suite's 10 s request bound.
 - `internal/brand`: the site's `tokens.css`, `favicon.svg` and Schibsted Grotesk font (OFL), embedded for the authorization pages; `Branding(siteURL)` returns them. Tests keep the copies byte-identical to `site/`.
 - `internal/config`: flags plus unprefixed env (flag name uppercased, dashes to underscores), per-command required values, `Usage` text (subcommands from `commandsUsage`, then flags).
@@ -54,7 +55,7 @@ go generate ./internal/trakt/api && git diff --exit-code internal/trakt   # gene
 - Run `make plugin-openai` whenever anything in `plugin/openai/` changes, or a tool name, title or description changes. Bump `version` in `plugin/openai/.agent-plugin/plugin.json` first: OpenAI rejects a changed package with an old version.
 - Change the tool count in one test only (`TestRegistryHas79Tools`, renamed with the count); keep README, plugin and site lists in sync.
 
-Other `make` targets: `build`, `coverage` (writes `cover.out`, `cover.html`), `bench`, `watch-test`, `watch-bench`, `tools`, `lint-fix`, `audit`, `outdated`, `weight`. `generate`, `spec-fetch` and `plugin-openai` are described above.
+Other `make` targets: `build` (compiles every package, then writes `bin/trakt-mcp` stamped with `git describe`; `VERSION=` overrides), `coverage` (writes `cover.out`, `cover.html`), `bench`, `watch-test`, `watch-bench`, `tools`, `lint-fix`, `audit`, `outdated`, `weight`. `generate`, `spec-fetch` and `plugin-openai` are described above.
 
 ## CI and automation
 

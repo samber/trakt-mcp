@@ -22,8 +22,15 @@ generate:
 
 .PHONY: spec-fetch generate
 
+# VERSION is stamped into the binary as main.version. Outside a git checkout
+# it is empty, and the binary falls back to the version Go embeds.
+VERSION ?= $(shell git describe --tags --always --dirty 2>/dev/null)
+
+# build compiles every package (CI relies on it), then writes the stamped
+# binary to bin/trakt-mcp.
 build:
 	go build -v ./...
+	go build -ldflags "-X main.version=$(VERSION)" -o bin/trakt-mcp ./cmd/trakt-mcp
 
 plugin-openai:
 	mkdir -p dist

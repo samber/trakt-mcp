@@ -228,7 +228,7 @@ func newApp(d appDeps) (*app, error) {
 		Limiter:             lim,
 		Verifier:            authSrv.Verifier(),
 		ResourceMetadataURL: authSrv.ResourceMetadataURL(),
-		Version:             version,
+		Version:             appVersion(),
 		Logger:              d.log,
 		Metrics:             d.metrics,
 	})
