@@ -194,7 +194,7 @@ func newFlagSet(getenv func(string) string, r *raw) (*flag.FlagSet, error) {
 	return fs, errors.Join(errs...)
 }
 
-// Usage writes the flag list and env-only secrets to w.
+// Usage writes the subcommands, the flag list and the env-only secrets to w.
 func Usage(w io.Writer) {
 	fs, err := newFlagSet(func(string) string { return "" }, &raw{})
 	if err != nil {
@@ -202,13 +202,18 @@ func Usage(w io.Writer) {
 		return
 	}
 
+	_, _ = fmt.Fprintf(w, "Commands: %s\n\n", commandsUsage)
+
 	fs.SetOutput(w)
 	fs.PrintDefaults()
 
-	_, _ = fmt.Fprintln(w, "\nEvery flag also reads the env var of the same name, uppercased with dashes as underscores (--db-path: DB_PATH); the flag wins.")
+	_, _ = fmt.Fprint(w, "\nEvery flag also reads an env var named after it in upper snake case (--db-path: DB_PATH); the flag wins.\n")
 	_, _ = fmt.Fprintf(w, "Env only (required): %s\n", envEncryptionKeys)
 	_, _ = fmt.Fprintf(w, "Env only (optional, deprecated by Trakt in favor of PKCE): %s\n", envTraktClientSecret)
 }
+
+// commandsUsage lists every subcommand with its arguments, for Usage.
+const commandsUsage = "serve (default), genkey, rekey, disconnect <trakt-slug-or-id>, version"
 
 // Subcommands that read configuration. genkey and version need none.
 const (

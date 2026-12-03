@@ -9,10 +9,10 @@
 
 ## Package map
 
-- `cmd/trakt-mcp`: subcommands `serve`, `genkey`, `rekey`, `disconnect <trakt slug or numeric trakt id>`, `version`; wiring in `serve.go` (`authConfig`, `newApp`). `TestConformanceTR` runs the shared suite against that wiring, Trakt faked.
+- `cmd/trakt-mcp`: subcommands `serve`, `genkey`, `rekey`, `disconnect <trakt slug or numeric trakt id>`, `version`, listed once in `allCommands` for the unknown-command message; wiring in `serve.go` (`authConfig`, `newApp`). `TestConformanceTR` runs the shared suite against that wiring, Trakt faked.
   - `TestMain` (`sqlite_test.go`) turns off SQLite sync on every test connection: a CI disk can take over half a second per fsync, enough to break the suite's 10 s request bound.
 - `internal/brand`: the site's `tokens.css`, `favicon.svg` and Schibsted Grotesk font (OFL), embedded for the authorization pages; `Branding(siteURL)` returns them. Tests keep the copies byte-identical to `site/`.
-- `internal/config`: flags plus unprefixed env (flag name uppercased, dashes to underscores), per-command required values.
+- `internal/config`: flags plus unprefixed env (flag name uppercased, dashes to underscores), per-command required values, `Usage` text (subcommands from `commandsUsage`, then flags).
 - `internal/crypto`: rotatable AES-256-GCM keyring (`keyid:base64`).
 - `internal/jobs`: per-minute flush of batched `last_seen_at` (`Store.Close` flushes too), hourly `mcpauth` expired-row cleanup (tokens, sign-ins in progress, client assertion ids).
   - Daily purge of users inactive 180 days: delete rows first (`mcpauth` rows in the same transaction), then revoke at Trakt; guarded against reconnects.

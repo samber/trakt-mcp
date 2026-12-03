@@ -423,3 +423,18 @@ func newDisconnectFixture(ctx context.Context, t *testing.T, withToken bool) (*s
 
 	return st, u
 }
+
+func TestRun_UnknownCommandListsAll(t *testing.T) {
+	t.Parallel()
+
+	var out, errOut bytes.Buffer
+	if code := run([]string{"bogus"}, noEnv, &out, &errOut); code != exitFailure {
+		t.Fatalf("exit = %d", code)
+	}
+
+	for _, cmd := range allCommands {
+		if !strings.Contains(errOut.String(), cmd) {
+			t.Errorf("stderr %q does not list %q", errOut.String(), cmd)
+		}
+	}
+}

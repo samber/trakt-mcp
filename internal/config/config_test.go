@@ -802,3 +802,34 @@ func TestLoad_EncryptionKeysTrimmed(t *testing.T) {
 		t.Errorf("whitespace-only keys: err = %v, want %q", err, want)
 	}
 }
+
+// TestUsageListsCommands checks that Usage names every subcommand, with the
+// positional argument disconnect takes.
+func TestUsageListsCommands(t *testing.T) {
+	t.Parallel()
+
+	var sb strings.Builder
+
+	Usage(&sb)
+
+	for _, want := range []string{"serve (default)", "genkey", CmdRekey, CmdDisconnect + " <trakt-slug-or-id>", "version"} {
+		if !strings.Contains(sb.String(), want) {
+			t.Errorf("Usage lacks %q", want)
+		}
+	}
+}
+
+// TestUsageEnvSentence pins the sentence on env var names, shared word for
+// word with the sibling servers.
+func TestUsageEnvSentence(t *testing.T) {
+	t.Parallel()
+
+	var sb strings.Builder
+
+	Usage(&sb)
+
+	const want = "Every flag also reads an env var named after it in upper snake case (--db-path: DB_PATH); the flag wins.\n"
+	if !strings.Contains(sb.String(), want) {
+		t.Errorf("Usage = %q, want it to hold %q", sb.String(), want)
+	}
+}
