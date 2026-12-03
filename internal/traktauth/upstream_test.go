@@ -1,0 +1,531 @@
+package traktauth_test
+
+import (
+	"crypto/sha256"
+	"database/sql"
+	"encoding/base64"
+	"encoding/json"
+	"errors"
+	"log/slog"
+	"net/http"
+	"net/http/httptest"
+	"net/url"
+	"path/filepath"
+	"strconv"
+	"strings"
+	"testing"
+	"time"
+
+	_ "modernc.org/sqlite" // database/sql driver of the mcpauth store
+
+	"github.com/samber/trakt-mcp/internal/crypto"
+	"github.com/samber/trakt-mcp/internal/mcpauth"
+	"github.com/samber/trakt-mcp/internal/mcpauth/conformance"
+	"github.com/samber/trakt-mcp/internal/store"
+	"github.com/samber/trakt-mcp/internal/trakt"
+	"github.com/samber/trakt-mcp/internal/traktauth"
+	"github.com/samber/trakt-mcp/internal/traktauth/trakttest"
+)
+
+const (
+	testIssuer   = "https://mcp.example.com"
+	testCallback = "/oauth/trakt/callback"
+	testScope    = "trakt"
+	testSecret   = "0123456789abcdef0123456789abcdef"
+	// testPendingID is the sign-in id, sent to Trakt as the state.
+	testPendingID = "pending-1"
+	// testAuthDSN opens the mcpauth store with foreign keys on, as the app's
+	// database does.
+	testAuthDSN = "?_pragma=foreign_keys(1)"
+	// renamedSlug is the account's slug after a rename on Trakt.
+	renamedSlug = "ada-byron"
+
+	titleTraktFailed = "Trakt sign-in failed"
+	msgTraktFailed   = "Trakt did not complete the sign-in. Start again from your assistant."
+	titleInternal    = "Something went wrong"
+	msgInternal      = "The server could not complete the sign-in. Start again from your assistant."
+)
+
+// env is the adapter wired to a fake Trakt, a temporary store and a real
+// mcpauth server that renders its pages.
+type env struct {
+	t       *testing.T
+	trakt   *trakttest.Fake
+	cfg     trakt.UpstreamConfig
+	traktUp *trakt.Upstream
+	st      *store.Store
+	up      *traktauth.Upstream
+	logs    *conformance.LogRecorder
+	// browser follows no redirect: each step reads the Location it gets.
+	browser *http.Client
+}
+
+func newEnv(t *testing.T) *env {
+	t.Helper()
+
+	key, err := crypto.GenerateKey()
+	if err != nil {
+		t.Fatalf("GenerateKey: %v", err)
+	}
+
+	kr, err := crypto.ParseKeyring(key)
+	if err != nil {
+		t.Fatalf("ParseKeyring: %v", err)
+	}
+
+	st, err := store.Open(t.Context(), filepath.Join(t.TempDir(), "db.sqlite"), kr)
+	if err != nil {
+		t.Fatalf("store.Open: %v", err)
+	}
+
+	t.Cleanup(func() {
+		if err := st.Close(); err != nil {
+			t.Errorf("store.Close: %v", err)
+		}
+	})
+
+	mux := http.NewServeMux()
+	srv := httptest.NewServer(mux)
+	t.Cleanup(srv.Close)
+
+	fake := trakttest.New(t, srv.URL)
+	mux.Handle("/", fake.Handler())
+
+	logs := conformance.NewLogRecorder()
+	cfg := fake.Config(testIssuer + testCallback)
+	cfg.HTTP, cfg.Logger = srv.Client(), logs.Logger()
+	traktUp := trakt.NewUpstream(cfg, st)
+	up := traktauth.New(st, traktUp, logs.Logger())
+
+	pages, err := mcpauth.New(mcpauth.Config{
+		Issuer:        testIssuer,
+		Scope:         testScope,
+		RefreshTTL:    time.Hour,
+		CallbackPath:  testCallback,
+		Secret:        []byte(testSecret),
+		PageTemplates: traktauth.PageTemplates(),
+		Logger:        logs.Logger(),
+	}, openAuthStore(t), up)
+	if err != nil {
+		t.Fatalf("mcpauth.New: %v", err)
+	}
+
+	up.UsePages(pages)
+
+	browser := srv.Client()
+	browser.CheckRedirect = func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }
+
+	return &env{t: t, trakt: fake, cfg: cfg, traktUp: traktUp, st: st, up: up, logs: logs, browser: browser}
+}
+
+// openAuthStore opens the mcpauth server's own store on a temporary
+// database; the adapter's pages need the server, not its rows.
+func openAuthStore(t *testing.T) *mcpauth.Store {
+	t.Helper()
+
+	db, err := sql.Open("sqlite", filepath.Join(t.TempDir(), "auth.db")+testAuthDSN)
+	if err != nil {
+		t.Fatalf("open auth db: %v", err)
+	}
+
+	db.SetMaxOpenConns(1)
+	t.Cleanup(func() {
+		if err := db.Close(); err != nil {
+			t.Errorf("close auth db: %v", err)
+		}
+	})
+
+	if err := mcpauth.Migrate(t.Context(), db); err != nil {
+		t.Fatalf("mcpauth.Migrate: %v", err)
+	}
+
+	return mcpauth.OpenStore(db, nil)
+}
+
+// attempt is one Finish call and what it left.
+type attempt struct {
+	res mcpauth.FinishResult
+	err error
+	rec *httptest.ResponseRecorder
+	// secrets are the sign-in's Trakt code and PKCE verifier: neither may
+	// reach the logs or the page.
+	secrets []string
+}
+
+// start runs up's Start for a new MCP sign-in named id and returns it with
+// the URL it sends the browser to.
+func (e *env) start(up *traktauth.Upstream, id string) (*mcpauth.Pending, *url.URL) {
+	e.t.Helper()
+
+	p := &mcpauth.Pending{ID: id, Kind: mcpauth.KindMCP}
+	rec := httptest.NewRecorder()
+	req := httptest.NewRequestWithContext(e.t.Context(), http.MethodPost, testIssuer+"/oauth/consent", nil)
+
+	if err := up.Start(rec, req, p); err != nil {
+		e.t.Fatalf("Start: %v", err)
+	}
+
+	if rec.Code != http.StatusSeeOther {
+		e.t.Fatalf("Start status = %d, want 303", rec.Code)
+	}
+
+	loc, err := url.Parse(rec.Header().Get("Location"))
+	if err != nil {
+		e.t.Fatalf("parse Location: %v", err)
+	}
+
+	return p, loc
+}
+
+// callback follows Trakt's sign-in at authURL and returns the callback
+// request Trakt sends the browser back with.
+func (e *env) callback(authURL *url.URL) *http.Request {
+	e.t.Helper()
+
+	req, err := http.NewRequestWithContext(e.t.Context(), http.MethodGet, authURL.String(), nil)
+	if err != nil {
+		e.t.Fatalf("request: %v", err)
+	}
+
+	resp, err := e.browser.Do(req)
+	if err != nil {
+		e.t.Fatalf("GET authorize: %v", err)
+	}
+
+	if err := resp.Body.Close(); err != nil {
+		e.t.Fatalf("close: %v", err)
+	}
+
+	if resp.StatusCode != http.StatusFound {
+		e.t.Fatalf("fake Trakt answered %d", resp.StatusCode)
+	}
+
+	return httptest.NewRequestWithContext(e.t.Context(), http.MethodGet, resp.Header.Get("Location"), nil)
+}
+
+// finish runs up's Finish for p on the callback request cb.
+func (e *env) finish(up *traktauth.Upstream, p *mcpauth.Pending, cb *http.Request, secrets ...string) attempt {
+	e.t.Helper()
+
+	rec := httptest.NewRecorder()
+	res, err := up.Finish(rec, cb, p)
+
+	return attempt{res: res, err: err, rec: rec, secrets: append(secrets, cb.URL.Query().Get("code"))}
+}
+
+// signInWith runs a whole sign-in through up.
+func (e *env) signInWith(up *traktauth.Upstream) attempt {
+	e.t.Helper()
+
+	p, authURL := e.start(up, testPendingID)
+
+	return e.finish(up, p, e.callback(authURL), verifierOf(e.t, p))
+}
+
+// signIn runs a whole sign-in through the adapter wired to the pages.
+func (e *env) signIn() attempt {
+	e.t.Helper()
+
+	return e.signInWith(e.up)
+}
+
+// verifierOf returns the PKCE verifier Start kept in p.
+func verifierOf(t *testing.T, p *mcpauth.Pending) string {
+	t.Helper()
+
+	var data struct {
+		Verifier string `json:"verifier"`
+	}
+	if err := json.Unmarshal(p.AppData(), &data); err != nil || data.Verifier == "" {
+		t.Fatalf("app data %q holds no verifier (%v)", p.AppData(), err)
+	}
+
+	return data.Verifier
+}
+
+// s256 is the PKCE S256 challenge of verifier (RFC 7636 §4.2).
+func s256(verifier string) string {
+	sum := sha256.Sum256([]byte(verifier))
+	return base64.RawURLEncoding.EncodeToString(sum[:])
+}
+
+// user returns the stored user of the fake's account.
+func (e *env) user() store.User {
+	e.t.Helper()
+
+	u, err := e.st.UserBySlugOrTraktID(e.t.Context(), trakttest.DefaultTraktID)
+	if err != nil {
+		e.t.Fatalf("user not stored: %v", err)
+	}
+
+	return u
+}
+
+// wantTraktGrant checks that userID's stored Trakt token decrypts to the
+// pair the fake issued.
+func (e *env) wantTraktGrant(userID string) {
+	e.t.Helper()
+
+	tok, err := e.st.TraktToken(e.t.Context(), userID)
+	if err != nil {
+		e.t.Fatalf("TraktToken: %v", err)
+	}
+
+	if tok.AccessToken != trakttest.AccessToken || tok.RefreshToken != trakttest.RefreshToken || tok.Expiry.IsZero() {
+		e.t.Errorf("trakt token = %+v, want the exchanged pair with an expiry", tok)
+	}
+}
+
+// wantNoUser checks that no sign-in stored the fake's account.
+func (e *env) wantNoUser() {
+	e.t.Helper()
+
+	if u, err := e.st.UserBySlugOrTraktID(e.t.Context(), trakttest.DefaultTraktID); !errors.Is(err, store.ErrNotFound) {
+		e.t.Errorf("refused user stored: %+v, %v", u, err)
+	}
+}
+
+// wantSecretsKept checks that no Trakt token, code or verifier reached the
+// logs or the page.
+func (e *env) wantSecretsKept(a attempt) {
+	e.t.Helper()
+
+	secrets := append([]string{trakttest.AccessToken, trakttest.RefreshToken}, a.secrets...)
+
+	for _, secret := range secrets {
+		if secret == "" {
+			continue
+		}
+
+		for _, r := range e.logs.Records() {
+			if r.Contains(secret) {
+				e.t.Errorf("log %q %v holds a Trakt secret", r.Message, r.Attrs)
+			}
+		}
+
+		if strings.Contains(a.rec.Body.String(), secret) {
+			e.t.Errorf("page holds a Trakt secret: %s", a.rec.Body)
+		}
+	}
+}
+
+// wantRefused checks a sign-in refused with a page of status showing title
+// and message, that stored no user and kept every secret.
+func (e *env) wantRefused(a attempt, status int, title, message string) {
+	e.t.Helper()
+
+	if a.err == nil {
+		e.t.Fatal("Finish accepted the sign-in")
+	}
+
+	if a.rec.Code != status {
+		e.t.Errorf("status = %d, want %d: %s", a.rec.Code, status, a.rec.Body)
+	}
+
+	if !strings.Contains(a.rec.Header().Get("Content-Security-Policy"), "default-src 'none'") {
+		e.t.Errorf("page lacks the pages' security headers: %v", a.rec.Header())
+	}
+
+	for _, want := range []string{title, message} {
+		if !strings.Contains(a.rec.Body.String(), want) {
+			e.t.Errorf("page lacks %q: %s", want, a.rec.Body)
+		}
+	}
+
+	e.wantNoUser()
+	e.wantSecretsKept(a)
+}
+
+// wantLog checks that a record at level carries message.
+func (e *env) wantLog(level slog.Level, message string) {
+	e.t.Helper()
+
+	for _, r := range e.logs.Records() {
+		if r.Level == level && r.Message == message {
+			return
+		}
+	}
+
+	e.t.Errorf("no %s log %q in %+v", level, message, e.logs.Records())
+}
+
+func TestStart_RedirectsToTraktWithS256(t *testing.T) {
+	t.Parallel()
+
+	e := newEnv(t)
+	p, loc := e.start(e.up, testPendingID)
+	verifier := verifierOf(t, p)
+
+	if !strings.HasPrefix(loc.String(), e.cfg.AuthURL+"?") {
+		t.Errorf("Start sends the browser to %s, want Trakt's consent page %s", loc, e.cfg.AuthURL)
+	}
+
+	q := loc.Query()
+	for key, want := range map[string]string{
+		"state":                 p.ID,
+		"response_type":         "code",
+		"client_id":             trakttest.ClientID,
+		"redirect_uri":          testIssuer + testCallback,
+		"code_challenge_method": "S256",
+		"code_challenge":        s256(verifier),
+	} {
+		if got := q.Get(key); got != want {
+			t.Errorf("%s = %q, want %q", key, got, want)
+		}
+	}
+
+	// A second sign-in gets its own state and verifier.
+	other, again := e.start(e.up, "pending-2")
+	if again.Query().Get("state") != other.ID || verifierOf(t, other) == verifier ||
+		again.Query().Get("code_challenge") == q.Get("code_challenge") {
+		t.Errorf("second sign-in: state %q, challenge %q; want its own", again.Query().Get("state"),
+			again.Query().Get("code_challenge"))
+	}
+}
+
+func TestFinish_StoresUserAndTraktGrant(t *testing.T) {
+	t.Parallel()
+
+	e := newEnv(t)
+	a := e.signIn()
+
+	if a.err != nil {
+		t.Fatalf("Finish: %v", a.err)
+	}
+
+	// The server writes the redirect with its code: Finish writes nothing.
+	if a.rec.Code != http.StatusOK || a.rec.Body.Len() != 0 {
+		t.Errorf("Finish wrote %d %q", a.rec.Code, a.rec.Body)
+	}
+
+	u := e.user()
+	if a.res.UserID != u.ID || a.res.AppStep {
+		t.Errorf("result = %+v, want user %s", a.res, u.ID)
+	}
+
+	if u.TraktID != trakttest.DefaultTraktID || u.TraktSlug != trakttest.DefaultSlug {
+		t.Errorf("user = %+v, want Trakt id %s and slug %s", u, trakttest.DefaultTraktID, trakttest.DefaultSlug)
+	}
+
+	if bySlug, err := e.st.UserBySlugOrTraktID(t.Context(), trakttest.DefaultSlug); err != nil || bySlug.ID != u.ID {
+		t.Errorf("user by slug = %+v, %v; want %s", bySlug, err, u.ID)
+	}
+
+	e.wantTraktGrant(u.ID)
+	e.wantSecretsKept(a)
+}
+
+// TestFinish_SlugChangeKeepsUser: an account renamed on Trakt since its last
+// sign-in keeps its user id, and its slug follows the rename.
+func TestFinish_SlugChangeKeepsUser(t *testing.T) {
+	t.Parallel()
+
+	e := newEnv(t)
+
+	first := e.signIn()
+	if first.err != nil {
+		t.Fatalf("first Finish: %v", first.err)
+	}
+
+	e.trakt.SetAccount(trakttest.DefaultTraktID, renamedSlug)
+
+	second := e.signIn()
+	if second.err != nil {
+		t.Fatalf("second Finish: %v", second.err)
+	}
+
+	if second.res.UserID != first.res.UserID {
+		t.Errorf("user id = %s after the rename, want %s", second.res.UserID, first.res.UserID)
+	}
+
+	if u := e.user(); u.ID != first.res.UserID || u.TraktSlug != renamedSlug {
+		t.Errorf("user = %+v, want id %s with slug %s", u, first.res.UserID, renamedSlug)
+	}
+
+	if _, err := e.st.UserBySlugOrTraktID(t.Context(), trakttest.DefaultSlug); !errors.Is(err, store.ErrNotFound) {
+		t.Errorf("old slug still finds a user: %v", err)
+	}
+}
+
+// TestFinish_ExchangeFailureShowsPage: Trakt's token endpoint refusing the
+// code (expired, replayed) or failing ends in the failed-sign-in page, with
+// no user stored and the code kept out of the logs.
+func TestFinish_ExchangeFailureShowsPage(t *testing.T) {
+	t.Parallel()
+
+	for _, status := range []int{http.StatusBadRequest, http.StatusUnauthorized, http.StatusInternalServerError} {
+		t.Run(strconv.Itoa(status), func(t *testing.T) {
+			t.Parallel()
+
+			e := newEnv(t)
+			e.trakt.FailExchange(status)
+
+			e.wantRefused(e.signIn(), http.StatusBadGateway, titleTraktFailed, msgTraktFailed)
+			e.wantLog(slog.LevelWarn, "traktauth: trakt code exchange failed")
+		})
+	}
+}
+
+// TestFinish_ProfileFailureShowsPage: a users/settings failure, or a profile
+// without a slug, ends in the failed-sign-in page with no user stored.
+func TestFinish_ProfileFailureShowsPage(t *testing.T) {
+	t.Parallel()
+
+	cases := map[string]func(f *trakttest.Fake){
+		"status 403": func(f *trakttest.Fake) { f.FailProfile(http.StatusForbidden) },
+		"status 500": func(f *trakttest.Fake) { f.FailProfile(http.StatusInternalServerError) },
+		"no slug":    func(f *trakttest.Fake) { f.SetAccount(trakttest.DefaultTraktID, "") },
+	}
+
+	for name, configure := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			e := newEnv(t)
+			configure(e.trakt)
+
+			e.wantRefused(e.signIn(), http.StatusBadGateway, titleTraktFailed, msgTraktFailed)
+			e.wantLog(slog.LevelWarn, "traktauth: trakt profile lookup failed")
+		})
+	}
+}
+
+// TestFinish_WithoutStartDataFails: a sign-in whose app data lost Start's
+// verifier cannot exchange the code; it ends in the internal error page,
+// logged at error with the sign-in's kind.
+func TestFinish_WithoutStartDataFails(t *testing.T) {
+	t.Parallel()
+
+	e := newEnv(t)
+	started, authURL := e.start(e.up, testPendingID)
+	bare := &mcpauth.Pending{ID: started.ID, Kind: mcpauth.KindMCP}
+
+	e.wantRefused(e.finish(e.up, bare, e.callback(authURL), verifierOf(t, started)),
+		http.StatusInternalServerError, titleInternal, msgInternal)
+
+	for _, r := range e.logs.Records() {
+		if r.Level == slog.LevelError && strings.HasPrefix(r.Message, "traktauth: ") && r.Attrs["kind"] == mcpauth.KindMCP {
+			return
+		}
+	}
+
+	t.Errorf("no traktauth error log with kind %q in %+v", mcpauth.KindMCP, e.logs.Records())
+}
+
+// TestFinish_NoPagesWritesNothing: before UsePages, a refused sign-in writes
+// nothing, so the server shows its generic page.
+func TestFinish_NoPagesWritesNothing(t *testing.T) {
+	t.Parallel()
+
+	e := newEnv(t)
+	bare := traktauth.New(e.st, e.traktUp, e.logs.Logger())
+	e.trakt.FailExchange(http.StatusUnauthorized)
+
+	a := e.signInWith(bare)
+	if a.err == nil || a.rec.Code != http.StatusOK || a.rec.Body.Len() != 0 || len(a.rec.Header()) != 0 {
+		t.Errorf("Finish = %v, wrote %d %v %q; want an error and nothing written", a.err, a.rec.Code, a.rec.Header(), a.rec.Body)
+	}
+
+	e.wantNoUser()
+	e.wantSecretsKept(a)
+}

@@ -1,0 +1,196 @@
+// Package traktauth is the Trakt sign-in of the shared authorization server
+// (internal/mcpauth). Start sends the browser to Trakt's consent page with
+// PKCE; Finish exchanges Trakt's code, reads the account's profile, stores
+// the user and their encrypted Trakt tokens, and returns the user id the
+// server's tokens then carry.
+package traktauth
+
+import (
+	"embed"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io/fs"
+	"log/slog"
+	"net/http"
+
+	"github.com/samber/trakt-mcp/internal/mcpauth"
+	"github.com/samber/trakt-mcp/internal/store"
+	"github.com/samber/trakt-mcp/internal/trakt"
+)
+
+const (
+	// paramCode is the callback parameter carrying Trakt's authorization code.
+	paramCode = "code"
+
+	// pageError is the adapter's page in the shared layout (templates/).
+	pageError = "trakt_error.html"
+	// templatesDir holds the adapter's pages, one *.html file each.
+	templatesDir = "templates"
+
+	// Log attribute keys; kind is the sign-in's kind, or a Trakt error's.
+	logKeyError  = "error"
+	logKeyStatus = "status"
+	logKeyKind   = "kind"
+	logKeyCause  = "cause"
+	logKeyUserID = "user_id"
+)
+
+//go:embed templates/*.html
+var templatesFS embed.FS
+
+// PageTemplates returns the adapter's pages for mcpauth.Config.PageTemplates.
+func PageTemplates() fs.FS {
+	sub, err := fs.Sub(templatesFS, templatesDir)
+	if err != nil {
+		// The directory is embedded at build time; an error is a build defect.
+		panic(fmt.Sprintf("traktauth: templates: %v", err))
+	}
+
+	return sub
+}
+
+// Pages renders the adapter's pages in the shared layout; *mcpauth.Server
+// implements it.
+type Pages interface {
+	RenderPage(w http.ResponseWriter, r *http.Request, status int, name string, data any)
+}
+
+// page is a refusal shown in the user's browser; Title and Message are what
+// trakt_error.html reads.
+type page struct {
+	status  int
+	Title   string
+	Message string
+}
+
+var (
+	pageTraktFailed = &page{
+		status: http.StatusBadGateway, Title: "Trakt sign-in failed",
+		Message: "Trakt did not complete the sign-in. Start again from your assistant.",
+	}
+	pageInternal = &page{
+		status: http.StatusInternalServerError, Title: "Something went wrong",
+		Message: "The server could not complete the sign-in. Start again from your assistant.",
+	}
+)
+
+// errRefused ends a sign-in the adapter refused; its page says why.
+var errRefused = errors.New("traktauth: sign-in refused")
+
+// Upstream signs users in with Trakt; it implements mcpauth.Upstream.
+type Upstream struct {
+	trakt *trakt.Upstream
+	st    *store.Store
+	log   *slog.Logger
+	// pages renders refusals; nil writes nothing and leaves the server's
+	// generic page.
+	pages Pages
+}
+
+var _ mcpauth.Upstream = (*Upstream)(nil)
+
+// New returns the Trakt sign-in; a nil log selects slog.Default. Call
+// UsePages once the server exists.
+func New(st *store.Store, up *trakt.Upstream, log *slog.Logger) *Upstream {
+	if log == nil {
+		log = slog.Default()
+	}
+
+	return &Upstream{trakt: up, st: st, log: log}
+}
+
+// UsePages sets the renderer of the adapter's pages, the server built with
+// PageTemplates. Call it before serving.
+func (u *Upstream) UsePages(p Pages) { u.pages = p }
+
+// signIn is what Start keeps in the pending sign-in for Finish. The PKCE
+// verifier is useless without Trakt's code, which only the user's browser
+// receives, and the sign-in row lives 10 minutes at most.
+type signIn struct {
+	Verifier string `json:"verifier"`
+}
+
+// Start implements mcpauth.Upstream: it sends the browser to Trakt with p.ID
+// as the state and a fresh PKCE challenge.
+func (u *Upstream) Start(w http.ResponseWriter, r *http.Request, p *mcpauth.Pending) error {
+	verifier, err := trakt.NewCodeVerifier()
+	if err != nil {
+		return fmt.Errorf("traktauth: %w", err)
+	}
+
+	data, err := json.Marshal(signIn{Verifier: verifier})
+	if err != nil {
+		return fmt.Errorf("traktauth: encode sign-in: %w", err)
+	}
+
+	p.SetAppData(data)
+	http.Redirect(w, r, u.trakt.AuthCodeURL(p.ID, verifier), http.StatusSeeOther)
+
+	return nil
+}
+
+// Finish implements mcpauth.Upstream: it ends Trakt's sign-in and stores the
+// user and their Trakt grant. A refused sign-in gets the adapter's page and
+// stores nothing.
+func (u *Upstream) Finish(w http.ResponseWriter, r *http.Request, p *mcpauth.Pending) (mcpauth.FinishResult, error) {
+	ctx := r.Context()
+
+	var s signIn
+	if err := json.Unmarshal(p.AppData(), &s); err != nil || s.Verifier == "" {
+		u.log.ErrorContext(ctx, "traktauth: sign-in data missing", slog.String(logKeyKind, p.Kind))
+		return u.refuse(w, r, pageInternal)
+	}
+
+	tok, err := u.trakt.Exchange(ctx, r.URL.Query().Get(paramCode), s.Verifier)
+	if err != nil {
+		u.log.WarnContext(ctx, "traktauth: trakt code exchange failed", traktErrorAttr(err))
+		return u.refuse(w, r, pageTraktFailed)
+	}
+
+	profile, err := u.trakt.Profile(ctx, tok.AccessToken)
+	if err != nil {
+		u.log.WarnContext(ctx, "traktauth: trakt profile lookup failed", traktErrorAttr(err))
+		return u.refuse(w, r, pageTraktFailed)
+	}
+
+	user, err := u.st.UpsertUser(ctx, profile.TraktID, profile.Slug)
+	if err != nil {
+		u.log.ErrorContext(ctx, "traktauth: upsert user", slog.Any(logKeyError, err))
+		return u.refuse(w, r, pageInternal)
+	}
+	// A new consent always replaces the stored grant (spec §7).
+	if err := u.st.SaveTraktToken(ctx, user.ID, tok); err != nil {
+		u.log.ErrorContext(ctx, "traktauth: save trakt token", slog.String(logKeyUserID, user.ID), slog.Any(logKeyError, err))
+		return u.refuse(w, r, pageInternal)
+	}
+
+	return mcpauth.FinishResult{UserID: user.ID}, nil
+}
+
+// refuse ends the sign-in with pg, when a renderer is set.
+func (u *Upstream) refuse(w http.ResponseWriter, r *http.Request, pg *page) (mcpauth.FinishResult, error) {
+	if u.pages != nil {
+		u.pages.RenderPage(w, r, pg.status, pageError, pg)
+	}
+
+	return mcpauth.FinishResult{}, fmt.Errorf("%w: %s", errRefused, pg.Title)
+}
+
+// traktErrorAttr is the log attribute of a failed Trakt call. A *trakt.Error
+// is logged by status, kind and cause only: its message can quote Trakt's
+// error_description, which is response body text. Other errors from the
+// Trakt client carry no response text.
+func traktErrorAttr(err error) slog.Attr {
+	te, ok := errors.AsType[*trakt.Error](err)
+	if !ok {
+		return slog.Any(logKeyError, err)
+	}
+
+	attrs := []any{slog.Int(logKeyStatus, te.Status), slog.String(logKeyKind, te.Kind.String())}
+	if cause := errors.Unwrap(te); cause != nil {
+		attrs = append(attrs, slog.Any(logKeyCause, cause))
+	}
+
+	return slog.Group(logKeyError, attrs...)
+}
