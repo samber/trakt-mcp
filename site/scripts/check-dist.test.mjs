@@ -3,7 +3,7 @@
 // expects exit code 1. Run `npm run build` first: the tests need dist/.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -131,3 +131,18 @@ for (const [name, pages, expected] of LLMS_CASES) {
     assert.match(result.stderr, expected);
   });
 }
+
+// IndexNow: one key file at the site root, named after the key it holds.
+const keyFileOf = () => readdirSync(DIST).find((name) => /^[0-9a-f]{32}\.txt$/.test(name));
+
+test('the gate fails on an IndexNow key file whose content is not its name', () => {
+  const result = runGate({ pages: { [keyFileOf()]: () => '00000000000000000000000000000000\n' } });
+  assert.equal(result.status, 1, 'the gate passed');
+  assert.match(result.stderr, /IndexNow key file .* holds another key/);
+});
+
+test('the gate fails on a missing IndexNow key file', () => {
+  const result = runGate({ pages: { [keyFileOf()]: null } });
+  assert.equal(result.status, 1, 'the gate passed');
+  assert.match(result.stderr, /IndexNow key file is missing/);
+});
