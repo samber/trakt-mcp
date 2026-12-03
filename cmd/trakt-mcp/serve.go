@@ -55,19 +55,20 @@ const (
 	readTimeout = 30 * time.Second
 	// idleTimeout closes idle keep-alive connections that PaaS routers leave open.
 	idleTimeout = 120 * time.Second
-	// shutdownTimeout drains in-flight requests on SIGINT/SIGTERM; a tool call
-	// rarely exceeds a few seconds of Trakt latency. docs/self-hosting.md
-	// states the kill grace period derived from it and refreshDrainTimeout.
-	shutdownTimeout = 15 * time.Second
-	// refreshDrainTimeout bounds the wait for token refreshes still running
-	// after the drain. It covers a whole refresh (trakt.RefreshTimeout) plus a
-	// margin for the save that follows Trakt's answer. The host's kill grace
-	// period must exceed shutdownTimeout plus this; see docs/self-hosting.md.
-	refreshDrainTimeout = trakt.RefreshTimeout + 5*time.Second
+	// shutdownTimeout bounds the whole shutdown, from SIGINT or SIGTERM to the
+	// store close; the host's kill grace period must exceed it
+	// (docs/self-hosting.md).
+	shutdownTimeout = time.Minute
+	// drainTimeout is the part of shutdownTimeout that requests in flight get
+	// to finish. The rest, trakt.RefreshTimeout, lets a token refresh that a
+	// request started just before the drain deadline save its rotated token
+	// before the store closes.
+	drainTimeout = shutdownTimeout - trakt.RefreshTimeout
 )
 
-// runServe runs the HTTP server until ctx is done, then drains requests,
-// stops the background jobs and closes the store. Logs go to stdout as JSON.
+// runServe runs the HTTP server until ctx is done, then shuts down within
+// shutdownTimeout: it drains requests, stops the background jobs, waits for
+// token refreshes and closes the store. Logs go to stdout as JSON.
 func runServe(ctx context.Context, cfg config.Config, stdout io.Writer) (err error) {
 	log := slog.New(slog.NewJSONHandler(stdout, &slog.HandlerOptions{Level: cfg.LogLevel}))
 	slog.SetDefault(log)
@@ -113,9 +114,15 @@ func runServe(ctx context.Context, cfg config.Config, stdout io.Writer) (err err
 		return err
 	}
 
-	servers := []*http.Server{newHTTPServer(cfg.Listen, a.handler, log)}
+	// Request contexts outlive ctx: requests in flight at the signal finish
+	// during the drain, and stopRequests cancels only those still running at
+	// its deadline.
+	reqCtx, stopRequests := context.WithCancel(context.WithoutCancel(ctx))
+	defer stopRequests()
+
+	servers := []*http.Server{newHTTPServer(reqCtx, cfg.Listen, a.handler, log)}
 	if cfg.Metrics && cfg.MetricsListen != "" {
-		servers = append(servers, newHTTPServer(cfg.MetricsListen, web.NewMetricsHandler(cfg, metricsHandler), log))
+		servers = append(servers, newHTTPServer(reqCtx, cfg.MetricsListen, web.NewMetricsHandler(cfg, metricsHandler), log))
 	}
 
 	listeners, err := listenAll(ctx, servers)
@@ -123,6 +130,8 @@ func runServe(ctx context.Context, cfg config.Config, stdout io.Writer) (err err
 		return err
 	}
 
+	// The jobs stop at the signal, or at a serve failure, and end beside the
+	// drain: no new cleanup or purge starts while the server shuts down.
 	bgCtx, stopBackground := context.WithCancel(ctx)
 	defer stopBackground()
 
@@ -130,14 +139,21 @@ func runServe(ctx context.Context, cfg config.Config, stdout io.Writer) (err err
 	bg.Go(func() { a.limiter.Run(bgCtx) })
 	bg.Go(func() { jobs.Run(bgCtx, st, authStore, a.trakt, time.Now) })
 
-	runErr := serveUntilDone(ctx, log, servers, listeners)
+	runErr := serve(ctx, log, servers, listeners)
+
+	start := time.Now()
+	deadline := start.Add(shutdownTimeout)
+	runErr = errors.Join(runErr, drain(ctx, log, servers, a.endStreams, stopRequests, start.Add(drainTimeout)))
 
 	stopBackground()
-	bg.Wait()
 
-	// Jobs and abandoned requests may still run a detached refresh whose
+	if !waitUntil(deadline, bg.Wait) {
+		log.ErrorContext(ctx, "background jobs still running at the shutdown deadline; closing the store anyway")
+	}
+
+	// Jobs and canceled requests may still run a detached refresh whose
 	// rotated token must be saved before the deferred st.Close.
-	waitRefreshes(ctx, log, a.trakt)
+	waitRefreshes(ctx, log, a.trakt, deadline)
 
 	return runErr
 }
@@ -193,6 +209,9 @@ type app struct {
 	handler http.Handler
 	trakt   *trakt.Upstream
 	limiter *limits.Limiter
+	// endStreams ends the long-lived MCP streams; drain calls it when
+	// shutdown starts. Safe to call more than once.
+	endStreams func()
 }
 
 // newApp builds the HTTP surface: the authorization server with its Trakt
@@ -222,6 +241,7 @@ func newApp(d appDeps) (*app, error) {
 	signIn.UsePages(authSrv)
 
 	lim := limits.New(d.cfg.RateLimitReads, d.cfg.RateLimitWrites, limits.WithGlobal(d.cfg.RateLimitGlobal))
+	draining := make(chan struct{})
 	mcpHandler := tools.NewHandler(tools.Deps{
 		Trakt:               up,
 		Store:               d.st,
@@ -231,9 +251,15 @@ func newApp(d appDeps) (*app, error) {
 		Version:             appVersion(),
 		Logger:              d.log,
 		Metrics:             d.metrics,
+		Draining:            draining,
 	})
 
-	return &app{handler: web.New(d.cfg, authSrv, mcpHandler, d.metricsHandler), trakt: up, limiter: lim}, nil
+	return &app{
+		handler:    web.New(d.cfg, authSrv, mcpHandler, d.metricsHandler),
+		trakt:      up,
+		limiter:    lim,
+		endStreams: sync.OnceFunc(func() { close(draining) }),
+	}, nil
 }
 
 // refreshWaiter is the part of trakt.Upstream that shutdown waits on.
@@ -241,12 +267,12 @@ type refreshWaiter interface {
 	Wait(ctx context.Context) error
 }
 
-// waitRefreshes waits up to refreshDrainTimeout for running token refreshes.
-// ctx is usually canceled already, so the wait gets its own deadline. A
-// timeout is logged, not returned: the store closes anyway, and the affected
-// user will have to reconnect.
-func waitRefreshes(ctx context.Context, log *slog.Logger, w refreshWaiter) {
-	waitCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), refreshDrainTimeout)
+// waitRefreshes waits until deadline for running token refreshes. ctx is
+// usually canceled already, so the wait gets its own deadline. A timeout is
+// logged, not returned: the store closes anyway, and the affected user will
+// have to reconnect.
+func waitRefreshes(ctx context.Context, log *slog.Logger, w refreshWaiter, deadline time.Time) {
+	waitCtx, cancel := context.WithDeadline(context.WithoutCancel(ctx), deadline)
 	defer cancel()
 
 	if err := w.Wait(waitCtx); err != nil {
@@ -273,9 +299,30 @@ func listenAll(ctx context.Context, servers []*http.Server) ([]net.Listener, err
 	return listeners, nil
 }
 
-// serveUntilDone serves every listener until ctx is done or one server fails,
-// then drains all servers. It returns the serve failure and any shutdown errors.
-func serveUntilDone(ctx context.Context, log *slog.Logger, servers []*http.Server, listeners []net.Listener) error {
+// waitUntil runs wait and reports whether it returned by deadline. Past the
+// deadline it returns false and leaves wait running.
+func waitUntil(deadline time.Time, wait func()) bool {
+	done := make(chan struct{})
+
+	go func() {
+		wait()
+		close(done)
+	}()
+
+	timer := time.NewTimer(time.Until(deadline))
+	defer timer.Stop()
+
+	select {
+	case <-done:
+		return true
+	case <-timer.C:
+		return false
+	}
+}
+
+// serve serves every listener until ctx is done or one server fails, and
+// returns that failure. The servers keep running: drain stops them.
+func serve(ctx context.Context, log *slog.Logger, servers []*http.Server, listeners []net.Listener) error {
 	serveErr := make(chan error, len(servers))
 
 	for i, srv := range servers {
@@ -287,31 +334,64 @@ func serveUntilDone(ctx context.Context, log *slog.Logger, servers []*http.Serve
 		}()
 	}
 
-	var runErr error
-
 	select {
 	case <-ctx.Done():
 		log.InfoContext(ctx, "shutting down")
-	case runErr = <-serveErr:
+		return nil
+	case err := <-serveErr:
+		return err
 	}
+}
+
+// drain stops every server by deadline. It first calls endStreams: a
+// long-lived MCP stream never ends on its own and would hold the drain until
+// the deadline. Shutdown then closes the listeners and waits for the
+// requests in flight. At the deadline, stopRequests cancels the requests
+// still running and Close drops their connections. It returns every
+// shutdown error; a request still running at the deadline makes it
+// context.DeadlineExceeded.
+func drain(ctx context.Context, log *slog.Logger, servers []*http.Server, endStreams func(), stopRequests context.CancelFunc, deadline time.Time) error {
+	endStreams()
 
 	// ctx is already done here; the drain needs its own deadline.
-	shutdownCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), shutdownTimeout)
+	drainCtx, cancel := context.WithDeadline(context.WithoutCancel(ctx), deadline)
 	defer cancel()
 
+	errs := make([]error, len(servers))
+
+	var wg sync.WaitGroup
+	for i, srv := range servers {
+		wg.Go(func() {
+			if err := srv.Shutdown(drainCtx); err != nil {
+				errs[i] = fmt.Errorf("shutdown %s: %w", srv.Addr, err)
+			}
+		})
+	}
+
+	wg.Wait()
+
+	if drainCtx.Err() == nil {
+		return errors.Join(errs...)
+	}
+
+	log.WarnContext(ctx, "requests still running at the drain deadline; canceling them")
+	stopRequests()
+
 	for _, srv := range servers {
-		if err := srv.Shutdown(shutdownCtx); err != nil {
-			runErr = errors.Join(runErr, fmt.Errorf("shutdown %s: %w", srv.Addr, err))
+		if err := srv.Close(); err != nil {
+			errs = append(errs, fmt.Errorf("close %s: %w", srv.Addr, err))
 		}
 	}
 
-	return runErr
+	return errors.Join(errs...)
 }
 
-func newHTTPServer(addr string, h http.Handler, log *slog.Logger) *http.Server {
+// newHTTPServer returns a server whose request contexts derive from base.
+func newHTTPServer(base context.Context, addr string, h http.Handler, log *slog.Logger) *http.Server {
 	return &http.Server{
 		Addr:              addr,
 		Handler:           h,
+		BaseContext:       func(net.Listener) context.Context { return base },
 		ReadHeaderTimeout: readHeaderTimeout,
 		ReadTimeout:       readTimeout,
 		IdleTimeout:       idleTimeout,

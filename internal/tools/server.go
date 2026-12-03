@@ -95,6 +95,11 @@ type Deps struct {
 	Logger *slog.Logger
 	// Metrics records tool calls and rate-limit refusals; nil disables them.
 	Metrics *obs.Metrics
+	// Draining is closed when the server starts shutting down. Every
+	// subscriptions/listen stream then ends, so the HTTP drain does not wait
+	// on it, while tool calls run on. Nil (nullable) keeps a stream open
+	// until its client leaves.
+	Draining <-chan struct{}
 
 	// onlyTools, when non-nil, registers just the named tools. Tests that call
 	// one tool set it: registering every tool remarshals every input schema,
@@ -167,7 +172,7 @@ func newServer(deps Deps, groups []func(*Server)) *Server {
 			},
 		}),
 	}
-	s.mcp.AddReceivingMiddleware(s.recordRejectedInput)
+	s.mcp.AddReceivingMiddleware(s.recordRejectedInput, s.endListenWhenDraining)
 
 	for _, register := range groups {
 		register(s)
@@ -178,6 +183,35 @@ func newServer(deps Deps, groups []func(*Server)) *Server {
 
 // methodToolsCall is the JSON-RPC method of a tool call.
 const methodToolsCall = "tools/call"
+
+// methodSubscriptionsListen is the JSON-RPC method of a notification
+// stream (protocol 2026-07-28). Its handler returns only when its context
+// ends, so its HTTP request stays open until the client leaves.
+const methodSubscriptionsListen = "subscriptions/listen"
+
+// endListenWhenDraining ends a subscriptions/listen call once Draining is
+// closed: go-sdk then answers it with its graceful end result and the HTTP
+// request completes.
+func (s *Server) endListenWhenDraining(next mcp.MethodHandler) mcp.MethodHandler {
+	return func(ctx context.Context, method string, req mcp.Request) (mcp.Result, error) {
+		if method != methodSubscriptionsListen || s.deps.Draining == nil {
+			return next(ctx, method, req)
+		}
+
+		ctx, cancel := context.WithCancel(ctx)
+		defer cancel()
+
+		go func() {
+			select {
+			case <-s.deps.Draining:
+				cancel()
+			case <-ctx.Done():
+			}
+		}()
+
+		return next(ctx, method, req)
+	}
+}
 
 // handlerRanKey keys, in a tools/call context, the flag handle sets when a
 // registered handler ran.

@@ -227,7 +227,7 @@ func TestRunServe_ListenErrorFails(t *testing.T) {
 func TestNewHTTPServer_Timeouts(t *testing.T) {
 	t.Parallel()
 
-	srv := newHTTPServer(":0", http.NotFoundHandler(), slog.Default())
+	srv := newHTTPServer(context.Background(), ":0", http.NotFoundHandler(), slog.Default())
 	if srv.ReadTimeout != readTimeout || srv.ReadHeaderTimeout != readHeaderTimeout || srv.IdleTimeout != idleTimeout {
 		t.Errorf("timeouts = read %v, header %v, idle %v", srv.ReadTimeout, srv.ReadHeaderTimeout, srv.IdleTimeout)
 	}

@@ -66,6 +66,8 @@ type testApp struct {
 	outer *http.ServeMux
 	// app serves every path but the fake Trakt's.
 	app atomic.Pointer[http.Handler]
+	// endStreams is the built app's: it ends the long-lived MCP streams.
+	endStreams func()
 }
 
 // newTestApp builds the server serve builds, at a new httptest URL, with the
@@ -122,6 +124,7 @@ func newTestApp(t *testing.T, opts mcpauth.Config) *testApp {
 	}
 
 	a.app.Store(&built.handler)
+	a.endStreams = built.endStreams
 
 	return a
 }
