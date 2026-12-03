@@ -14,9 +14,11 @@ const (
 	// revokeToken is the token every revoke test sends; it must reach no
 	// error text and no log line.
 	revokeToken = "revoke-token-secret"
+	// revokeBodyMarker appears only in the fake's answer body.
+	revokeBodyMarker = "fake-revoke-body"
 	// revokeBody is what the fake answers on a refused revoke: it quotes the
 	// token, as an error_description can, so a leak of the body shows.
-	revokeBody = `{"error":"invalid_token","error_description":"token ` + revokeToken + ` refused"}`
+	revokeBody = `{"error":"invalid_token","error_description":"` + revokeBodyMarker + `: token ` + revokeToken + `"}`
 )
 
 // revokeAt returns an Upstream whose revoke endpoint answers status with
@@ -48,7 +50,7 @@ func wantRevokeError(t *testing.T, err error, status int, kind Kind, url string)
 		t.Errorf("Revoke error = status %d kind %s, want status %d kind %s", te.Status, te.Kind, status, kind)
 	}
 
-	for _, leak := range []string{revokeToken, "refused", url} {
+	for _, leak := range []string{revokeToken, revokeBodyMarker, url} {
 		if strings.Contains(err.Error(), leak) {
 			t.Errorf("Revoke error %q holds %q", err, leak)
 		}
@@ -57,23 +59,35 @@ func wantRevokeError(t *testing.T, err error, status int, kind Kind, url string)
 
 // TestRevoke_ErrorIsTyped: a refused revoke is a *Error with Trakt's status
 // and its kind, a revoke without an answer is KindUnreachable or
-// KindCanceled, and none of them quotes the token, the body or the URL.
+// KindCanceled, and none of them quotes the token, the body or the URL. A
+// 401 at the revoke endpoint is this client's failed authentication (RFC
+// 7009 section 2.2.1), not a user's revoked access, and its message says so.
 func TestRevoke_ErrorIsTyped(t *testing.T) {
 	t.Parallel()
 
 	for _, tc := range []struct {
-		status int
-		kind   Kind
+		status  int
+		kind    Kind
+		message string
 	}{
-		{http.StatusBadRequest, KindUnknown},
-		{http.StatusUnauthorized, KindUnauthorized},
-		{http.StatusServiceUnavailable, KindServer},
+		{http.StatusBadRequest, KindUnknown, defaultMessages[KindUnknown]},
+		{http.StatusUnauthorized, KindUnauthorized, "Trakt refused this application's client credentials"},
+		{http.StatusServiceUnavailable, KindServer, defaultMessages[KindServer]},
 	} {
 		t.Run(http.StatusText(tc.status), func(t *testing.T) {
 			t.Parallel()
 
 			up, url := revokeAt(t, tc.status)
-			wantRevokeError(t, up.Revoke(context.Background(), revokeToken), tc.status, tc.kind, url)
+			err := up.Revoke(context.Background(), revokeToken)
+			wantRevokeError(t, err, tc.status, tc.kind, url)
+
+			if te, ok := errors.AsType[*Error](err); ok && te.Message != tc.message {
+				t.Errorf("message = %q, want %q", te.Message, tc.message)
+			}
+
+			if errors.Is(err, ErrUpstreamAuth) {
+				t.Errorf("Revoke error %v wraps ErrUpstreamAuth, which means a user's revoked access", err)
+			}
 		})
 	}
 

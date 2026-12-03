@@ -398,7 +398,13 @@ func (u *Upstream) Revoke(ctx context.Context, token string) error {
 
 	if status != http.StatusOK {
 		kind := kindForStatus(status)
-		return &Error{Status: status, Kind: kind, Message: defaultMessages[kind]}
+
+		message := defaultMessages[kind]
+		if kind == KindUnauthorized {
+			message = revokeClientRefusedMessage
+		}
+
+		return &Error{Status: status, Kind: kind, Message: message}
 	}
 
 	return nil

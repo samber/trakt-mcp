@@ -31,6 +31,10 @@ const (
 	// revokedMessage is the fixed text for a token Trakt still refuses after a
 	// refresh; it tells the user the one action that helps.
 	revokedMessage = "Trakt access was revoked; reconnect this connector"
+	// revokeClientRefusedMessage is a revoke's 401: at the revoke endpoint it
+	// means this application failed to authenticate (RFC 7009 section
+	// 2.2.1), not that the user revoked access.
+	revokeClientRefusedMessage = "Trakt refused this application's client credentials"
 
 	// Log keys of ErrorAttr: the attribute, then the fields of a *Error in it.
 	logKeyError  = "error"
@@ -110,9 +114,11 @@ type Error struct {
 	Message string
 	// RetryAfter is set for KindRateLimited when Trakt sent Retry-After.
 	RetryAfter time.Duration
-	// cause is ErrUpstreamAuth for KindUnauthorized, or the network or context
-	// error (without the url.Error wrapper that carries the URL) for
-	// KindUnreachable and KindCanceled.
+	// cause is nullable. It is ErrUpstreamAuth for an API call's
+	// KindUnauthorized; the network or context error, without the url.Error
+	// wrapper that carries the URL, for KindUnreachable and KindCanceled; and
+	// the build or read error of a revoke that failed outside Trakt's answer
+	// (KindUnknown). It is nil otherwise, a revoke's 401 included.
 	cause error
 	// conflictBody is the first maxErrorBodyBytes of a 409 response; nil for
 	// every other kind.
@@ -138,7 +144,8 @@ func (e *Error) Error() string {
 	return "trakt: status " + strconv.Itoa(e.Status) + ": " + e.Message
 }
 
-// Unwrap exposes ErrUpstreamAuth, context.Canceled or the network cause.
+// Unwrap returns the cause: ErrUpstreamAuth, the context or network error, a
+// revoke's build or read error, or nil.
 func (e *Error) Unwrap() error {
 	return e.cause
 }
