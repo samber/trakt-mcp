@@ -84,7 +84,7 @@ type Fake struct {
 	mu sync.Mutex
 	// traktID and slug are the account behind every access token.
 	traktID, slug string
-	// accessToken and refreshToken are the pair the next exchange returns;
+	// accessToken and refreshToken are the pair the next exchange returns.
 	// users/settings accepts that access token only.
 	accessToken, refreshToken string
 	// exchangeStatus, profileStatus and revokeStatus, when non-zero, make the
@@ -132,9 +132,10 @@ func (f *Fake) SetAccount(traktID, slug string) {
 	f.traktID, f.slug = traktID, slug
 }
 
-// SetTokens makes every later exchange return this pair, and users/settings
-// accept this access token instead of the previous one, as for a new consent
-// at Trakt.
+// SetTokens makes every later exchange return this pair. From then on the
+// fake's users/settings accepts only this access token, so a test can tell
+// which pair a sign-in used. Whether Trakt keeps an earlier pair working is
+// unverified (design spec section 17); the fake does not model it.
 func (f *Fake) SetTokens(accessToken, refreshToken string) {
 	f.mu.Lock()
 	defer f.mu.Unlock()

@@ -316,7 +316,8 @@ func (e *env) user() store.User {
 }
 
 // wantTraktGrant checks that userID's stored Trakt token decrypts to the
-// pair the fake issued.
+// fake's default pair (trakttest.AccessToken and RefreshToken), with an
+// expiry.
 func (e *env) wantTraktGrant(userID string) {
 	e.t.Helper()
 

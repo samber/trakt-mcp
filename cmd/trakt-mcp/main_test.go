@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"errors"
+	"log"
 	"log/slog"
 	"net/http"
 	"path/filepath"
@@ -280,10 +281,16 @@ func TestDisconnectBySlug(t *testing.T) {
 
 			var out, logs bytes.Buffer
 
-			prev := slog.Default()
+			prev, prevOutput, prevFlags := slog.Default(), log.Writer(), log.Flags()
 
 			slog.SetDefault(slog.New(slog.NewJSONHandler(&logs, nil)))
-			t.Cleanup(func() { slog.SetDefault(prev) })
+			// SetDefault also redirects the log package (output and flags), which
+			// restoring the default slog logger leaves as it is.
+			t.Cleanup(func() {
+				slog.SetDefault(prev)
+				log.SetOutput(prevOutput)
+				log.SetFlags(prevFlags)
+			})
 
 			if err := disconnectUser(ctx, st, rv, tc.who, &out); err != nil {
 				t.Fatalf("disconnectUser: %v", err)

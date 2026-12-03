@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"log"
 	"log/slog"
 	"net/http"
 	"net/http/httptest"
@@ -448,10 +449,16 @@ func TestPurgeUser_RevokeFailureLogsStatusAndKind(t *testing.T) {
 	// user's line only.
 	var logs logBuffer
 
-	prev := slog.Default()
+	prev, prevOutput, prevFlags := slog.Default(), log.Writer(), log.Flags()
 
 	slog.SetDefault(slog.New(slog.NewJSONHandler(&logs, nil)))
-	t.Cleanup(func() { slog.SetDefault(prev) })
+	// SetDefault also redirects the log package (output and flags), which
+	// restoring the default slog logger leaves as it is.
+	t.Cleanup(func() {
+		slog.SetDefault(prev)
+		log.SetOutput(prevOutput)
+		log.SetFlags(prevFlags)
+	})
 
 	purgeUser(context.Background(), f.st, f.up, f.withToken.ID, time.Now().Add(time.Hour))
 
