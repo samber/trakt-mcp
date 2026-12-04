@@ -82,7 +82,7 @@ Each instance is its own OAuth 2.1 authorization server toward MCP clients, buil
 
 ## Website
 
-- The website is static and served apart from the Go server. Its production builds load Google Tag Manager (container `GTM-WGDBMZKQ`), PostHog (through a first-party proxy host, no session recording) and Ahrefs Web Analytics.
+- The website is static and served apart from the Go server. Its production builds load Google Tag Manager (container `GTM-WGDBMZKQ`), PostHog (through a first-party proxy host, no session recording) and Ahrefs Web Analytics. They start after the window load event, once the browser is idle; no analytics tag has a `noscript` fallback.
 - The site's own events carry a name and nothing else (`connector_url_copy`, `github_click`).
 - The Go server serves no page of its own and loads no third-party script; its authorization pages are drawn from the website's design files.
 
