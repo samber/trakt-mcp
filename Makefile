@@ -18,15 +18,17 @@ generate:
 	go run ./internal/trakt/gen/filterspec -spec "$(SPEC_IN)" -endpoints internal/trakt/endpoints.txt -out internal/trakt/openapi.filtered.json
 	go generate ./internal/trakt/api
 
-# VERSION is stamped into the binary as main.version. Outside a git checkout
-# it is empty, and the binary falls back to the version Go embeds.
+# VERSION is stamped into main.version: the latest tag, the commits since it
+# and -dirty for uncommitted changes; a bare commit hash when no tag exists.
+# Outside a git checkout it is empty, and the binary falls back to the build
+# info Go embeds.
 VERSION ?= $(shell git describe --tags --always --dirty 2>/dev/null)
 
 # build compiles every package (CI relies on it), then writes the stamped
-# binary to bin/trakt-mcp.
+# binary to dist/trakt-mcp.
 build:
 	go build -v ./...
-	go build -ldflags "-X main.version=$(VERSION)" -o bin/trakt-mcp ./cmd/trakt-mcp
+	CGO_ENABLED=0 go build -ldflags "-X main.version=$(VERSION)" -o dist/trakt-mcp ./cmd/trakt-mcp
 
 plugin-openai:
 	mkdir -p dist

@@ -26,7 +26,7 @@ No prebuilt binary or Docker image is published today: build with `go install`, 
 
 The build sets the version that `trakt-mcp version` prints and that every request to Trakt sends in its `User-Agent` header (`trakt-mcp/<version>`):
 
-- `make build` compiles every package, then writes `bin/trakt-mcp` stamped with the output of `git describe --tags --always --dirty`. Run `make build VERSION=v1.2.3` to stamp another value.
+- `make build` compiles every package, then writes `dist/trakt-mcp` stamped with the output of `git describe --tags --always --dirty`. Run `make build VERSION=v1.2.3` to stamp another value.
 - Without make, stamp it yourself: `go build -ldflags "-X main.version=v1.2.3" ./cmd/trakt-mcp`.
 - An unstamped binary reports the module version that `go install ...@v1.2.3` records. Failing that, it reports the commit (12 characters, plus `-dirty` when the checkout had uncommitted changes), else `dev`.
 

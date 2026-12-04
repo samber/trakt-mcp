@@ -2,55 +2,57 @@ package main
 
 import "runtime/debug"
 
-// version is set at build time with -ldflags "-X main.version=<v>"; make
-// build stamps the output of git describe. When empty, appVersion falls back
-// to the build info Go embeds.
+// version is set at build time with -ldflags "-X main.version=<v>" (make
+// build does it); empty falls back to the build info: see resolveVersion.
 var version string
 
 const (
-	// binaryName starts the User-Agent sent to Trakt, which asks every
-	// application to identify itself.
+	// binaryName names this program in the User-Agent of every call to
+	// Trakt.
 	binaryName = "trakt-mcp"
-	// develVersion is the main module version Go records when it found no
-	// module or VCS version for the build.
+	// develVersion is the main module version Go records for a build without
+	// a usable VCS version (go build -buildvcs=false, go run): it names no
+	// release.
 	develVersion = "(devel)"
-	// devVersion names a build with neither a stamped version nor VCS data,
-	// such as a test binary or `go run`.
-	devVersion = "dev"
-	// settingRevision and settingModified are the build settings go build
-	// records from the git checkout.
+	// settingRevision and settingModified are the build settings Go records
+	// from the checkout: the commit hash, and whether files had changed.
 	settingRevision = "vcs.revision"
 	settingModified = "vcs.modified"
-	// modifiedTrue is settingModified's value for a checkout with uncommitted changes.
+	// modifiedTrue is settingModified's value for a checkout with uncommitted
+	// changes.
 	modifiedTrue = "true"
-	// revisionLength is how many hex digits of the commit hash a version
-	// keeps, as Go pseudo-versions do.
-	revisionLength = 12
-	// dirtySuffix marks a build from a modified checkout, as git describe --dirty does.
+	// shortRevisionLength keeps a commit hash unique in practice and short in
+	// logs, as Go pseudo-versions do.
+	shortRevisionLength = 12
+	// dirtySuffix marks a build from a checkout with uncommitted changes, as
+	// git describe --dirty does.
 	dirtySuffix = "-dirty"
+	// devVersion names a build that carries no version information at all.
+	devVersion = "dev"
 )
 
-// appVersion is the version `version` prints, the MCP server advertises and
-// the User-Agent carries.
+// appVersion returns this binary's version: the version command prints it,
+// the MCP server advertises it and the User-Agent carries it.
 func appVersion() string {
-	info, ok := debug.ReadBuildInfo()
-	if !ok {
-		return resolveVersion(version, nil)
-	}
-
-	return resolveVersion(version, info)
+	return resolveVersion(version, debug.ReadBuildInfo)
 }
 
-// resolveVersion picks, in order: the stamped version; the main module
-// version unless it is (devel), as `go install ...@vX.Y.Z` records it; the
-// VCS revision, shortened, with -dirty for a modified checkout; else dev.
-// info is nil when the binary carries no build info.
-func resolveVersion(stamped string, info *debug.BuildInfo) string {
+// userAgent identifies this program and build to Trakt, never a
+// user.
+func userAgent() string {
+	return binaryName + "/" + appVersion()
+}
+
+// resolveVersion returns stamped when set; else the main module version
+// unless it is (devel); else the commit hash, cut to shortRevisionLength,
+// with dirtySuffix for a modified checkout; else devVersion.
+func resolveVersion(stamped string, readBuildInfo func() (*debug.BuildInfo, bool)) string {
 	if stamped != "" {
 		return stamped
 	}
 
-	if info == nil {
+	info, ok := readBuildInfo()
+	if !ok || info == nil {
 		return devVersion
 	}
 
@@ -76,8 +78,8 @@ func resolveVersion(stamped string, info *debug.BuildInfo) string {
 		return devVersion
 	}
 
-	if len(revision) > revisionLength {
-		revision = revision[:revisionLength]
+	if len(revision) > shortRevisionLength {
+		revision = revision[:shortRevisionLength]
 	}
 
 	if modified {
@@ -85,9 +87,4 @@ func resolveVersion(stamped string, info *debug.BuildInfo) string {
 	}
 
 	return revision
-}
-
-// userAgent identifies this project and build to Trakt, never a user.
-func userAgent() string {
-	return binaryName + "/" + appVersion()
 }

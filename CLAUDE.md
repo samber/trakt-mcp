@@ -10,7 +10,7 @@
 ## Package map
 
 - `cmd/trakt-mcp`: subcommands `serve`, `genkey`, `rekey`, `disconnect <trakt slug or numeric trakt id>`, `version`, listed once in `allCommands` for the unknown-command message; wiring in `serve.go` (`authConfig`, `newApp`). `TestConformanceTR` runs the shared suite against that wiring, Trakt faked.
-  - `version.go`: `main.version`, stamped by `make build` (`git describe`); empty, it falls back to the build info (module version, then 12-character VCS revision with `-dirty`, then `dev`). `userAgent()` sends `trakt-mcp/<version>` on every Trakt call.
+  - `version.go` (the same file in the sibling servers, `binaryName` and comments naming the upstream aside): `main.version`, stamped by `make build` (`git describe`); empty, it falls back to the build info (module version, then 12-character VCS revision with `-dirty`, then `dev`). `userAgent()` sends `trakt-mcp/<version>` on every Trakt call.
   - Shutdown (`shutdown.go`, byte-identical in the sibling servers) ends within `shutdownTimeout` (1 minute). At the signal the jobs stop taking new work and `serveUntilDone` ends the `subscriptions/listen` streams (`tools.Deps.Draining`), which never end on their own; stateless GET answers 405 at once, so no GET stream exists.
   - `Shutdown` then waits for requests until the drain deadline (the minute minus `shutdownReserve`, 5 s); at it the requests' base context is canceled, the connections closed and the handlers awaited (`inFlight`). Jobs and refresh waits (`waitRefreshes`) end within the minute, then the store closes. `serve` exits non-zero only when that deadline canceled requests.
   - `TestMain` (`sqlite_test.go`) turns off SQLite sync on every test connection: a CI disk can take over half a second per fsync, enough to break the suite's 10 s request bound.
@@ -57,7 +57,7 @@ go generate ./internal/trakt/api && git diff --exit-code internal/trakt   # gene
 - Run `make plugin-openai` whenever anything in `plugin/openai/` changes, or a tool name, title or description changes. Bump `version` in `plugin/openai/.agent-plugin/plugin.json` first: OpenAI rejects a changed package with an old version.
 - Change the tool count in one test only (`TestRegistryHas79Tools`, renamed with the count); keep README, plugin and site lists in sync.
 
-Other `make` targets: `build` (compiles every package, then writes `bin/trakt-mcp` stamped with `git describe`; `VERSION=` overrides), `coverage` (writes `cover.out`, `cover.html`), `watch-test`, `tools` (golangci-lint v2 among them), `lint-fix`, `audit`, `outdated`, `weight`. `generate`, `spec-fetch` and `plugin-openai` are described above.
+Other `make` targets: `build` (compiles every package, then writes `dist/trakt-mcp` stamped with `git describe`; `VERSION=` overrides), `coverage` (writes `cover.out`, `cover.html`), `watch-test`, `tools` (golangci-lint v2 among them), `lint-fix`, `audit`, `outdated`, `weight`. `generate`, `spec-fetch` and `plugin-openai` are described above.
 
 ## CI and automation
 
