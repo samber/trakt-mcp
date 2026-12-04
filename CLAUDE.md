@@ -130,5 +130,5 @@ Other `make` targets: `build` (compiles every package, then writes `dist/trakt-m
 
 - Design spec: `docs/superpowers/specs/2026-11-23-trakt-mcp-design.md`
 - Plan: `docs/superpowers/plans/2026-11-23-trakt-mcp.md`
-- Auth switch plan: `docs/superpowers/plans/2026-12-02-shared-mcp-auth-tr.md`; package reference: `internal/mcpauth/README.md`
+- Auth package reference: `internal/mcpauth/README.md`
 - Roadmap: GitHub issues labelled `enhancement`
