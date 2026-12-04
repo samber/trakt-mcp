@@ -112,7 +112,7 @@ Other `make` targets: `build` (compiles every package, then writes `dist/trakt-m
 - Mutating tools take an array: `items` with `minItems: 1`. Single-item use is N=1. Never ship a unit tool next to its plural twin: overlapping tools degrade tool selection.
 - Batch on the server. Never rely on the agent's parallel tool calls for throughput. Chunk to the upstream batch limit.
 - Return one result per item: `index`, `status`, then `id` or an actionable error, plus a one-line summary ("48 created, 2 failed: items 7, 31"). Never claim atomicity unless tested.
-- Destructive tools: set `destructiveHint: true`, use a lower cap, and default to `dry_run: true`, which returns what would change.
+- Destructive tools: set `destructiveHint: true` and use a lower cap.
 - Prefer idempotent workflow tools (upsert by natural key) over separate create and update, so retries after timeouts are safe.
 - Reads: expose batch get by IDs, and keep search single-query. Support `response_format` (`concise` | `detailed`), default `concise`.
 - Errors must be specific and actionable, with a correctly formatted example input.
