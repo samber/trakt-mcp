@@ -28,7 +28,7 @@ The build sets the version that `trakt-mcp version` prints and that every reques
 
 - `make build` compiles every package, then writes `dist/trakt-mcp` stamped with the output of `git describe --tags --always --dirty`. Run `make build VERSION=v1.2.3` to stamp another value.
 - Without make, stamp it yourself: `go build -ldflags "-X main.version=v1.2.3" ./cmd/trakt-mcp`.
-- An unstamped binary reports the module version that `go install ...@v1.2.3` records. Failing that, it reports the commit (12 characters, plus `-dirty` when the checkout had uncommitted changes), else `dev`.
+- An unstamped binary reports the module version Go recorded: `go install ...@v1.2.3` gives `v1.2.3`, and a plain `go build` in a git checkout gives the pseudo-version Go 1.24 and later record (`v0.0.0-<date>-<commit>`, or one based on the last tag, with `+dirty` for uncommitted changes). Only when Go recorded no module version does it report the commit (12 characters, plus `-dirty`), else `dev`.
 
 ## Commands
 
