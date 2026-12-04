@@ -41,7 +41,7 @@ Each tool's `Access` in `internal/tools/registry.go` sets its hints: read tools 
 
 ## Name and trademark
 
-Both listings are named `Trakt MCP` and say the project is independent. Either review may still flag the name as implying affiliation with Trakt. If so, rename it in `plugin/openai/.agent-plugin/plugin.json` (`displayName`, and bump `version`) and in the Claude portal. Never use the Trakt logo.
+The OpenAI listing is named `Trakt` and the Claude listing `Trakt MCP`; both say the project is independent. Either review may still flag the name as implying affiliation with Trakt. If so, rename it in `plugin/openai/.agent-plugin/plugin.json` (`displayName`, and bump `version`) and in the Claude portal. Never use the Trakt logo.
 
 ## Claude connector
 
