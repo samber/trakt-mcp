@@ -66,6 +66,9 @@ type testApp struct {
 	outer *http.ServeMux
 	// app serves every path but the fake Trakt's.
 	app atomic.Pointer[http.Handler]
+	// endStreams closes the built app's draining channel: it ends the
+	// long-lived MCP streams and refuses new token refreshes.
+	endStreams func()
 }
 
 // newTestApp builds the server serve builds, at a new httptest URL, with the
@@ -104,6 +107,9 @@ func newTestApp(t *testing.T, opts mcpauth.Config) *testApp {
 		log = slog.New(slog.DiscardHandler)
 	}
 
+	draining, endStreams := newDraining()
+	a.endStreams = endStreams
+
 	built, err := newApp(appDeps{
 		cfg: config.Config{
 			BaseURL: base, SiteURL: site, TraktClientID: trakttest.ClientID, TraktClientSecret: trakttest.ClientSecret,
@@ -116,6 +122,7 @@ func newTestApp(t *testing.T, opts mcpauth.Config) *testApp {
 		trakt:     a.trakt.Config(""),
 		log:       log,
 		metrics:   obs.NewMetrics(prometheus.NewRegistry()),
+		draining:  draining,
 	})
 	if err != nil {
 		t.Fatalf("newApp: %v", err)
@@ -317,10 +324,17 @@ func (b bearer) RoundTrip(r *http.Request) (*http.Response, error) {
 func callTool(t *testing.T, a *testApp, token, name string) error {
 	t.Helper()
 
+	return callToolAt(t, a.srv.URL+"/mcp", token, name)
+}
+
+// callToolAt is callTool against the MCP endpoint at endpoint.
+func callToolAt(t *testing.T, endpoint, token, name string) error {
+	t.Helper()
+
 	client := mcp.NewClient(&mcp.Implementation{Name: "test-client", Version: "1"}, nil)
 
 	cs, err := client.Connect(t.Context(), &mcp.StreamableClientTransport{
-		Endpoint: a.srv.URL + "/mcp", HTTPClient: &http.Client{Transport: bearer{token: token}},
+		Endpoint: endpoint, HTTPClient: &http.Client{Transport: bearer{token: token}},
 		MaxRetries: -1, DisableStandaloneSSE: true,
 	}, nil)
 	if err != nil {
@@ -342,15 +356,17 @@ func callTool(t *testing.T, a *testApp, token, name string) error {
 }
 
 // statsAPI is Trakt's /users/me/stats on the fake's prefix; it records the
-// Authorization header of every call.
+// Authorization and User-Agent headers of every call.
 type statsAPI struct {
-	mu    sync.Mutex
-	auths []string
+	mu     sync.Mutex
+	auths  []string
+	agents []string
 }
 
 func (s *statsAPI) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	s.mu.Lock()
 	s.auths = append(s.auths, r.Header.Get("Authorization"))
+	s.agents = append(s.agents, r.Header.Get("User-Agent"))
 	s.mu.Unlock()
 
 	w.Header().Set("Content-Type", "application/json")
@@ -362,6 +378,33 @@ func (s *statsAPI) authorizations() []string {
 	defer s.mu.Unlock()
 
 	return slices.Clone(s.auths)
+}
+
+func (s *statsAPI) userAgents() []string {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	return slices.Clone(s.agents)
+}
+
+// TestApp_UserAgentOnTraktCalls: a Trakt API call made for a tool names this
+// binary and its version, as Trakt asks every application to.
+func TestApp_UserAgentOnTraktCalls(t *testing.T) {
+	t.Parallel()
+
+	a := newTestApp(t, servedAuthConfig(t, slog.New(slog.DiscardHandler)))
+
+	stats := &statsAPI{}
+	a.outer.Handle("GET "+fakeTraktPrefix+"/users/me/stats", stats)
+
+	if err := callTool(t, a, connectClient(t, a), toolUserStats); err != nil {
+		t.Fatal(err)
+	}
+
+	want := "trakt-mcp/" + appVersion()
+	if got := stats.userAgents(); !slices.Equal(got, []string{want}) {
+		t.Errorf("Trakt API calls carried User-Agent %q, want [%q]", got, want)
+	}
 }
 
 // TestApp_UserIDReachesTools: the user id Trakt's sign-in returned travels in

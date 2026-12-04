@@ -9,9 +9,10 @@
 - CSS is minified with esbuild (`vite.build.cssMinify` in `astro.config.mjs`, `esbuild` dev dependency). The default minifier folds `animation` + `animation-timeline: view()` into a shorthand Chrome rejects, silently dropping every scroll-linked animation. Never name keyframes `marker`.
 - Motion is CSS only, each with a purpose: hero load-in, the chat demo playing once, the ribbon drifting, tile demos (typing, field filling, labels) driven by scroll-driven animations (`animation-timeline: view()`) behind `@supports`. Reduced motion and unsupported browsers show the final state.
 - Token names in `src/styles/tokens.css` are fixed by `scripts/check-contrast.mjs`: `--red` is the "never kept" red, `--mark` the pale mint for fields the assistant wrote; `--mint` is the solid secondary colour (buttons, badges). The logo (`public/favicon.svg`, film frame with an amber play triangle) uses navy and amber; the owner approved amber as the accent for the logo and its derived images only. The page palette keeps its tokens.
+- `/llms.txt` (summary) and `/llms-full.txt` (every fact of the public pages, FAQ included) are built by `src/data/llms.ts` from the constants the pages use.
 - The connector URL box (`ConnectorUrl.astro`) appears twice (hero, closing step 1): give each instance a unique `id`; the copy script binds every `[data-copy-root]`.
 - The header's GitHub star count is fetched once at build time (`src/data/github.ts`); visitors' browsers never call GitHub. It is hidden while the repository is private, the API is unreachable, or the count is 100 or lower (`MIN_STARS_SHOWN` in `Header.astro`). The badge uses GitHub's star yellow. The "Support this free service" button is solid coral (`#d92d56`, `--g3` darkened for white text); both header buttons share the `.button` class (8px radius, lift-on-hover motion).
-- `public/manifest.json` and the 96/192/512 px PNG icons come from `node scripts/icons.mjs` (reads `public/favicon.svg`). `public/<key>.txt` is the IndexNow key file: its name and content are the same key, and it must stay served at the site root.
+- `public/manifest.json` and the 96/192/512 px PNG icons come from `node scripts/icons.mjs` (reads `public/favicon.svg`). `public/<key>.txt` is the IndexNow key file: its name and content are the same key, this site's own (never another site's), and it must stay served at the site root; the dist gate checks both.
 - The GitHub logo comes from the `simple-icons` dev dependency, inlined at build time. Never use the Trakt logo; the footer and legal pages say the project is not affiliated with or endorsed by Trakt (`NOT_AFFILIATED` in `src/data/site.ts`).
 - Check every visual change in a real browser before reporting it: `astro preview`, then screenshots. Gates do not catch white text on white cards or missing spaces before inline spans (`{' '}`).
 - Demo data is generic: public movie and series titles and example ratings, never a real viewing history. The tool list (`TOOLS` in `src/data/site.ts`; the count shown on the page is its length) must equal the registrations in `internal/tools` (`check-dist.mjs` compares them). Tool arguments shown in demos must match the JSON names in `internal/tools`.
@@ -33,14 +34,15 @@ npm test         # unit tests of the page scripts
 npm run build    # static build into dist/
 npm run verify   # contrast of the tokens + the dist gate (run after build)
 node scripts/og.mjs  # regenerate public/og.png by hand when the design changes
+node scripts/optimize-images.mjs  # then write public/og-optimized.png from it; commit both PNGs
 ```
 
 ## Gates
 
-Run `check`, `test`, `build`, `verify` before every commit that touches `site/`.
+Run `check`, `test`, `build`, `verify` before every commit that touches `site/`. CI runs them too (`.github/workflows/site.yml`, on push to `main` and PRs touching `site/**` or `internal/tools/*.go`, which the gate reads), building before `test` since the gate's tests read `dist/`.
 
 - `scripts/check-contrast.mjs`: WCAG contrast of the palette tokens, light and dark.
-- `scripts/check-dist.mjs`: built pages, canonical URLs, one `h1`, footer links, external hosts only from `ALLOWED_HOSTS` (site, GitHub, the operator's LinkedIn and Ko-fi (`DONATE_URL`, header pill and footer link), Trakt, MCP docs, CNIL, and the three analytics hosts), JSON-LD, sitemap, `robots.txt`, `llms.txt`, `og.png`, scripts under 1.5 KB gzipped, tool list equal to `internal/tools`, privacy and terms requirements (including the "deletion can take up to 180 days" sentence), no "Google" or "contacts" in visible text, Trakt in every title.
+- `scripts/check-dist.mjs`: built pages, canonical URLs, one `h1`, footer links, external hosts only from `ALLOWED_HOSTS` (site, GitHub, the operator's LinkedIn and Ko-fi (`DONATE_URL`, header pill and footer link), Trakt, MCP docs, CNIL, and the three analytics hosts), JSON-LD, sitemap, `robots.txt`, `llms.txt` linking `llms-full.txt`, `llms-full.txt` with every tool and FAQ question, a `rel="alternate"` link to it on every page, `og.png` kept as the original with every page's `og:image` and `twitter:image` on `og-optimized.png`, scripts under 1.5 KB gzipped, tool list equal to `internal/tools`, privacy and terms requirements (including the "deletion can take up to 180 days" sentence, and the `NOT_AFFILIATED` sentence in the privacy page's body, its `main`, so the footer copy cannot stand in), no "Google" or "contacts" in visible text, Trakt in every title, and on the indexable pages titles of at most 60 characters and descriptions of 70 to 160, each unique.
 - Lighthouse on `/` and `/privacy` is a manual pre-launch check: target above 90 on all four scores.
 
 ## Rules
@@ -51,7 +53,7 @@ Run `check`, `test`, `build`, `verify` before every commit that touches `site/`.
 - Anyone with a Trakt account can connect. Some Trakt features need VIP and Trakt's account caps apply; `/terms` ("Who can use it") says so. Update it if Trakt's policy changes.
 - Edit `LEGAL_UPDATED` in `src/data/site.ts` whenever `/privacy` or `/terms` changes.
 - `src/styles/tokens.css` and `public/favicon.svg` have byte-identical copies in `internal/brand/` (the server's consent and error pages). Copy them there after any change: `TestBrand_*` fails otherwise. The same holds for the font after an `@fontsource-variable/schibsted-grotesk` upgrade; its test runs only once `npm ci` has installed `node_modules`.
-- The rate limits in `/terms` (120 reads, 30 writes per user per minute) must equal `RATE_LIMIT_READS` and `RATE_LIMIT_WRITES` on the deployed server; they are the server defaults.
+- The rate limits in `/terms` and `llms-full.txt` (`READS_PER_MINUTE` 120, `WRITES_PER_MINUTE` 30 in `src/data/site.ts`) must equal `RATE_LIMIT_READS` and `RATE_LIMIT_WRITES` on the deployed server; they are the server defaults.
 - Build output is `build.format: 'file'`, `trailingSlash: 'never'`: the host must serve `/privacy` from `privacy.html` and `/terms` from `terms.html`. `python3 -m http.server` does not; use the `.html` URLs locally.
 
 ## Status

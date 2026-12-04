@@ -12,6 +12,7 @@ const {
   OPERATOR_LINKEDIN = '',
   LEGAL_UPDATED = '',
   TOOLS = [],
+  FAQ = [],
   STORED = [],
   NEVER_STORED = [],
 } = await import('../src/data/site.ts');
@@ -122,6 +123,8 @@ function checkPage({ file, path }) {
   for (const host of externalHosts(html)) {
     if (!ALLOWED_HOSTS.has(host)) fail(`${file}: reference to disallowed host ${host}`);
   }
+
+  if (!/<link\s+rel="alternate"\s+type="text\/plain"\s+href="\/llms-full\.txt"/.test(html)) fail(`${file}: no alternate link to /llms-full.txt`);
 }
 
 PAGES.forEach(checkPage);
@@ -236,7 +239,8 @@ if (existsSync(`${DIST}terms.html`) && !visibleText(read('terms.html')).includes
 
 // Privacy policy statements the owner relies on.
 if (existsSync(`${DIST}privacy.html`)) {
-  const privacy = visibleText(read('privacy.html'));
+  // Only the page body counts: the footer carries NOT_AFFILIATED_SENTENCE on every page.
+  const privacy = visibleText(mainOf(read('privacy.html')));
   for (const phrase of [
     'returned to the assistant you connected',
     'arguments and results are not logged',
@@ -262,7 +266,7 @@ if (existsSync(`${DIST}index.html`)) {
   const home = read('index.html');
   if (!/<title>[^<]*Trakt MCP/.test(home)) fail(`index.html: <title> must contain "${PRODUCT_NAME}"`);
   if (!visibleText(home).includes(NOT_AFFILIATED_SENTENCE)) fail(`index.html: the sentence "${NOT_AFFILIATED_SENTENCE}" is missing`);
-  if (/trakt[^"]*\.(svg|png)/i.test(home.replace(/og\.png/g, ''))) fail('index.html: references an image named after Trakt (the logo must not be used)');
+  if (/trakt[^"]*\.(svg|png)/i.test(home.replace(/og(-optimized)?\.png/g, ''))) fail('index.html: references an image named after Trakt (the logo must not be used)');
 }
 if (existsSync(`${DIST}manifest.json`)) {
   if (!read('manifest.json').includes('Trakt')) fail('manifest.json: does not name Trakt');
@@ -290,11 +294,73 @@ if (!existsSync(`${DIST}llms.txt`)) {
   fail('llms.txt is missing');
 } else {
   const llms = read('llms.txt');
-  for (const link of [`${SITE_URL}/privacy`, `${SITE_URL}/terms`, REPO_URL]) {
+  for (const link of [`${SITE_URL}/privacy`, `${SITE_URL}/terms`, REPO_URL, `${SITE_URL}/llms-full.txt`]) {
     if (!llms.includes(link)) fail(`llms.txt does not link ${link}`);
   }
 }
+// IndexNow: search engines fetch the key file at the site root and compare it with the key a ping carries.
+const keyFiles = readdirSync(DIST).filter((name) => /^[0-9a-f]{32}\.txt$/.test(name));
+if (keyFiles.length !== 1) {
+  fail(keyFiles.length === 0 ? 'IndexNow key file is missing' : `IndexNow key files: want one, found ${keyFiles.join(', ')}`);
+} else if (read(keyFiles[0]).trim() !== keyFiles[0].replace(/\.txt$/, '')) {
+  fail(`IndexNow key file ${keyFiles[0]} holds another key`);
+}
+if (!existsSync(`${DIST}llms-full.txt`)) {
+  fail('llms-full.txt is missing');
+} else {
+  // Every fact of the public pages: the connector URL, the legal pages, every tool and every FAQ question.
+  const full = read('llms-full.txt');
+  for (const needed of [MCP_URL, `${SITE_URL}/privacy`, `${SITE_URL}/terms`, ...TOOLS.map(({ name }) => name), ...FAQ.map(({ question }) => question)]) {
+    if (!full.includes(needed)) fail(`llms-full.txt does not mention ${needed}`);
+  }
+}
+// public/og.png is the original that scripts/og.mjs renders; pages reference the optimized copy.
+const OG_IMAGE_URL = `${SITE_URL}/og-optimized.png`;
 if (!existsSync(`${DIST}og.png`)) fail('og.png is missing');
+if (!existsSync(`${DIST}og-optimized.png`)) fail('og-optimized.png is missing');
+for (const { file } of PAGES) {
+  if (!existsSync(`${DIST}${file}`)) continue;
+  const html = read(file);
+  for (const [tag, pattern] of [
+    ['og:image', /<meta\s+property="og:image"\s+content="([^"]*)"/],
+    ['twitter:image', /<meta\s+name="twitter:image"\s+content="([^"]*)"/],
+  ]) {
+    const url = html.match(pattern)?.[1];
+    if (url !== OG_IMAGE_URL) fail(`${file}: ${tag} is ${url ?? 'missing'}, want ${OG_IMAGE_URL}`);
+  }
+}
+
+// Search result snippets of the indexable pages: titles and descriptions that fit, each unique.
+{
+  // Google cuts result titles near 600 px, about 60 characters, and snippets near 160; below 70 it often writes its own.
+  const TITLE_MAX = 60;
+  const DESCRIPTION_MIN = 70;
+  const DESCRIPTION_MAX = 160;
+  const decode = (text) =>
+    text
+      .replace(/&quot;/g, '"')
+      .replace(/&#39;|&apos;/g, "'")
+      .replace(/&lt;/g, '<')
+      .replace(/&gt;/g, '>')
+      .replace(/&amp;/g, '&');
+
+  const seenTitles = new Map();
+  const seenDescriptions = new Map();
+  for (const { file } of PAGES.filter(({ path }) => path !== null)) {
+    if (!existsSync(`${DIST}${file}`)) continue;
+    const html = read(file);
+    const title = decode(html.match(/<title>([^<]*)<\/title>/)?.[1] ?? '');
+    const description = decode(html.match(/<meta\s+name="description"\s+content="([^"]*)"/)?.[1] ?? '');
+    if (title.length > TITLE_MAX) fail(`${file}: title is ${title.length} characters, limit ${TITLE_MAX}: "${title}"`);
+    if (description && (description.length < DESCRIPTION_MIN || description.length > DESCRIPTION_MAX)) {
+      fail(`${file}: meta description is ${description.length} characters, want ${DESCRIPTION_MIN} to ${DESCRIPTION_MAX}`);
+    }
+    if (title && seenTitles.has(title)) fail(`${file}: title "${title}" duplicates ${seenTitles.get(title)}`);
+    if (description && seenDescriptions.has(description)) fail(`${file}: meta description duplicates ${seenDescriptions.get(description)}`);
+    seenTitles.set(title, file);
+    seenDescriptions.set(description, file);
+  }
+}
 
 if (failures.length > 0) {
   // bearer:disable javascript_lang_logger_leak

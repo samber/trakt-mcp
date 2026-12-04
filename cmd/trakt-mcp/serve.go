@@ -55,19 +55,12 @@ const (
 	readTimeout = 30 * time.Second
 	// idleTimeout closes idle keep-alive connections that PaaS routers leave open.
 	idleTimeout = 120 * time.Second
-	// shutdownTimeout drains in-flight requests on SIGINT/SIGTERM; a tool call
-	// rarely exceeds a few seconds of Trakt latency. docs/self-hosting.md
-	// states the kill grace period derived from it and refreshDrainTimeout.
-	shutdownTimeout = 15 * time.Second
-	// refreshDrainTimeout bounds the wait for token refreshes still running
-	// after the drain. It covers a whole refresh (trakt.RefreshTimeout) plus a
-	// margin for the save that follows Trakt's answer. The host's kill grace
-	// period must exceed shutdownTimeout plus this; see docs/self-hosting.md.
-	refreshDrainTimeout = trakt.RefreshTimeout + 5*time.Second
 )
 
-// runServe runs the HTTP server until ctx is done, then drains requests,
-// stops the background jobs and closes the store. Logs go to stdout as JSON.
+// runServe runs the HTTP server until ctx is done, then stops within
+// shutdownTimeout: the background jobs stop taking new work, no new Trakt
+// token refresh starts, requests drain (serveUntilDone), the jobs and token
+// refreshes end and the store closes last. Logs go to stdout as JSON.
 func runServe(ctx context.Context, cfg config.Config, stdout io.Writer) (err error) {
 	log := slog.New(slog.NewJSONHandler(stdout, &slog.HandlerOptions{Level: cfg.LogLevel}))
 	slog.SetDefault(log)
@@ -99,6 +92,11 @@ func runServe(ctx context.Context, cfg config.Config, stdout io.Writer) (err err
 
 	authStore := st.AuthStore(time.Now)
 
+	// draining closes when the stop starts: long-lived MCP streams end then
+	// and no new Trakt token refresh starts, while tool calls run on.
+	draining, endStreams := newDraining()
+	defer endStreams()
+
 	a, err := newApp(appDeps{
 		cfg:            cfg,
 		auth:           authConfig(cfg, kr, log, metrics),
@@ -108,14 +106,23 @@ func runServe(ctx context.Context, cfg config.Config, stdout io.Writer) (err err
 		log:            log,
 		metrics:        metrics,
 		metricsHandler: metricsHandler,
+		draining:       draining,
 	})
 	if err != nil {
 		return err
 	}
 
-	servers := []*http.Server{newHTTPServer(cfg.Listen, a.handler, log)}
+	// Request contexts outlive ctx: the stop lets requests in flight finish,
+	// and cancels the ones still running at the drain deadline, which then
+	// return before the store closes.
+	reqCtx, stopRequests := context.WithCancel(context.WithoutCancel(ctx))
+	defer stopRequests()
+
+	handlers := newInFlight()
+
+	servers := []*http.Server{newHTTPServer(reqCtx, cfg.Listen, handlers.track(a.handler), log)}
 	if cfg.Metrics && cfg.MetricsListen != "" {
-		servers = append(servers, newHTTPServer(cfg.MetricsListen, web.NewMetricsHandler(cfg, metricsHandler), log))
+		servers = append(servers, newHTTPServer(reqCtx, cfg.MetricsListen, handlers.track(web.NewMetricsHandler(cfg, metricsHandler)), log))
 	}
 
 	listeners, err := listenAll(ctx, servers)
@@ -123,6 +130,8 @@ func runServe(ctx context.Context, cfg config.Config, stdout io.Writer) (err err
 		return err
 	}
 
+	// The jobs stop taking new work at the signal; after a serve failure,
+	// once the drain is over.
 	bgCtx, stopBackground := context.WithCancel(ctx)
 	defer stopBackground()
 
@@ -130,14 +139,22 @@ func runServe(ctx context.Context, cfg config.Config, stdout io.Writer) (err err
 	bg.Go(func() { a.limiter.Run(bgCtx) })
 	bg.Go(func() { jobs.Run(bgCtx, st, authStore, a.trakt, time.Now) })
 
-	runErr := serveUntilDone(ctx, log, servers, listeners)
+	deadline, runErr := serveUntilDone(ctx, log, servers, listeners, shutdownPlan{
+		timeout: shutdownTimeout, reserve: shutdownReserve,
+		endStreams: endStreams, stopRequests: stopRequests, handlers: handlers,
+	})
 
 	stopBackground()
-	bg.Wait()
 
-	// Jobs and abandoned requests may still run a detached refresh whose
-	// rotated token must be saved before the deferred st.Close.
-	waitRefreshes(ctx, log, a.trakt)
+	// The jobs get what is left of the stop's bound; the store closes after.
+	if !waitUntil(&bg, deadline) {
+		log.ErrorContext(ctx, "shutdown: background jobs still running at the deadline")
+	}
+
+	// A canceled request may leave a detached refresh running. It began
+	// before the stop, and its rotated token must be saved before the
+	// deferred st.Close.
+	waitRefreshes(ctx, log, a.trakt, deadline)
 
 	return runErr
 }
@@ -186,6 +203,10 @@ type appDeps struct {
 	// metricsHandler serves Prometheus on the main listener; nil (nullable)
 	// when metrics are off.
 	metricsHandler http.Handler
+	// draining closes when the stop starts: it ends the MCP endpoint's
+	// long-lived streams and refuses new Trakt token refreshes; nil
+	// (nullable) never does either.
+	draining <-chan struct{}
 }
 
 // app is the main listener's handler and the parts runServe drives beside it.
@@ -205,6 +226,7 @@ func newApp(d appDeps) (*app, error) {
 	// status that tool-call log lines report.
 	tcfg.HTTP = &http.Client{Transport: d.metrics.Transport(nil)}
 	tcfg.Logger = d.log
+	tcfg.Draining = d.draining
 	up := trakt.NewUpstream(tcfg, d.st)
 
 	signIn := traktauth.New(d.st, up, d.log)
@@ -228,31 +250,17 @@ func newApp(d appDeps) (*app, error) {
 		Limiter:             lim,
 		Verifier:            authSrv.Verifier(),
 		ResourceMetadataURL: authSrv.ResourceMetadataURL(),
-		Version:             version,
+		Version:             appVersion(),
 		Logger:              d.log,
 		Metrics:             d.metrics,
+		Draining:            d.draining,
 	})
 
-	return &app{handler: web.New(d.cfg, authSrv, mcpHandler, d.metricsHandler), trakt: up, limiter: lim}, nil
-}
-
-// refreshWaiter is the part of trakt.Upstream that shutdown waits on.
-type refreshWaiter interface {
-	Wait(ctx context.Context) error
-}
-
-// waitRefreshes waits up to refreshDrainTimeout for running token refreshes.
-// ctx is usually canceled already, so the wait gets its own deadline. A
-// timeout is logged, not returned: the store closes anyway, and the affected
-// user will have to reconnect.
-func waitRefreshes(ctx context.Context, log *slog.Logger, w refreshWaiter) {
-	waitCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), refreshDrainTimeout)
-	defer cancel()
-
-	if err := w.Wait(waitCtx); err != nil {
-		log.ErrorContext(ctx, "token refresh still running at shutdown; its rotated token may be lost",
-			slog.String("error", err.Error()))
-	}
+	return &app{
+		handler: web.New(d.cfg, authSrv, mcpHandler, d.metricsHandler),
+		trakt:   up,
+		limiter: lim,
+	}, nil
 }
 
 // listenAll binds every server's address before anything starts serving, so a
@@ -273,45 +281,12 @@ func listenAll(ctx context.Context, servers []*http.Server) ([]net.Listener, err
 	return listeners, nil
 }
 
-// serveUntilDone serves every listener until ctx is done or one server fails,
-// then drains all servers. It returns the serve failure and any shutdown errors.
-func serveUntilDone(ctx context.Context, log *slog.Logger, servers []*http.Server, listeners []net.Listener) error {
-	serveErr := make(chan error, len(servers))
-
-	for i, srv := range servers {
-		log.InfoContext(ctx, "listening", slog.String("addr", listeners[i].Addr().String()))
-		go func() {
-			if err := srv.Serve(listeners[i]); !errors.Is(err, http.ErrServerClosed) {
-				serveErr <- fmt.Errorf("serve %s: %w", srv.Addr, err)
-			}
-		}()
-	}
-
-	var runErr error
-
-	select {
-	case <-ctx.Done():
-		log.InfoContext(ctx, "shutting down")
-	case runErr = <-serveErr:
-	}
-
-	// ctx is already done here; the drain needs its own deadline.
-	shutdownCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), shutdownTimeout)
-	defer cancel()
-
-	for _, srv := range servers {
-		if err := srv.Shutdown(shutdownCtx); err != nil {
-			runErr = errors.Join(runErr, fmt.Errorf("shutdown %s: %w", srv.Addr, err))
-		}
-	}
-
-	return runErr
-}
-
-func newHTTPServer(addr string, h http.Handler, log *slog.Logger) *http.Server {
+// newHTTPServer returns a server whose request contexts derive from base.
+func newHTTPServer(base context.Context, addr string, h http.Handler, log *slog.Logger) *http.Server {
 	return &http.Server{
 		Addr:              addr,
 		Handler:           h,
+		BaseContext:       func(net.Listener) context.Context { return base },
 		ReadHeaderTimeout: readHeaderTimeout,
 		ReadTimeout:       readTimeout,
 		IdleTimeout:       idleTimeout,

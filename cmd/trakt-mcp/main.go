@@ -9,18 +9,13 @@ import (
 	"io"
 	"log/slog"
 	"os"
-	"os/signal"
 	"strings"
-	"syscall"
 
 	"github.com/samber/trakt-mcp/internal/config"
 	"github.com/samber/trakt-mcp/internal/crypto"
 	"github.com/samber/trakt-mcp/internal/store"
 	"github.com/samber/trakt-mcp/internal/trakt"
 )
-
-// version is set at build time with -ldflags "-X main.version=<tag>".
-var version = "dev"
 
 const (
 	cmdGenkey  = "genkey"
@@ -31,6 +26,9 @@ const (
 	// reasonCLI is the "user disconnected" log reason for the disconnect command.
 	reasonCLI = "cli"
 )
+
+// allCommands lists every subcommand, for the unknown-command message.
+var allCommands = []string{config.CmdServe, cmdGenkey, config.CmdRekey, config.CmdDisconnect, cmdVersion}
 
 func main() {
 	os.Exit(run(os.Args[1:], os.Getenv, os.Stdout, os.Stderr))
@@ -52,8 +50,7 @@ func run(args []string, getenv func(string) string, stdout, stderr io.Writer) in
 	case config.CmdServe, config.CmdRekey, config.CmdDisconnect:
 		return runConfigured(cmd, args, getenv, stdout, stderr)
 	default:
-		_, _ = fmt.Fprintf(stderr, "unknown command %q (want %s, %s, %s, %s or %s)\n",
-			cmd, config.CmdServe, cmdGenkey, config.CmdRekey, config.CmdDisconnect, cmdVersion)
+		_, _ = fmt.Fprintf(stderr, "unknown command %q (want %s)\n", cmd, strings.Join(allCommands, ", "))
 
 		return exitFailure
 	}
@@ -61,7 +58,7 @@ func run(args []string, getenv func(string) string, stdout, stderr io.Writer) in
 
 // runVersion prints the build version.
 func runVersion(stdout io.Writer) int {
-	if _, err := fmt.Fprintln(stdout, version); err != nil {
+	if _, err := fmt.Fprintln(stdout, appVersion()); err != nil {
 		return exitFailure
 	}
 
@@ -109,7 +106,7 @@ func runConfigured(cmd string, args []string, getenv func(string) string, stdout
 	case config.CmdDisconnect:
 		err = runDisconnect(context.Background(), cfg, stdout)
 	default:
-		ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+		ctx, stop := signalContext(context.Background())
 		err = runServe(ctx, cfg, stdout)
 
 		stop()
@@ -207,9 +204,4 @@ func disconnectUser(ctx context.Context, st *store.Store, rv revoker, who string
 	_, err = fmt.Fprintf(stdout, "disconnected trakt id %s (slug %s, user %s)\n", u.TraktID, u.TraktSlug, u.ID)
 
 	return err
-}
-
-// userAgent identifies this project and build to Trakt, never a user.
-func userAgent() string {
-	return "trakt-mcp/" + version
 }

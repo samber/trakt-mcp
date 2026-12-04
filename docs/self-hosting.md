@@ -22,7 +22,13 @@ The server listens on `127.0.0.1:8080`, stores its database in `./data/trakt-mcp
 
 Plain `http` is accepted only for `localhost` and `127.0.0.1`. Claude and ChatGPT connect from their own cloud, so they cannot reach a server on your laptop: to try them, expose the server through an HTTPS tunnel and use the tunnel URL as `--base-url`, or deploy it on a server with a public HTTPS address.
 
-No prebuilt binary or Docker image is published today: build with `go install` or `go build ./cmd/trakt-mcp` (`CGO_ENABLED=0` works); `make build` only checks that every package compiles.
+No prebuilt binary or Docker image is published today: build with `go install`, `go build ./cmd/trakt-mcp` or `make build` (`CGO_ENABLED=0` works).
+
+The build sets the version that `trakt-mcp version` prints and that every request to Trakt sends in its `User-Agent` header (`trakt-mcp/<version>`):
+
+- `make build` compiles every package, then writes `dist/trakt-mcp` stamped with the output of `git describe --tags --always --dirty`. Run `make build VERSION=v1.2.3` to stamp another value.
+- Without make, stamp it yourself: `go build -ldflags "-X main.version=v1.2.3" ./cmd/trakt-mcp`.
+- An unstamped binary reports the module version Go recorded: `go install ...@v1.2.3` gives `v1.2.3`, and a plain `go build` in a git checkout gives the pseudo-version Go 1.24 and later record (`v0.0.0-<date>-<commit>`, or one based on the last tag, with `+dirty` for uncommitted changes). Only when Go recorded no module version does it report the commit (12 characters, plus `-dirty`), else `dev`.
 
 ## Commands
 
@@ -39,7 +45,7 @@ Flags come before positional arguments, for example `trakt-mcp disconnect --db-p
 ## Deploys and shutdown
 
 - Stop the old instance before you start the new one. Token refreshes are coordinated inside one process only: two processes on one database can race on a user's single-use Trakt refresh token, and the loser deletes that user, who must reconnect. Most PaaS hosts overlap old and new instances during a deploy by default; switch that off (stop-then-start, or a single-instance deploy strategy).
-- Give the process a kill grace period of at least 50 seconds after `SIGTERM`. On shutdown the server drains requests for up to 15 seconds, then waits up to 35 seconds for token refreshes still running, so a rotated Trakt token is saved before the database closes. A shorter grace (Fly.io defaults to 5 s, Cloud Run to 10 s) can kill a refresh after Trakt has rotated the grant; that user must then reconnect.
+- Give the process a kill grace period of more than 1 minute after `SIGTERM`: on `SIGINT` or `SIGTERM` the server stops within 1 minute. It stops accepting connections, its background jobs stop taking new work, and it ends the open MCP notification streams (`subscriptions/listen`; clients reopen them on the next instance) at once. From then on no Trakt token refresh starts: a tool call that needs one fails with a retry-later error. Requests in flight run to their end. A token refresh already running began before the signal and ends within 30 s, inside the drain. After 55 s the server cancels the requests still running and waits up to 5 s for them to return. The background jobs then end, the server waits for any token refresh still running and closes the database. The process exits with status 0 after a clean stop, and 1 when it had to cancel requests. A second `SIGTERM` or `SIGINT` during the stop ends the process at once, without the steps left: a refresh it cuts after Trakt rotated the grant leaves that user to reconnect. A shorter grace (Fly.io defaults to 5 s, Cloud Run to 10 s) can kill a refresh the same way.
 - `serve`, `rekey` and `disconnect` refuse to open a database that records a migration the binary does not embed, with an error naming the file: an older binary does not run on a database a newer one migrated. Run the newer build again or restore a backup made with the older one; never delete the file.
 - **Upgrading to the shared authorization server** (the first build with migration `003_mcpauth_switch.sql`). Back up the database first: the first start migrates it one way, and the previous binary refuses the migrated file. Then expect:
   - One reconnect. The migration keeps the users, their Trakt tokens and the clients registered through DCR, and drops every token issued to assistants, every sign-in in progress, the spent client assertion ids and the cached client documents. Every user then re-authorizes their assistant once (consent page, then Trakt). If your `--base-url` was already an origin, nobody removes or re-adds a connector.

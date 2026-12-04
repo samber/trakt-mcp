@@ -58,8 +58,10 @@ const (
 	expiryMargin = time.Minute
 	// RefreshTimeout bounds one shared refresh, saves included. It runs
 	// detached from the caller's context: once Trakt rotated the refresh
-	// token, the new one must be saved even if the caller gave up. Shutdown
-	// waits at least this long in Wait before closing the store.
+	// token, the new one must be saved even if the caller gave up. It is well
+	// under the server's drain: no refresh starts once the stop began, so one
+	// still running then ends inside the drain, and shutdown waits for it in
+	// Wait until the stop's 1-minute deadline before closing the store.
 	RefreshTimeout = 30 * time.Second
 	// maxRefreshAttempts allows one retry when a new consent replaced the
 	// grant mid-refresh; a second change in the same instant is not worth
@@ -126,6 +128,9 @@ type UpstreamConfig struct {
 	HTTP *http.Client
 	// Logger defaults to slog.Default().
 	Logger *slog.Logger
+	// Draining closes when the server's stop starts: no token refresh
+	// starts after that. Nil (nullable) never refuses one.
+	Draining <-chan struct{}
 }
 
 // String implements fmt.Stringer without the client secret, so %v and %+v
@@ -188,6 +193,9 @@ type Upstream struct {
 	// flights counts refreshes still running, including those every caller
 	// abandoned, so shutdown can wait for their saves before closing the store.
 	flights flightTracker
+	// draining closes when the stop starts: no token refresh starts after
+	// that. Nil (nullable) never closes.
+	draining <-chan struct{}
 
 	// lostMu guards lost.
 	lostMu sync.Mutex
@@ -197,8 +205,8 @@ type Upstream struct {
 }
 
 // flightTracker counts running refreshes. Unlike sync.WaitGroup, it allows a
-// flight to start while Wait is blocked: a request still draining at shutdown
-// may start one.
+// flight to start from zero while Wait is blocked: a request still draining at
+// shutdown may start one.
 type flightTracker struct {
 	mu     sync.Mutex
 	active int
@@ -289,6 +297,7 @@ func newUpstream(cfg UpstreamConfig, st tokenStore) *Upstream {
 		log:          log,
 		now:          time.Now,
 		lost:         map[string]string{},
+		draining:     cfg.Draining,
 	}
 }
 
@@ -311,6 +320,16 @@ func (u *Upstream) GoString() string {
 // round trip itself stays an inherent crash window.
 func (u *Upstream) Wait(ctx context.Context) error {
 	return u.flights.wait(ctx)
+}
+
+// isDraining reports whether the server's stop has started.
+func (u *Upstream) isDraining() bool {
+	select {
+	case <-u.draining:
+		return true
+	default:
+		return false
+	}
 }
 
 // NewCodeVerifier returns a PKCE code verifier: the base64url encoding,
@@ -540,6 +559,12 @@ func (u *Upstream) refreshOnce(ctx context.Context, userID, rejected string) (to
 
 	if u.valid(stored) && stored.AccessToken != rejected {
 		return stored, true, nil
+	}
+
+	// Once the stop has started, no rotation starts: a refresh still running
+	// then began before it and ends within RefreshTimeout, inside the drain.
+	if u.isDraining() {
+		return store.TraktToken{}, true, &Error{Kind: KindUnreachable, Message: defaultMessages[KindUnreachable], cause: ErrShuttingDown}
 	}
 
 	fresh, err := u.tokenRequest(ctx, u.withSecret(map[string]string{
@@ -841,11 +866,18 @@ func (s *userTokenSource) Rejected(ctx context.Context, rejected string) (string
 // shared runs the refresh in the user's single flight. The flight runs
 // detached from ctx so that one caller giving up neither cancels the others
 // nor interrupts the save of a rotated pair; ctx only bounds this caller's
-// wait.
+// wait. A caller already done starts no flight: a tool call canceled at the
+// drain deadline must not start a rotation the store's close could cut.
 func (s *userTokenSource) shared(ctx context.Context, rejected string) (string, error) {
+	if err := ctx.Err(); err != nil {
+		return "", err
+	}
+
 	detached := context.WithoutCancel(ctx)
 
 	ch := s.up.refreshes.DoChan(s.userID, func() (any, error) {
+		// Counted before refreshOnce checks draining, so Wait, which runs
+		// after draining closed, sees every flight that may call Trakt.
 		s.up.flights.start()
 		defer s.up.flights.done()
 

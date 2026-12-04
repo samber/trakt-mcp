@@ -47,6 +47,11 @@ const (
 // refresh: the user must reconnect.
 var ErrUpstreamAuth = errors.New("trakt access was revoked; reconnect this connector")
 
+// ErrShuttingDown refuses a token refresh asked once the server's stop has
+// started. It reaches the tools as the cause of a KindUnreachable *Error:
+// Trakt unreachable, retry later.
+var ErrShuttingDown = errors.New("server shutting down: no new token refresh")
+
 // Kind classifies a Trakt failure for the tool layer.
 type Kind int
 
@@ -116,7 +121,9 @@ type Error struct {
 	RetryAfter time.Duration
 	// cause is nullable. It is ErrUpstreamAuth for an API call's
 	// KindUnauthorized; the network or context error, without the url.Error
-	// wrapper that carries the URL, for KindUnreachable and KindCanceled; and
+	// wrapper that carries the URL, for KindUnreachable and KindCanceled;
+	// ErrShuttingDown for a refresh refused once the stop has started
+	// (KindUnreachable); and
 	// the build or read error of a revoke that failed outside Trakt's answer
 	// (KindUnknown). It is nil otherwise, a revoke's 401 included.
 	cause error

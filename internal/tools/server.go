@@ -95,6 +95,11 @@ type Deps struct {
 	Logger *slog.Logger
 	// Metrics records tool calls and rate-limit refusals; nil disables them.
 	Metrics *obs.Metrics
+	// Draining closes when the server starts shutting down: every
+	// subscriptions/listen stream then ends, so the HTTP drain does not wait
+	// on it, while tool calls run on. Nil (nullable) keeps a stream open
+	// until its client leaves.
+	Draining <-chan struct{}
 
 	// onlyTools, when non-nil, registers just the named tools. Tests that call
 	// one tool set it: registering every tool remarshals every input schema,
@@ -167,7 +172,7 @@ func newServer(deps Deps, groups []func(*Server)) *Server {
 			},
 		}),
 	}
-	s.mcp.AddReceivingMiddleware(s.recordRejectedInput)
+	s.mcp.AddReceivingMiddleware(s.recordRejectedInput, endListenWhenDraining(deps.Draining))
 
 	for _, register := range groups {
 		register(s)
@@ -178,6 +183,38 @@ func newServer(deps Deps, groups []func(*Server)) *Server {
 
 // methodToolsCall is the JSON-RPC method of a tool call.
 const methodToolsCall = "tools/call"
+
+// methodSubscriptionsListen is the JSON-RPC method of a notification
+// stream (protocol 2026-07-28). Its handler returns only when its context
+// ends, so its HTTP request stays open until the client leaves.
+const methodSubscriptionsListen = "subscriptions/listen"
+
+// endListenWhenDraining returns a middleware ending every
+// subscriptions/listen call once draining is closed: go-sdk then answers it
+// with its graceful end result and the HTTP request completes. Other methods
+// pass through untouched.
+func endListenWhenDraining(draining <-chan struct{}) mcp.Middleware {
+	return func(next mcp.MethodHandler) mcp.MethodHandler {
+		return func(ctx context.Context, method string, req mcp.Request) (mcp.Result, error) {
+			if method != methodSubscriptionsListen || draining == nil {
+				return next(ctx, method, req)
+			}
+
+			ctx, cancel := context.WithCancel(ctx)
+			defer cancel()
+
+			go func() {
+				select {
+				case <-draining:
+					cancel()
+				case <-ctx.Done():
+				}
+			}()
+
+			return next(ctx, method, req)
+		}
+	}
+}
 
 // handlerRanKey keys, in a tools/call context, the flag handle sets when a
 // registered handler ran.
@@ -255,5 +292,38 @@ func newHandler(deps Deps, groups []func(*Server)) http.Handler {
 
 	return auth.RequireBearerToken(deps.Verifier, &auth.RequireBearerTokenOptions{
 		ResourceMetadataURL: deps.ResourceMetadataURL,
-	})(h)
+	})(withRequestContext(h))
+}
+
+// requestCtxKey is the context key holding the HTTP request context of a call.
+type requestCtxKey struct{}
+
+// withRequestContext stores the HTTP request context in the request's own
+// values. go-sdk detaches tool handler contexts from the request's
+// cancellation (it only keeps the values), so without this a tool call would
+// keep running after the server started shutting down or the client hung up.
+func withRequestContext(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		next.ServeHTTP(w, r.WithContext(context.WithValue(r.Context(), requestCtxKey{}, r.Context())))
+	})
+}
+
+// callContext returns ctx, also canceled when the HTTP request carrying the
+// call ends: the server shuts down (its base context is canceled) or the
+// client disconnects. The call then ends as canceled. The returned cancel
+// must be called.
+func callContext(ctx context.Context) (context.Context, context.CancelFunc) {
+	ctx, cancel := context.WithCancel(ctx)
+
+	httpCtx, ok := ctx.Value(requestCtxKey{}).(context.Context)
+	if !ok {
+		return ctx, cancel
+	}
+
+	stop := context.AfterFunc(httpCtx, cancel)
+
+	return ctx, func() {
+		stop()
+		cancel()
+	}
 }
