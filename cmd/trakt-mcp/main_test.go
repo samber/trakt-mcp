@@ -51,8 +51,8 @@ func TestRun_Version(t *testing.T) {
 		t.Fatalf("exit = %d, stderr = %q", code, errOut.String())
 	}
 
-	if got := out.String(); got != "dev\n" {
-		t.Errorf("stdout = %q, want %q", got, "dev\n")
+	if got, want := out.String(), appVersion()+"\n"; got != want {
+		t.Errorf("stdout = %q, want %q", got, want)
 	}
 }
 
@@ -422,4 +422,19 @@ func newDisconnectFixture(ctx context.Context, t *testing.T, withToken bool) (*s
 	}
 
 	return st, u
+}
+
+func TestRun_UnknownCommandListsAll(t *testing.T) {
+	t.Parallel()
+
+	var out, errOut bytes.Buffer
+	if code := run([]string{"bogus"}, noEnv, &out, &errOut); code != exitFailure {
+		t.Fatalf("exit = %d", code)
+	}
+
+	for _, cmd := range allCommands {
+		if !strings.Contains(errOut.String(), cmd) {
+			t.Errorf("stderr %q does not list %q", errOut.String(), cmd)
+		}
+	}
 }

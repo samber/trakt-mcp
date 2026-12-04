@@ -1,8 +1,11 @@
 package config
 
 import (
+	"bytes"
+	"fmt"
 	"log/slog"
 	"maps"
+	"net/url"
 	"os"
 	"path/filepath"
 	"strings"
@@ -800,5 +803,122 @@ func TestLoad_EncryptionKeysTrimmed(t *testing.T) {
 	if _, err := Load(CmdServe, withArgs(), envFunc(map[string]string{envEncryptionKeys: " \n"})); err == nil ||
 		!strings.Contains(err.Error(), want) {
 		t.Errorf("whitespace-only keys: err = %v, want %q", err, want)
+	}
+}
+
+// TestUsageListsCommands checks that Usage names every subcommand, with the
+// positional argument disconnect takes.
+func TestUsageListsCommands(t *testing.T) {
+	t.Parallel()
+
+	var sb strings.Builder
+
+	Usage(&sb)
+
+	for _, want := range []string{"serve (default)", "genkey", CmdRekey, CmdDisconnect + " <trakt-slug-or-id>", "version"} {
+		if !strings.Contains(sb.String(), want) {
+			t.Errorf("Usage lacks %q", want)
+		}
+	}
+}
+
+// TestUsageEnvSentence pins the sentence on env var names, shared word for
+// word with the sibling servers.
+func TestUsageEnvSentence(t *testing.T) {
+	t.Parallel()
+
+	var sb strings.Builder
+
+	Usage(&sb)
+
+	const want = "Every flag also reads an env var named after it in upper snake case (--db-path: DB_PATH); the flag wins.\n"
+	if !strings.Contains(sb.String(), want) {
+		t.Errorf("Usage = %q, want it to hold %q", sb.String(), want)
+	}
+}
+
+// TestConfigPrintingRedactsSecrets: printing or logging a Config never shows
+// a secret or a positional argument, and still shows every other field.
+func TestConfigPrintingRedactsSecrets(t *testing.T) {
+	t.Parallel()
+
+	parse := func(raw string) *url.URL {
+		t.Helper()
+
+		u, err := url.Parse(raw)
+		if err != nil {
+			t.Fatalf("url.Parse(%q): %v", raw, err)
+		}
+
+		return u
+	}
+
+	// hidden are the secrets and the positional argument, which can be a
+	// user's slug (disconnect).
+	hidden := []string{
+		"printed-trakt-client-secret-0123",
+		"printed-encryption-keys-0123456789",
+		"printed-metrics-password-0123456",
+		"printed-user-slug-0123",
+	}
+	cfg := Config{
+		BaseURL:             parse("https://printed-base.example.com"),
+		Listen:              "127.0.0.1:18080",
+		DBPath:              "/var/lib/printed-db.sqlite",
+		TraktClientID:       "printed-client-id",
+		TraktClientSecret:   hidden[0],
+		EncryptionKeys:      hidden[1],
+		LogLevel:            slog.LevelWarn,
+		MetricsPath:         "/printed-metrics",
+		MetricsListen:       "127.0.0.1:19090",
+		MetricsUser:         "printed-metrics-user",
+		MetricsPassword:     hidden[2],
+		RateLimitReads:      4242,
+		RateLimitWrites:     2424,
+		RateLimitGlobal:     4343,
+		SiteURL:             parse("https://printed-site.example.com"),
+		OpenAIAppsChallenge: "printed-challenge",
+		Args:                []string{hidden[3]},
+	}
+	visible := []string{
+		"https://printed-base.example.com", cfg.Listen, cfg.DBPath, cfg.TraktClientID,
+		"WARN", cfg.MetricsPath, cfg.MetricsListen, cfg.MetricsUser,
+		"4242", "2424", "4343", "https://printed-site.example.com", cfg.OpenAIAppsChallenge,
+	}
+
+	var logs bytes.Buffer
+
+	slog.New(slog.NewJSONHandler(&logs, nil)).Info("config", slog.Any("cfg", cfg))
+
+	outputs := map[string]string{
+		"%v":   fmt.Sprintf("%v", cfg),
+		"%+v":  fmt.Sprintf("%+v", cfg),
+		"%#v":  fmt.Sprintf("%#v", cfg),
+		"&%+v": fmt.Sprintf("%+v", &cfg),
+		"&%#v": fmt.Sprintf("%#v", &cfg),
+		"slog": logs.String(),
+	}
+	for name, out := range outputs {
+		for _, secret := range hidden {
+			if strings.Contains(out, secret) {
+				t.Errorf("%s leaks %q: %s", name, secret, out)
+			}
+		}
+
+		for _, want := range visible {
+			if !strings.Contains(out, want) {
+				t.Errorf("%s lacks %q: %s", name, want, out)
+			}
+		}
+	}
+
+	// The positional arguments print as a count.
+	if out := fmt.Sprintf("%v", cfg); !strings.Contains(out, "args=1") {
+		t.Errorf("%%v lacks the argument count args=1: %s", out)
+	}
+
+	// A zero Config, nil URLs included, prints without a panic.
+	if out := fmt.Sprintf("%v", Config{}); strings.Contains(out, "PANIC") {
+		t.Errorf("zero Config prints %s", out)
 	}
 }
