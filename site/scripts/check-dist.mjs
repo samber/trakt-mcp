@@ -239,7 +239,8 @@ if (existsSync(`${DIST}terms.html`) && !visibleText(read('terms.html')).includes
 
 // Privacy policy statements the owner relies on.
 if (existsSync(`${DIST}privacy.html`)) {
-  const privacy = visibleText(read('privacy.html'));
+  // Only the page body counts: the footer carries NOT_AFFILIATED_SENTENCE on every page.
+  const privacy = visibleText(mainOf(read('privacy.html')));
   for (const phrase of [
     'returned to the assistant you connected',
     'arguments and results are not logged',

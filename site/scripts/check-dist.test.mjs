@@ -125,6 +125,17 @@ for (const [name, pages, expected] of LLMS_CASES) {
   });
 }
 
+test('the gate rejects a privacy page whose body lacks the not-affiliated sentence, though its footer has it', () => {
+  const result = runGate({
+    pages: {
+      'privacy.html': (html) =>
+        html.replace(/<main[\s\S]*<\/main>/, (main) => main.replaceAll('not affiliated with or endorsed by Trakt', '')),
+    },
+  });
+  assert.equal(result.status, 1, 'the gate passed');
+  assert.match(result.stderr, /privacy\.html: missing the statement "not affiliated with or endorsed by Trakt"/);
+});
+
 // IndexNow: one key file at the site root, named after the key it holds.
 const keyFileOf = () => readdirSync(DIST).find((name) => /^[0-9a-f]{32}\.txt$/.test(name));
 
