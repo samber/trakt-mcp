@@ -121,7 +121,9 @@ type Error struct {
 	RetryAfter time.Duration
 	// cause is nullable. It is ErrUpstreamAuth for an API call's
 	// KindUnauthorized; the network or context error, without the url.Error
-	// wrapper that carries the URL, for KindUnreachable and KindCanceled; and
+	// wrapper that carries the URL, for KindUnreachable and KindCanceled;
+	// ErrShuttingDown for a refresh refused once the stop has started
+	// (KindUnreachable); and
 	// the build or read error of a revoke that failed outside Trakt's answer
 	// (KindUnknown). It is nil otherwise, a revoke's 401 included.
 	cause error

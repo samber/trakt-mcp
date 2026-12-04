@@ -66,8 +66,8 @@ type testApp struct {
 	outer *http.ServeMux
 	// app serves every path but the fake Trakt's.
 	app atomic.Pointer[http.Handler]
-	// endStreams closes the built app's tools.Deps.Draining: it ends the
-	// long-lived MCP streams.
+	// endStreams closes the built app's draining channel: it ends the
+	// long-lived MCP streams and refuses new token refreshes.
 	endStreams func()
 }
 

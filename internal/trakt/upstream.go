@@ -193,7 +193,7 @@ type Upstream struct {
 	// flights counts refreshes still running, including those every caller
 	// abandoned, so shutdown can wait for their saves before closing the store.
 	flights flightTracker
-	// draining closes when the stop starts: no token request starts after
+	// draining closes when the stop starts: no token refresh starts after
 	// that. Nil (nullable) never closes.
 	draining <-chan struct{}
 
@@ -205,8 +205,8 @@ type Upstream struct {
 }
 
 // flightTracker counts running refreshes. Unlike sync.WaitGroup, it allows a
-// flight to start while Wait is blocked: a request still draining at shutdown
-// may start one.
+// flight to start from zero while Wait is blocked: a request still draining at
+// shutdown may start one.
 type flightTracker struct {
 	mu     sync.Mutex
 	active int
