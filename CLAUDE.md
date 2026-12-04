@@ -3,15 +3,15 @@
 ## Purpose
 
 - Remote, multi-tenant MCP server exposing user's Trakt account (catalog, watchlist, history, collection, ratings, check-ins, recommendations, smart lists) to Claude and ChatGPT.
-- OAuth 2.1 authorization server toward MCP clients (shared package `internal/mcpauth`, ory/fosite); confidential OAuth client toward Trakt (API v2).
+- OAuth 2.1 authorization server toward MCP clients (package `internal/mcpauth`, ory/fosite); confidential OAuth client toward Trakt (API v2).
 - One Go binary, one SQLite file, exactly one instance. Trakt data (history, watchlist, ratings...) never touches disk.
 - Module `github.com/samber/trakt-mcp`, binary `trakt-mcp`, `go 1.26` in `go.mod`, `CGO_ENABLED=0`.
 
 ## Package map
 
 - `cmd/trakt-mcp`: subcommands `serve`, `genkey`, `rekey`, `disconnect <trakt slug or numeric trakt id>`, `version`, listed once in `allCommands` for the unknown-command message; wiring in `serve.go` (`authConfig`, `newApp`). `TestConformanceTR` runs the shared suite against that wiring, Trakt faked.
-  - `version.go` (the same file in the sibling servers, `binaryName` and comments naming the upstream aside): `main.version`, stamped by `make build` (`git describe`); empty, it falls back to the build info (module version, then 12-character VCS revision with `-dirty`, then `dev`). `userAgent()` sends `trakt-mcp/<version>` on every Trakt call.
-  - Shutdown (`shutdown.go`, byte-identical in the sibling servers) ends within `shutdownTimeout` (1 minute). At the signal the jobs stop taking new work and `serveUntilDone` ends the `subscriptions/listen` streams, which never end on their own; stateless GET answers 405 at once, so no GET stream exists. From then on no Trakt token refresh starts (both on `draining`: `tools.Deps.Draining`, `trakt.UpstreamConfig.Draining`).
+  - `version.go` `main.version`, stamped by `make build` (`git describe`); empty, it falls back to the build info (module version, then 12-character VCS revision with `-dirty`, then `dev`). `userAgent()` sends `trakt-mcp/<version>` on every Trakt call.
+  - Shutdown (`shutdown.go`) ends within `shutdownTimeout` (1 minute). At the signal the jobs stop taking new work and `serveUntilDone` ends the `subscriptions/listen` streams, which never end on their own; stateless GET answers 405 at once, so no GET stream exists. From then on no Trakt token refresh starts (both on `draining`: `tools.Deps.Draining`, `trakt.UpstreamConfig.Draining`).
   - `Shutdown` then waits for requests until the drain deadline (the minute minus `shutdownReserve`, 5 s); at it the requests' base context is canceled, the connections closed and the handlers awaited (`inFlight`). Jobs and refresh waits (`waitRefreshes`) end within the minute, then the store closes. No refresh starts after the signal, so `RefreshTimeout` (30 s) ends every refresh before the drain deadline. A stop that cancels requests at that deadline makes `serve` exit non-zero, as a start or serve failure does.
   - `signalContext` restores the default signal handling at the first signal: a second one exits at once.
   - `TestMain` (`sqlite_test.go`) turns off SQLite sync on every test connection: a CI disk can take over half a second per fsync, enough to break the suite's 10 s request bound.
@@ -22,8 +22,7 @@
   - Daily purge of users inactive 180 days: delete rows first (`mcpauth` rows in the same transaction), then revoke at Trakt; guarded against reconnects.
   - `mcpauth` purge of clients unused 180 days or never used after 24 h.
 - `internal/limits`: per-user read/write token buckets (burst = per-minute count), global Trakt budget bucket, per-user write lock.
-- `internal/mcpauth`: shared OAuth authorization server package: metadata, CIMD, DCR, consent, upstream callback, token, revoke, bearer verifier, per-user client list and revoke for app dashboards (`UserClients`, `RevokeUserClient`). Reference: `internal/mcpauth/README.md`.
-  - Copied byte-identical (import prefix aside) from google-contacts-mcp. `SOURCE` records the tree hash; `TestTreeMatchesSource` fails on a local edit.
+- `internal/mcpauth`: OAuth authorization server package: metadata, CIMD, DCR, consent, upstream callback, token, revoke, bearer verifier, per-user client list and revoke for app dashboards (`UserClients`, `RevokeUserClient`). Reference: `internal/mcpauth/README.md`.
 - `internal/obs`: Prometheus metrics (namespace `trakt_mcp`), per-call tool logging. `Metrics.Auth()` maps `mcpauth.Metrics`; every metric and label value is listed in `docs/self-hosting.md`.
 - `internal/store`: SQLite store, embedded migrations (`migrations/*.sql`), users and encrypted Trakt tokens. `AuthStore` opens the `mcpauth` store on the same database.
   - `Open` runs the `mcpauth` migrations (recorded as `mcpauth/NNN_*.sql`) before the app's: `003_mcpauth_switch.sql` copies DCR clients into `auth_clients`, then drops the old OAuth tables.
@@ -71,11 +70,6 @@ Other `make` targets: `build` (compiles every package, then writes `dist/trakt-m
 - `.github/workflows/dependabot-automerge.yaml`: auto-merge (squash) of Dependabot `github_actions` PRs only.
 - `.github/dependabot.yml`: monthly updates of GitHub Actions, Go modules and npm (`site/`). npm patch updates and TypeScript major updates are ignored (`astro check` refuses TypeScript 7; the site pins `^6.0.3`); `astro` and `@astrojs/*` move together in one PR.
 
-## Shared package rule
-
-- `internal/mcpauth` is a copy of google-contacts-mcp's canonical package. Never edit it here: `TestTreeMatchesSource` fails on a local edit.
-- Change it in google-contacts-mcp, then redo the copy with the procedure in that repo's `CLAUDE.md`, section "Shared package rule".
-
 ## Domain jargon
 
 - **Trakt slug**: URL id of a show, movie, person or user (`breaking-bad`). Tools also take the numeric **Trakt id** and the **IMDb id** (`tt…` titles, `nm…` people). Episodes have no slug.
@@ -89,7 +83,7 @@ Other `make` targets: `build` (compiles every package, then writes `dist/trakt-m
 - **Collection**: media the user owns. **Watchlist** (singular in Trakt enums): to watch later. **History**: watched plays.
 - **Smart list**: Trakt saved filter list; 2 tools shipped, live behavior unverified (spec 17).
 - **Codegen pipeline**: `endpoints.txt` -> `filterspec` (+ overlay) -> `openapi.filtered.json` -> `oapi-codegen` -> `api/api.gen.go`. Patch the filtered spec, never generated code.
-- **OAuth jargon** (CIMD, DCR, `private_key_jwt`, PKCE, RFC 9207 `iss`, RFC 8707 `resource`, RFC 9728, refresh grace window): the shared standard, described in `internal/mcpauth/README.md`.
+- **OAuth jargon** (CIMD, DCR, `private_key_jwt`, PKCE, RFC 9207 `iss`, RFC 8707 `resource`, RFC 9728, refresh grace window): the standard, described in `internal/mcpauth/README.md`.
   - Values here: scope `trakt`, refresh tokens 180 days, DCR behind `--enable-dcr`, upstream callback `/oauth/trakt/callback`.
 - **Upstream**: the app's sign-in behind `mcpauth` (`Start`, `Finish`); here `internal/traktauth`.
 - **PKCE toward Trakt**: S256, the verifier kept in the pending sign-in's app data until `Finish`.
@@ -136,5 +130,5 @@ Other `make` targets: `build` (compiles every package, then writes `dist/trakt-m
 
 - Design spec: `docs/superpowers/specs/2026-11-23-trakt-mcp-design.md`
 - Plan: `docs/superpowers/plans/2026-11-23-trakt-mcp.md`
-- Shared auth spec: google-contacts-mcp `docs/superpowers/specs/2026-12-02-shared-mcp-auth-design.md`; switch plan: `docs/superpowers/plans/2026-12-02-shared-mcp-auth-tr.md`; package reference: `internal/mcpauth/README.md`
+- Auth switch plan: `docs/superpowers/plans/2026-12-02-shared-mcp-auth-tr.md`; package reference: `internal/mcpauth/README.md`
 - Roadmap: GitHub issues labelled `enhancement`

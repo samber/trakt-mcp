@@ -167,12 +167,12 @@ func (m *Metrics) Grant(kind string) {
 	m.grants.WithLabelValues(kind).Inc()
 }
 
-// Auth returns the recorder the shared authorization server reports to,
+// Auth returns the recorder the authorization server reports to,
 // mapped onto these metrics. On a nil *Metrics it records nothing.
 func (m *Metrics) Auth() mcpauth.Metrics { return authMetrics{m: m} }
 
 // authMetrics is the mcpauth.Metrics view of Metrics. The label values are
-// the shared package's own fixed sets.
+// the package's own fixed sets.
 type authMetrics struct{ m *Metrics }
 
 var _ mcpauth.Metrics = authMetrics{}
