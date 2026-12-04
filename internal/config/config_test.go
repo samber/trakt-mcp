@@ -822,8 +822,7 @@ func TestUsageListsCommands(t *testing.T) {
 	}
 }
 
-// TestUsageEnvSentence pins the sentence on env var names, shared word for
-// word with the sibling servers.
+// TestUsageEnvSentence pins the sentence on env var names.
 func TestUsageEnvSentence(t *testing.T) {
 	t.Parallel()
 

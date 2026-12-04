@@ -21,7 +21,7 @@ The Trakt application's redirect URI is `https://mcp.trakt-mcp.samber.dev/oauth/
 | Requirement                                                                | Where                                                                                                                          |
 | -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
 | Remote HTTPS Streamable HTTP endpoint                                      | `POST /mcp`                                                                                                                    |
-| OAuth 2.1 with PKCE, DCR and CIMD; client auth `none` or `private_key_jwt` | `internal/mcpauth` (shared package, see its README), Trakt sign-in in `internal/traktauth`                                     |
+| OAuth 2.1 with PKCE, DCR and CIMD; client auth `none` or `private_key_jwt` | `internal/mcpauth` (see its README), Trakt sign-in in `internal/traktauth`                                     |
 | `title` on every tool                                                      | `internal/tools/registry.go`                                                                                                   |
 | `readOnlyHint`, `destructiveHint`, `openWorldHint`                         | `internal/tools/registry.go`, pinned by `TestToolAnnotations`                                                                  |
 | Privacy policy, terms, support contact                                     | `site/src/pages/privacy.astro`, `terms.astro`, `OPERATOR_EMAIL`; the package's `supportURL` is the GitHub issues page          |
