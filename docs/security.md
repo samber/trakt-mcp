@@ -1,6 +1,6 @@
 # Security notes
 
-Each instance is its own OAuth 2.1 authorization server toward MCP clients, built on the shared package `internal/mcpauth`. Its [README](../internal/mcpauth/README.md) is the reference for the rules of the first 3 sections; this page sums them up and adds what is specific to this server.
+Each instance is its own OAuth 2.1 authorization server toward MCP clients, built on the package `internal/mcpauth`. Its [README](../internal/mcpauth/README.md) is the reference for the rules of the first 3 sections; this page sums them up and adds what is specific to this server.
 
 ## Accepted clients
 

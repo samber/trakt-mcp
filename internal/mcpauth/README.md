@@ -1,8 +1,6 @@
 # mcpauth
 
-Shared OAuth 2.1 authorization server for remote MCP servers. Imports only the standard library and third-party modules; no other package of the host module.
-
-Spec: [`docs/superpowers/specs/2026-12-02-shared-mcp-auth-design.md`](https://github.com/samber/google-contacts-mcp/blob/main/docs/superpowers/specs/2026-12-02-shared-mcp-auth-design.md).
+OAuth 2.1 authorization server for remote MCP servers. Imports only the standard library and third-party modules; no other package of the host module.
 
 ## The standard
 
