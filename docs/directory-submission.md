@@ -91,14 +91,16 @@ Package rules worth remembering: one remote MCP server, no `headers`, no credent
 
 ### Test cases
 
+OpenAI reads them from `extensions.com.openai.review.test_cases` in `plugin/openai/.agent-plugin/plugin.json` (read-only in the portal under Review details). Initial MCP review needs 5 positive and 3 negative cases; positive cases need `tools_triggered` and `expected_behavior`, negative ones only `description` and `prompt`. `TestOpenAIPluginReviewTestCases` pins the counts, the fields and that every named tool exists. The tables below mirror the manifest: edit both together. Run each positive case with the reviewer account before submitting.
+
 Five that should work:
 
 | Prompt                                                | Tools                         | Expected behavior                               |
 | ----------------------------------------------------- | ----------------------------- | ----------------------------------------------- |
+| Mark Severance season 1 episode 1 as watched.         | `search`, `add_to_history`    | Adds one play to the user's history.            |
 | What are the trending TV shows this week?             | `list_trending`               | Returns a short list of trending TV shows.      |
 | Add Dune: Part Two to my watchlist.                   | `search`, `add_to_watchlist`  | Finds the movie, then adds it to the watchlist. |
 | What is the next episode of Severance I should watch? | `search`, `get_show_progress` | Returns the next unwatched episode.             |
-| Mark Severance season 1 episode 1 as watched.         | `search`, `add_to_history`    | Adds one play to the user's history.            |
 | Rate Arrival 9 out of 10.                             | `search`, `add_ratings`       | Saves the rating.                               |
 
 Three that should not trigger the plugin:
