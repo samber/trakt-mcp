@@ -10,6 +10,8 @@
             "client": {
               "mode": "cimd"
             },
+            "authorizationUrl": "https://mcp.trakt-mcp.samber.dev/oauth/authorize",
+            "tokenUrl": "https://mcp.trakt-mcp.samber.dev/oauth/token",
             "baseScopes": ["trakt"]
           }
         }
