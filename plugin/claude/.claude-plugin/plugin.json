@@ -1,0 +1,18 @@
+{
+  "name": "trakt",
+  "displayName": "Trakt",
+  "version": "1.0.0",
+  "description": "Browse movies and TV shows, and manage your Trakt watchlist, history, collection and ratings from Claude.",
+  "author": {
+    "name": "Samuel Berthe",
+    "url": "https://github.com/samber"
+  },
+  "homepage": "https://trakt-mcp.samber.dev",
+  "repository": "https://github.com/samber/trakt-mcp",
+  "icon": "https://trakt-mcp.samber.dev/web-app-manifest-512x512.png",
+  "privacyPolicyUrl": "https://trakt-mcp.samber.dev/privacy",
+  "documentationUrl": "https://trakt-mcp.samber.dev",
+  "termsOfServiceUrl": "https://trakt-mcp.samber.dev/terms",
+  "license": "MIT",
+  "keywords": ["trakt", "movies", "tv-shows", "watchlist", "mcp"]
+}
