@@ -1,7 +1,7 @@
 {
     "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
     "name": "trakt",
-    "version": "1.0.4",
+    "version": "1.0.5",
     "description": "Browse Trakt's catalog of movies and TV shows, and manage your Trakt watchlist, watch history, collection, ratings, smart lists, check-ins and recommendations from ChatGPT or Codex. Hosted MCP server with OAuth sign-in through your Trakt account.",
     "author": {
         "name": "Samuel Berthe",
@@ -38,6 +38,56 @@
         "com.openai": {
             "publication": {
                 "countries": []
+            },
+            "review": {
+                "test_cases": {
+                    "positive": [
+                        {
+                            "description": "Mark an episode as watched",
+                            "prompt": "Mark Severance season 1 episode 1 as watched.",
+                            "tools_triggered": "search, add_to_history",
+                            "expected_behavior": "Finds Severance and adds one play of season 1 episode 1 to the user's watch history."
+                        },
+                        {
+                            "description": "Browse what is trending in the public catalog",
+                            "prompt": "What are the trending TV shows this week?",
+                            "tools_triggered": "list_trending",
+                            "expected_behavior": "Returns a short list of currently trending TV shows with their titles and years."
+                        },
+                        {
+                            "description": "Add a movie to the watchlist",
+                            "prompt": "Add Dune: Part Two to my Trakt watchlist.",
+                            "tools_triggered": "search, add_to_watchlist",
+                            "expected_behavior": "Finds the movie Dune: Part Two, adds it to the signed-in user's Trakt watchlist, and confirms the addition."
+                        },
+                        {
+                            "description": "Find the next episode to watch",
+                            "prompt": "What is the next episode of Severance I should watch?",
+                            "tools_triggered": "search, get_show_progress",
+                            "expected_behavior": "Finds the TV show Severance and returns the next unwatched episode from the user's progress."
+                        },
+                        {
+                            "description": "Rate a movie",
+                            "prompt": "Rate Arrival 9 out of 10.",
+                            "tools_triggered": "search, add_ratings",
+                            "expected_behavior": "Finds the movie Arrival and saves a rating of 9 on the user's Trakt account."
+                        }
+                    ],
+                    "negative": [
+                        {
+                            "description": "Media playback is out of scope",
+                            "prompt": "Play the next episode of Severance."
+                        },
+                        {
+                            "description": "Ticketing and payments are out of scope",
+                            "prompt": "Buy two tickets for Dune tonight."
+                        },
+                        {
+                            "description": "Writing and posting comments is out of scope",
+                            "prompt": "Write a review of Arrival and post it."
+                        }
+                    ]
+                }
             }
         }
     }
