@@ -47,6 +47,11 @@ const (
 // refresh: the user must reconnect.
 var ErrUpstreamAuth = errors.New("trakt access was revoked; reconnect this connector")
 
+// ErrShuttingDown refuses a token refresh asked once the server's stop has
+// started. It reaches the tools as the cause of a KindUnreachable *Error:
+// Trakt unreachable, retry later.
+var ErrShuttingDown = errors.New("server shutting down: no new token refresh")
+
 // Kind classifies a Trakt failure for the tool layer.
 type Kind int
 

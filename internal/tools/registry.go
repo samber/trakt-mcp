@@ -632,7 +632,8 @@ func networkClass(cause error) string {
 	)
 
 	switch {
-	case cause == nil:
+	case cause == nil, errors.Is(cause, trakt.ErrShuttingDown):
+		// No network cause: none, or a refresh refused at shutdown.
 		return errorClassUnreachable
 	case errors.As(cause, &dnsErr):
 		return errorClassDNS

@@ -1,7 +1,6 @@
 package main
 
 import (
-	"bytes"
 	"context"
 	"errors"
 	"io"
@@ -9,62 +8,21 @@ import (
 	"net/http"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
-	"github.com/samber/trakt-mcp/internal/trakt"
+	"github.com/samber/trakt-mcp/internal/traktauth/trakttest"
 )
 
-// fakeWaiter records the deadline it was given and answers with err.
-type fakeWaiter struct {
-	deadline time.Time
-	hasDL    bool
-	canceled bool
-	err      error
-}
-
-func (f *fakeWaiter) Wait(ctx context.Context) error {
-	f.deadline, f.hasDL = ctx.Deadline()
-	f.canceled = ctx.Err() != nil
-
-	return f.err
-}
-
-func TestWaitRefreshes_WaitsUntilShutdownDeadline(t *testing.T) {
-	t.Parallel()
-
-	// The serve ctx is already canceled at shutdown; the wait must not inherit that.
-	ctx, cancel := context.WithCancel(context.Background())
-	cancel()
-
-	w := &fakeWaiter{}
-	deadline := time.Now().Add(trakt.RefreshTimeout)
-
-	waitRefreshes(ctx, slog.New(slog.DiscardHandler), w, deadline)
-
-	if !w.hasDL || !w.deadline.Equal(deadline) {
-		t.Errorf("Wait deadline = %v (set %t), want %v", w.deadline, w.hasDL, deadline)
-	}
-
-	if w.canceled {
-		t.Error("Wait got an already canceled ctx")
-	}
-}
-
-func TestWaitRefreshes_LogsTimeout(t *testing.T) {
-	t.Parallel()
-
-	var buf bytes.Buffer
-
-	w := &fakeWaiter{err: context.DeadlineExceeded}
-	waitRefreshes(context.Background(), slog.New(slog.NewTextHandler(&buf, nil)), w, time.Now().Add(time.Second))
-
-	if !strings.Contains(buf.String(), "level=ERROR") {
-		t.Error("a Wait timeout was not logged")
-	}
-}
+const (
+	// pathFakeToken is the fake Trakt's token endpoint.
+	pathFakeToken = fakeTraktPrefix + "/oauth/token"
+	// msgRetryLater ends the tool error a call refused during the stop gets.
+	msgRetryLater = "retry later"
+)
 
 // blockingStats is Trakt's /users/me/stats, held until its request is
 // canceled or the test ends.
@@ -199,4 +157,85 @@ func TestShutdownCancelsInFlightToolCall(t *testing.T) {
 	case <-time.After(serveWait):
 		t.Error("the Trakt request was never canceled")
 	}
+}
+
+// TestShutdownRefusesNewTokenRefresh: once the stop started, a tool call whose
+// Trakt token expired fails at once with a retry-later error and sends no
+// token request, so no rotation starts that the store's close could cut.
+func TestShutdownRefusesNewTokenRefresh(t *testing.T) {
+	t.Parallel()
+
+	a := newTestApp(t, servedAuthConfig(t, slog.New(slog.DiscardHandler)))
+	token := connectClient(t, a)
+	ctx := context.Background()
+
+	stats := &statsAPI{}
+	a.outer.Handle("GET "+fakeTraktPrefix+"/users/me/stats", stats)
+
+	user, err := a.st.UserBySlugOrTraktID(ctx, trakttest.DefaultTraktID)
+	if err != nil {
+		t.Fatalf("signed-in user not stored: %v", err)
+	}
+
+	stored, err := a.st.TraktToken(ctx, user.ID)
+	if err != nil {
+		t.Fatalf("TraktToken: %v", err)
+	}
+
+	stored.Expiry = time.Now().Add(-time.Hour)
+	if err := a.st.SaveTraktToken(ctx, user.ID, stored); err != nil {
+		t.Fatalf("SaveTraktToken: %v", err)
+	}
+
+	var tokenRequests atomic.Int32
+
+	fake := http.StripPrefix(fakeTraktPrefix, a.trakt.Handler())
+	a.outer.Handle("POST "+pathFakeToken, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		tokenRequests.Add(1)
+		fake.ServeHTTP(w, r)
+	}))
+
+	a.endStreams()
+
+	client := mcp.NewClient(&mcp.Implementation{Name: "test-client", Version: "1"}, nil)
+
+	cs, err := client.Connect(t.Context(), &mcp.StreamableClientTransport{
+		Endpoint: a.srv.URL + "/mcp", HTTPClient: &http.Client{Transport: bearer{token: token}},
+		MaxRetries: -1, DisableStandaloneSSE: true,
+	}, nil)
+	if err != nil {
+		t.Fatalf("connect: %v", err)
+	}
+
+	t.Cleanup(func() { _ = cs.Close() })
+
+	res, err := cs.CallTool(t.Context(), &mcp.CallToolParams{Name: toolUserStats, Arguments: map[string]any{}})
+	if err != nil {
+		t.Fatalf("%s: %v", toolUserStats, err)
+	}
+
+	if text := toolText(res); !res.IsError || !strings.Contains(text, msgRetryLater) {
+		t.Errorf("%s = %q (error %t), want a %q tool error", toolUserStats, text, res.IsError, msgRetryLater)
+	}
+
+	if n := tokenRequests.Load(); n != 0 {
+		t.Errorf("token requests = %d, want 0", n)
+	}
+
+	if got := stats.authorizations(); len(got) != 0 {
+		t.Errorf("Trakt API calls = %v, want none", got)
+	}
+}
+
+// toolText joins the text parts of a tool result.
+func toolText(res *mcp.CallToolResult) string {
+	var parts []string
+
+	for _, c := range res.Content {
+		if tc, ok := c.(*mcp.TextContent); ok {
+			parts = append(parts, tc.Text)
+		}
+	}
+
+	return strings.Join(parts, " ")
 }

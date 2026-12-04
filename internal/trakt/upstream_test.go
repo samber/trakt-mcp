@@ -222,6 +222,14 @@ func (b *syncBuffer) String() string {
 func newUpEnv(t *testing.T, expired bool) *upEnv {
 	t.Helper()
 
+	return newDrainingUpEnv(t, expired, nil)
+}
+
+// newDrainingUpEnv is newUpEnv with an Upstream that starts no token refresh
+// once draining is closed.
+func newDrainingUpEnv(t *testing.T, expired bool, draining <-chan struct{}) *upEnv {
+	t.Helper()
+
 	ctx := context.Background()
 	f := newFakeTrakt(t)
 
@@ -275,6 +283,7 @@ func newUpEnv(t *testing.T, expired bool) *upEnv {
 		UserAgent:    upUserAgent,
 		HTTP:         f.srv.Client(),
 		Logger:       slog.New(slog.NewJSONHandler(logs, &slog.HandlerOptions{Level: slog.LevelDebug})),
+		Draining:     draining,
 	}, fault)
 
 	return &upEnv{fake: f, st: st, fault: fault, up: up, userID: u.ID, logs: logs}
@@ -1250,6 +1259,151 @@ func TestWaitReturnsAfterDetachedRefreshSaved(t *testing.T) {
 	// already be there.
 	if got := env.stored(t).RefreshToken; got != upNewRefresh {
 		t.Errorf("stored refresh after Wait = %q, want the rotated one", got)
+	}
+}
+
+const (
+	// drainHeld is how long a test watches Wait stay blocked on a refresh in
+	// flight: long enough for a Wait that ignored the flight to return.
+	drainHeld = 100 * time.Millisecond
+	// drainBound bounds each wait of the draining tests, so a hang fails
+	// the test instead of reaching go test's own timeout.
+	drainBound = 10 * time.Second
+)
+
+// TestDrainingRefusesNewRefresh: once the stop started, a call whose token
+// needs a refresh fails at once as Trakt unreachable (retry later), and no
+// token request reaches Trakt. The stored grant stays for the next process.
+func TestDrainingRefusesNewRefresh(t *testing.T) {
+	t.Parallel()
+
+	draining := make(chan struct{})
+	close(draining)
+
+	env := newDrainingUpEnv(t, true, draining)
+
+	_, err := env.source(t).AccessToken(context.Background())
+	if te, ok := errors.AsType[*Error](err); !ok || te.Kind != KindUnreachable || !errors.Is(err, ErrShuttingDown) {
+		t.Errorf("AccessToken err = %v, want a KindUnreachable *Error wrapping ErrShuttingDown", err)
+	}
+
+	if n := env.fake.tokenCalls.Load(); n != 0 {
+		t.Errorf("token requests = %d, want 0", n)
+	}
+
+	if got := env.stored(t).RefreshToken; got != upOldRefresh {
+		t.Errorf("stored refresh = %q, want the grant kept", got)
+	}
+}
+
+// TestDrainingSavesRefreshInFlight: a refresh already running when the stop
+// starts runs to its end and saves its token; Wait returns only after that
+// save, so the store, closed after Wait, never closes under it.
+func TestDrainingSavesRefreshInFlight(t *testing.T) {
+	t.Parallel()
+
+	draining := make(chan struct{})
+	env := newDrainingUpEnv(t, true, draining)
+
+	entered := make(chan struct{})
+	release := make(chan struct{})
+	releaseToken := sync.OnceFunc(func() { close(release) })
+	// Registered after the fake Trakt's cleanup, so it runs first: a failed
+	// test never leaves the token request holding the fake's Close.
+	t.Cleanup(releaseToken)
+
+	env.fake.setToken(func(w http.ResponseWriter, _ map[string]string) {
+		close(entered)
+		<-release
+		writeTokenPair(w, upNewAccess, upNewRefresh)
+	})
+
+	src := env.source(t)
+	called := make(chan error, 1)
+
+	go func() {
+		_, err := src.AccessToken(context.Background())
+		called <- err
+	}()
+
+	select {
+	case <-entered:
+	case <-time.After(drainBound):
+		t.Fatal("the refresh never reached Trakt")
+	}
+
+	close(draining)
+
+	waitCtx, cancel := context.WithTimeout(context.Background(), drainBound)
+	defer cancel()
+
+	waited := make(chan error, 1)
+
+	go func() { waited <- env.up.Wait(waitCtx) }()
+
+	select {
+	case err := <-waited:
+		t.Fatalf("Wait = %v while the refresh was still running", err)
+	case <-time.After(drainHeld):
+	}
+
+	releaseToken()
+
+	if err := <-waited; err != nil {
+		t.Fatalf("Wait: %v", err)
+	}
+
+	if got := env.stored(t).RefreshToken; got != upNewRefresh {
+		t.Errorf("stored refresh = %q, want the rotated one saved before Wait returned", got)
+	}
+
+	if err := <-called; err != nil {
+		t.Errorf("the call whose refresh was in flight: %v", err)
+	}
+
+	if n := env.fake.tokenCalls.Load(); n != 1 {
+		t.Errorf("token requests = %d, want 1", n)
+	}
+}
+
+// TestCanceledCallerStartsNoRefresh: a caller whose context is already done,
+// as a tool call canceled at the drain deadline, gets its context error and
+// starts no rotation.
+func TestCanceledCallerStartsNoRefresh(t *testing.T) {
+	t.Parallel()
+
+	env := newUpEnv(t, false)
+
+	requested := make(chan struct{})
+	markRequested := sync.OnceFunc(func() { close(requested) })
+
+	env.fake.setToken(func(w http.ResponseWriter, _ map[string]string) {
+		markRequested()
+		writeTokenPair(w, upNewAccess, upNewRefresh)
+	})
+
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+
+	if _, err := env.source(t).Rejected(ctx, upOldAccess); !errors.Is(err, context.Canceled) {
+		t.Errorf("Rejected err = %v, want context.Canceled", err)
+	}
+
+	// A flight runs on its own goroutine, which may start after Rejected
+	// returned: watch the token endpoint for a while instead of asking Wait.
+	select {
+	case <-requested:
+		t.Error("the canceled caller started a token request")
+	case <-time.After(drainHeld):
+	}
+
+	// Any flight ends before the store closes in cleanup.
+	if err := env.up.Wait(context.Background()); err != nil {
+		t.Fatalf("Wait: %v", err)
+	}
+
+	if got := env.stored(t).RefreshToken; got != upOldRefresh {
+		t.Errorf("stored refresh = %q, want the grant untouched", got)
 	}
 }
 

@@ -165,6 +165,16 @@ func TestContextErrorsMapping(t *testing.T) {
 	}
 }
 
+// TestNetworkClassOfRefusedRefresh: a token refresh refused at shutdown
+// logs the generic unreachable class, not a network failure.
+func TestNetworkClassOfRefusedRefresh(t *testing.T) {
+	t.Parallel()
+
+	if got := networkClass(trakt.ErrShuttingDown); got != errorClassUnreachable {
+		t.Errorf("networkClass(ErrShuttingDown) = %q, want %q", got, errorClassUnreachable)
+	}
+}
+
 func TestFailedCallLogsOneLine(t *testing.T) {
 	t.Parallel()
 

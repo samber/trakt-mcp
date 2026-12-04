@@ -58,9 +58,9 @@ const (
 )
 
 // runServe runs the HTTP server until ctx is done, then stops within
-// shutdownTimeout: the background jobs stop taking new work, requests drain
-// (serveUntilDone), the jobs and token refreshes end and the store closes
-// last. Logs go to stdout as JSON.
+// shutdownTimeout: the background jobs stop taking new work, no new Trakt
+// token refresh starts, requests drain (serveUntilDone), the jobs and token
+// refreshes end and the store closes last. Logs go to stdout as JSON.
 func runServe(ctx context.Context, cfg config.Config, stdout io.Writer) (err error) {
 	log := slog.New(slog.NewJSONHandler(stdout, &slog.HandlerOptions{Level: cfg.LogLevel}))
 	slog.SetDefault(log)
@@ -92,8 +92,8 @@ func runServe(ctx context.Context, cfg config.Config, stdout io.Writer) (err err
 
 	authStore := st.AuthStore(time.Now)
 
-	// draining closes when the stop starts: long-lived MCP streams end then,
-	// while tool calls run on.
+	// draining closes when the stop starts: long-lived MCP streams end then
+	// and no new Trakt token refresh starts, while tool calls run on.
 	draining, endStreams := newDraining()
 	defer endStreams()
 
@@ -130,7 +130,8 @@ func runServe(ctx context.Context, cfg config.Config, stdout io.Writer) (err err
 		return err
 	}
 
-	// The jobs stop taking new work at the signal, or at a serve failure.
+	// The jobs stop taking new work at the signal; after a serve failure,
+	// once the drain is over.
 	bgCtx, stopBackground := context.WithCancel(ctx)
 	defer stopBackground()
 
@@ -150,8 +151,9 @@ func runServe(ctx context.Context, cfg config.Config, stdout io.Writer) (err err
 		log.ErrorContext(ctx, "shutdown: background jobs still running at the deadline")
 	}
 
-	// Jobs and canceled requests may still run a detached refresh whose
-	// rotated token must be saved before the deferred st.Close.
+	// A canceled request may leave a detached refresh running. It began
+	// before the stop, and its rotated token must be saved before the
+	// deferred st.Close.
 	waitRefreshes(ctx, log, a.trakt, deadline)
 
 	return runErr
@@ -201,8 +203,9 @@ type appDeps struct {
 	// metricsHandler serves Prometheus on the main listener; nil (nullable)
 	// when metrics are off.
 	metricsHandler http.Handler
-	// draining closes when the stop starts and ends the MCP endpoint's
-	// long-lived streams; nil (nullable) never ends them.
+	// draining closes when the stop starts: it ends the MCP endpoint's
+	// long-lived streams and refuses new Trakt token refreshes; nil
+	// (nullable) never does either.
 	draining <-chan struct{}
 }
 
@@ -223,6 +226,7 @@ func newApp(d appDeps) (*app, error) {
 	// status that tool-call log lines report.
 	tcfg.HTTP = &http.Client{Transport: d.metrics.Transport(nil)}
 	tcfg.Logger = d.log
+	tcfg.Draining = d.draining
 	up := trakt.NewUpstream(tcfg, d.st)
 
 	signIn := traktauth.New(d.st, up, d.log)
@@ -257,25 +261,6 @@ func newApp(d appDeps) (*app, error) {
 		trakt:   up,
 		limiter: lim,
 	}, nil
-}
-
-// refreshWaiter is the part of trakt.Upstream that shutdown waits on.
-type refreshWaiter interface {
-	Wait(ctx context.Context) error
-}
-
-// waitRefreshes waits until deadline for running token refreshes. ctx is
-// usually canceled already, so the wait gets its own deadline. A timeout is
-// logged, not returned: the store closes anyway, and the affected user will
-// have to reconnect.
-func waitRefreshes(ctx context.Context, log *slog.Logger, w refreshWaiter, deadline time.Time) {
-	waitCtx, cancel := context.WithDeadline(context.WithoutCancel(ctx), deadline)
-	defer cancel()
-
-	if err := w.Wait(waitCtx); err != nil {
-		log.ErrorContext(ctx, "token refresh still running at shutdown; its rotated token may be lost",
-			slog.String("error", err.Error()))
-	}
 }
 
 // listenAll binds every server's address before anything starts serving, so a
