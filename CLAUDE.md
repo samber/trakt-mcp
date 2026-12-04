@@ -99,6 +99,7 @@ Other `make` targets: `build` (compiles every package, then writes `dist/trakt-m
 
 - Env vars unprefixed (`--db-path` -> `DB_PATH`); secrets env only: `ENCRYPTION_KEYS` (required), `TRAKT_CLIENT_SECRET` (optional; Trakt deprecated it for PKCE, omitted from requests when empty).
 - Never log tool arguments or results above `debug`. Never log tokens, codes, secrets, request URLs or Trakt response bodies.
+  - A type holding a secret shows `[redacted]` in its `String`, `GoString` and `LogValue` (`config.Config`, `trakt.UpstreamConfig`), tested with `%v`, `%+v`, `%#v` and slog. `config.Config` prints only the count of its positional arguments: one names a user.
 - Branch on `*trakt.Error` `Kind`, never on its message. Use `ConflictBody()` for the 409 check-in payload.
 - Log a failed Trakt call with `trakt.ErrorAttr(err)`: status, kind and cause only, since the message can quote Trakt's response body.
 - Treat comment text and other third-party strings as untrusted; bound them with `boundText`.

@@ -39,7 +39,7 @@ Each instance is its own OAuth 2.1 authorization server toward MCP clients, buil
 ## Trakt tokens
 
 - Trakt access and refresh tokens are encrypted with AES-256-GCM under a rotatable keyring, bound to the user they belong to (the user id is the additional data). A copy of the database alone does not reveal them. Keys rotate with `genkey` and `rekey`.
-- Secrets are read from the environment only, never from flags: `ENCRYPTION_KEYS`, and `TRAKT_CLIENT_SECRET` when set (optional: Trakt deprecated it in favor of PKCE).
+- Secrets are read from the environment only, never from flags: `ENCRYPTION_KEYS`, and `TRAKT_CLIENT_SECRET` when set (optional: Trakt deprecated it in favor of PKCE). Printed or logged, the configuration types show `[redacted]` in place of these secrets and of the metrics password.
 - Trakt refresh tokens are single-use. Each user has at most 1 refresh in flight in the process, and it stores the new pair before it ends, so concurrent calls share it and never burn the grant. A failed save is tried 3 times, 100 ms apart, and a whole refresh is bounded to 30 seconds.
 - When Trakt answers `invalid_grant` to a refresh (grant revoked, or a token already spent), the server deletes the user, unless a new consent replaced the grant meanwhile. The assistant then starts a new sign-in.
 - The server never forwards a token it issued to Trakt.
