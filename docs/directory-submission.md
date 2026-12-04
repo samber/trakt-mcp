@@ -27,6 +27,7 @@ The Trakt application's redirect URI is `https://mcp.trakt-mcp.samber.dev/oauth/
 | Privacy policy, terms, support contact                                     | `site/src/pages/privacy.astro`, `terms.astro`, `OPERATOR_EMAIL`; the package's `supportURL` is the GitHub issues page          |
 | OpenAI domain verification                                                 | `--openai-apps-challenge`, served at `/.well-known/openai-apps-challenge`                                                      |
 | OpenAI plugin package                                                      | `plugin/openai/`, built by `make plugin-openai`, pinned by `TestOpenAIPluginPackage` and `TestOpenAIPluginIconMatchesSiteIcon` |
+| Claude plugin bundle                                                       | `plugin/claude/`, pinned by `TestClaudePluginPackage`                                                                          |
 
 Each tool's `Access` in `internal/tools/registry.go` sets its hints: read tools set `readOnlyHint: true`; write tools set `readOnlyHint: false`, and those that remove or clear data also set `destructiveHint: true`. Every tool reaches Trakt (`openWorldHint: true`).
 
@@ -34,7 +35,7 @@ Each tool's `Access` in `internal/tools/registry.go` sets its hints: read tools 
 
 1. **Trakt API use policy.** Confirm that a public, multi-tenant, LLM-driven app is allowed, whether Trakt reviews apps, and its branding rules (spec section 17).
 2. **Reviewer account.** Both vendors need a Trakt account that holds sample data (watchlist, history, ratings) and needs no MFA prompt, SMS code or private network. Create a dedicated one. Enter its credentials only in the portals, never in this repository or the ZIP.
-3. **Icon.** `plugin/openai/assets/icon.png` is a copy of `site/public/web-app-manifest-512x512.png` (the website icon, rendered by `site/scripts/icons.mjs`); copy it again whenever the logo changes, then bump `version`. `TestOpenAIPluginIconMatchesSiteIcon` fails while the two files differ.
+3. **Icon.** `plugin/assets/icon.png` (shared; `make plugin-openai` stages it into the zip as `assets/icon.png`) is a copy of `site/public/web-app-manifest-512x512.png` (the website icon, rendered by `site/scripts/icons.mjs`); copy it again whenever the logo changes, then bump `version`. `TestOpenAIPluginIconMatchesSiteIcon` fails while the two files differ.
 4. **Demo video.** OpenAI asks for a recording URL that shows the test cases below.
 5. **Identity.** OpenAI requires a verified individual or business identity under the exact name it publishes. The package says `Samuel Berthe`.
 6. **Public hostname.** `trakt-mcp.samber.dev` is a placeholder until confirmed. The OpenAI MCP URL cannot change after submission.
@@ -65,6 +66,21 @@ Listing text (limits: name 100, one-liner 200, description 2,000 characters):
 - Description: `Ask Claude what is trending, find a movie or TV show, check cast and ratings, see which episode comes next, add titles to your watchlist, mark episodes as watched, rate what you saw, or check in to what you are watching now. Sign in with your Trakt account. Your viewing data is read and written live through the Trakt API and is never stored on the server. Tools that change your Trakt account say so, and removal tools are flagged as destructive so Claude asks first. Independent open source project, not affiliated with or endorsed by Trakt.`
 
 Claude's OAuth callback is `https://claude.ai/api/mcp/auth_callback`. The server accepts any `https` redirect URI from a registered or CIMD client, so nothing to allow-list.
+
+## Claude plugin bundle
+
+The directory lists the connector above and, separately, a plugin bundle that points at the same server. Submit the connector first, then the bundle from the same organization so the portal can pair them.
+
+The bundle is the folder `plugin/claude/`: `.claude-plugin/plugin.json`, `.mcp.json` (remote `http` server with an `oauth` block: `authServerMetadataUrl` names `/.well-known/oauth-authorization-server` on the `--base-url` host and `scopes` is `trakt`, both pinned to the OpenAI package's values by the test; Claude finds the client itself through CIMD or DCR, so no client id is set), and a short `README.md` (the directory blocks a README under 40 words and shows it as the listing description). No `LICENSE` or icon file: the license is `"license": "MIT"` in `plugin.json`, which the directory accepts in place of a `LICENSE` file, and `icon` points to the website's 512 px icon by URL. It holds no skill, command, hook or local code.
+
+Portal steps (Submit new > Plugin bundle):
+
+1. Source: repository `samber/trakt-mcp`, plugin path `plugin/claude`, branch `main`. The repository must be public before the listing goes live.
+2. Run `claude plugin validate ./plugin/claude`, then **Validate** in the portal. Expect a policy hold on the name: it contains the Trakt brand, so a reviewer reads it once. Rename `name` in `plugin.json` if the reviewer asks.
+3. Data handling: reads and writes the user's Trakt data live, stores an encrypted Trakt token until revoked or 180 days unused; sends data only to the Trakt API; not intended for people under 18.
+4. Choose **GitHub push webhook** so each merge to `main` that touches `plugin/claude/` becomes a new version. Raise `version` in `plugin.json` with every change to the folder.
+
+`TestClaudePluginPackage` pins the manifest fields, the https `http` server (equal to the OpenAI package's URL), the README length and the manifest license.
 
 ## OpenAI plugin
 

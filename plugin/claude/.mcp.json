@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "trakt": {
+      "type": "http",
+      "url": "https://mcp.trakt-mcp.samber.dev/mcp",
+      "oauth": {
+        "authServerMetadataUrl": "https://mcp.trakt-mcp.samber.dev/.well-known/oauth-authorization-server",
+        "scopes": "trakt"
+      }
+    }
+  }
+}
