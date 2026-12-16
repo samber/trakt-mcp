@@ -58,7 +58,10 @@ Run `check`, `test`, `build`, `verify` before every commit that touches `site/`.
 
 ## Status
 
-- Hosting not chosen. Deploy only once the server answers on the `mcp.` host, so the connector URL in the hero works.
+- Hosting: Cloudflare Workers Builds, deploy command `npx wrangler deploy`. The site uses the `@astrojs/cloudflare` adapter (15+) with `cloudflare.config.ts` (Worker `trakt-mcp`, no bindings; `session: false` and `imageService: 'passthrough'` in `astro.config.mjs` keep KV and Images bindings out). Never add `wrangler.jsonc`: the adapter throws when it finds one without `cloudflare.config.ts`. The adapter needs `astro` 7.5+.
+- Build output: the adapter writes to `.cloudflare/output/v1/workers/default/assets/` (git-ignored). `scripts/copy-assets.mjs`, chained in `npm run build`, replaces `dist/` with that folder so the gates and CI keep reading `dist/`.
+- Local build in the Claude Code sandbox: set `HOME` to a writable directory (`HOME=/tmp/cfhome npm run build`); miniflare writes under `~/Library/Preferences/cloudflare`.
+- Deploy only once the server answers on the `mcp.` host, so the connector URL in the hero works.
 - The Go server renders no page: `GET /` redirects to `--site-url`, which must be this site's origin (spec section 5.1).
 - Hostnames are placeholders until the public hostname is confirmed (spec section 17): change `SITE_URL` and `MCP_URL` in `src/data/site.ts`, then `public/robots.txt` (`Sitemap:` line).
 - Trakt's API use policy and branding rules are unconfirmed (spec section 17): recheck the copy and the footer disclaimer before launch.
