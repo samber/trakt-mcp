@@ -45,7 +45,10 @@ const (
 	titleTraktFailed = "Trakt sign-in failed"
 	msgTraktFailed   = "Trakt did not complete the sign-in. Start again from your assistant."
 	titleInternal    = "Something went wrong"
-	msgInternal      = "The server could not complete the sign-in. Start again from your assistant."
+
+	titleMissingRights = "Permissions missing on Trakt"
+	retryButtonLabel   = "Authorize on Trakt again"
+	msgInternal        = "The server could not complete the sign-in. Start again from your assistant."
 
 	// logRevoked and logRevokeFailed report the revoke after a failed sign-in.
 	logRevoked      = "traktauth: revoked a failed sign-in's grant at trakt"
@@ -547,7 +550,7 @@ func TestFinish_ProfileFailureShowsPage(t *testing.T) {
 	t.Parallel()
 
 	cases := map[string]func(f *trakttest.Fake){
-		"status 403": func(f *trakttest.Fake) { f.FailProfile(http.StatusForbidden) },
+		"status 401": func(f *trakttest.Fake) { f.FailProfile(http.StatusUnauthorized) },
 		"status 500": func(f *trakttest.Fake) { f.FailProfile(http.StatusInternalServerError) },
 		"no slug":    func(f *trakttest.Fake) { f.SetAccount(trakttest.DefaultTraktID, "") },
 	}
@@ -564,6 +567,26 @@ func TestFinish_ProfileFailureShowsPage(t *testing.T) {
 			e.wantRevoked(trakttest.AccessToken)
 			e.wantLog(slog.LevelInfo, logRevoked)
 		})
+	}
+}
+
+// TestFinish_ProfileForbiddenShowsMissingPermissions: a 403 on the first
+// profile read says the permissions are missing, in bold, and revokes the new
+// grant. A sign-in built by hand has no authorization request to replay, so
+// its page has no retry button.
+func TestFinish_ProfileForbiddenShowsMissingPermissions(t *testing.T) {
+	t.Parallel()
+
+	e := newEnv(t)
+	e.trakt.FailProfile(http.StatusForbidden)
+
+	a := e.signIn()
+	e.wantRefused(a, http.StatusForbidden, titleMissingRights, "<strong>access to your Trakt account</strong>")
+	e.wantLog(slog.LevelWarn, "traktauth: trakt profile lookup failed")
+	e.wantRevoked(trakttest.AccessToken)
+
+	if strings.Contains(a.rec.Body.String(), retryButtonLabel) {
+		t.Errorf("page offers a retry without an authorization request: %s", a.rec.Body)
 	}
 }
 

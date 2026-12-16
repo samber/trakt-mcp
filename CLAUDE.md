@@ -35,6 +35,8 @@
 - `internal/traktauth`: Trakt sign-in behind `mcpauth` (`mcpauth.Upstream`): redirect with PKCE, code exchange, profile lookup, user and Trakt token save.
   - A failure after the exchange revokes the new Trakt grant, on a context detached from the request.
   - Refusals render `templates/trakt_error.html` in the shared layout (`PageTemplates`, `UsePages`).
+  - A 403 on the profile read after the code exchange (Trakt has no per-permission scopes, so the status is the only signal) shows `pageMissingRights` with a button to `Pending.AuthorizeURL()` (replays the client's authorize request, so the user reaches Trakt's page again). The button is absent when the `Pending` has no authorization request. Other failures keep `pageTraktFailed`, no button.
+  - `mcpauth` is kept identical to clevercloud-mcp's: change `internal/mcpauth` in both repos or neither.
   - `trakttest/`: fake Trakt (authorization page, token and revoke endpoints, `users/settings`) for tests only.
 - `internal/tools`: MCP server and tools. Tool table in `registry.go` (plus `catalog.go`); one file per area. `endListenWhenDraining` ends a `subscriptions/listen` call when `Deps.Draining` closes (shutdown); `callContext` cancels a tool call when its HTTP request ends (shutdown or client gone), which go-sdk does not do.
 - `internal/web`: HTTP mux (MCP on every method, so the bearer challenge answers any of them; OAuth via `AuthServer`), `GET /` redirect to `--site-url`, `GET /.well-known/openai-apps-challenge` (only with `--openai-apps-challenge`), metrics basic auth. Renders no page.
