@@ -11,6 +11,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"html/template"
 	"io/fs"
 	"log/slog"
 	"net/http"
@@ -60,18 +61,38 @@ type Pages interface {
 	RenderPage(w http.ResponseWriter, r *http.Request, status int, name string, data any)
 }
 
+// retryLabel names the button of a refusal the user can fix by authorizing again.
+const retryLabel = "Authorize on Trakt again"
+
 // page is a refusal shown in the user's browser; Title and Message are what
-// trakt_error.html reads.
+// trakt_error.html reads. Message is template.HTML so a page can bold a word
+// with <strong>: every message is a constant written here, never built from
+// request or Trakt data.
 type page struct {
 	status  int
 	Title   string
-	Message string
+	Message template.HTML
+	// RetryURL, when set, adds a button that replays the client's authorization
+	// request, so the user lands on Trakt's authorization page again.
+	RetryURL string
+	// RetryLabel is the button's text; read only when RetryURL is set.
+	RetryLabel string
 }
 
 var (
 	pageTraktFailed = &page{
 		status: http.StatusBadGateway, Title: "Trakt sign-in failed",
 		Message: "Trakt did not complete the sign-in. Start again from your assistant.",
+	}
+	// pageMissingRights is a template: missingRightsPage copies it and sets the
+	// retry URL of the sign-in it refuses.
+	pageMissingRights = &page{
+		status: http.StatusForbidden, Title: "Permissions missing on Trakt",
+		Message: "Trakt did not grant the access this connection needs: " +
+			"<strong>access to your Trakt account</strong>. Nothing was connected. " +
+			"Authorize again and accept the access on Trakt's page. " +
+			"If it keeps failing, the server operator must check its Trakt application.",
+		RetryLabel: retryLabel,
 	}
 	pageInternal = &page{
 		status: http.StatusInternalServerError, Title: "Something went wrong",
@@ -153,7 +174,7 @@ func (u *Upstream) Finish(w http.ResponseWriter, r *http.Request, p *mcpauth.Pen
 		return u.refuse(w, r, pageTraktFailed)
 	}
 
-	userID, pg := u.saveGrant(ctx, tok)
+	userID, pg := u.saveGrant(ctx, tok, p)
 	if pg != nil {
 		u.revokeGrant(ctx, tok.AccessToken)
 		return u.refuse(w, r, pg)
@@ -164,11 +185,11 @@ func (u *Upstream) Finish(w http.ResponseWriter, r *http.Request, p *mcpauth.Pen
 
 // saveGrant reads the profile behind tok and stores the user and tok. It
 // returns the user id, or the page of the step that failed, logged.
-func (u *Upstream) saveGrant(ctx context.Context, tok store.TraktToken) (string, *page) {
+func (u *Upstream) saveGrant(ctx context.Context, tok store.TraktToken, p *mcpauth.Pending) (string, *page) {
 	profile, err := u.trakt.Profile(ctx, tok.AccessToken)
 	if err != nil {
 		u.log.WarnContext(ctx, "traktauth: trakt profile lookup failed", trakt.ErrorAttr(err))
-		return "", pageTraktFailed
+		return "", u.profileFailurePage(err, p)
 	}
 
 	user, err := u.st.UpsertUser(ctx, profile.TraktID, profile.Slug)
@@ -183,6 +204,24 @@ func (u *Upstream) saveGrant(ctx context.Context, tok store.TraktToken) (string,
 	}
 
 	return user.ID, nil
+}
+
+// profileFailurePage picks the page for a profile lookup that failed right
+// after the code exchange. A 403 means Trakt refused the token for lack of
+// access: the page says so and offers to authorize again. Any other failure
+// keeps the generic page. Trakt has no per-permission scopes, so the status
+// is the only signal. A Pending without an authorization request (built by
+// hand) gets the page without the button.
+func (u *Upstream) profileFailurePage(err error, p *mcpauth.Pending) *page {
+	te, ok := errors.AsType[*trakt.Error](err)
+	if !ok || te.Status != http.StatusForbidden {
+		return pageTraktFailed
+	}
+
+	pg := *pageMissingRights
+	pg.RetryURL = p.AuthorizeURL()
+
+	return &pg
 }
 
 // revokeGrant revokes, at Trakt, the grant of a sign-in that failed after the

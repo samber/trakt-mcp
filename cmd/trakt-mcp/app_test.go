@@ -7,12 +7,14 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"html"
 	"io"
 	"log/slog"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
 	"path/filepath"
+	"regexp"
 	"slices"
 	"strings"
 	"sync"
@@ -477,6 +479,44 @@ func TestApp_MCPChallengeOnEveryMethod(t *testing.T) {
 		}
 	}
 }
+
+// TestApp_MissingPermissionsOffersAuthorizeAgain: a 403 on the profile read
+// after the code exchange shows the missing-permissions page, whose button
+// replays the client's authorization request.
+func TestApp_MissingPermissionsOffersAuthorizeAgain(t *testing.T) {
+	t.Parallel()
+
+	a := newTestApp(t, servedAuthConfig(t, nil))
+	a.trakt.FailProfile(http.StatusForbidden)
+
+	clientID := registerClient(t, a.srv.URL)
+	sum := sha256.Sum256([]byte(strings.Repeat("v", 43)))
+	query := authorizeQuery(a, clientID, sum[:]).Encode()
+	b := conformance.NewBrowser(t, a.srv.URL)
+	end := b.Follow(b.Consent(b.Get("/oauth/authorize?"+query), conformance.ActionApprove))
+
+	if end.Status != http.StatusForbidden || !strings.Contains(end.Body, "Permissions missing on Trakt") {
+		t.Fatalf("callback after a 403 = %d, want 403 with the missing permissions page: %s", end.Status, end.Body)
+	}
+
+	m := retryHref.FindStringSubmatch(end.Body)
+	if m == nil {
+		t.Fatalf("page has no retry button: %s", end.Body)
+	}
+
+	// The button replays the client's request: following it reaches the consent page again.
+	href := html.UnescapeString(m[1])
+	if !strings.HasPrefix(href, a.srv.URL+"/oauth/authorize?") || !strings.Contains(href, fieldClientID+"="+clientID) {
+		t.Fatalf("retry link = %q, want the authorization request of %s", href, clientID)
+	}
+
+	if again := b.Get(href); again.Status != http.StatusOK || !strings.Contains(again.Body, "consent") {
+		t.Fatalf("retry link answered %d, want the consent page: %s", again.Status, again.Body)
+	}
+}
+
+// retryHref matches the retry button's link in an error page.
+var retryHref = regexp.MustCompile(`<a class="button" href="([^"]+)">Authorize on Trakt again`)
 
 // TestApp_TraktAccessDeniedShowsPage: a user who refuses the app on Trakt's
 // page gets the authorization server's "Access declined" page, and nothing
