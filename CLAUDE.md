@@ -18,12 +18,12 @@
 - `internal/brand`: the site's `tokens.css`, `favicon.svg` and Schibsted Grotesk font (OFL), embedded for the authorization pages; `Branding(siteURL)` returns them. Tests keep the copies byte-identical to `site/`.
 - `internal/config`: flags plus unprefixed env (flag name uppercased, dashes to underscores), per-command required values, `Usage` text (subcommands from `commandsUsage`, then flags).
 - `internal/crypto`: rotatable AES-256-GCM keyring (`keyid:base64`).
-- `internal/jobs`: per-minute flush of batched `last_seen_at` (`Store.Close` flushes too), hourly `mcpauth` expired-row cleanup (tokens, sign-ins in progress, client assertion ids).
+- `internal/jobs`: per-minute flush of batched `last_seen_at` (`Store.Close` flushes too) followed by the census (`Store.Census`, aggregate counts only, handed to `WithObserver`), hourly `mcpauth` expired-row cleanup (tokens, sign-ins in progress, client assertion ids).
   - Daily purge of users inactive 180 days: delete rows first (`mcpauth` rows in the same transaction), then revoke at Trakt; guarded against reconnects.
   - `mcpauth` purge of clients unused 180 days or never used after 24 h.
 - `internal/limits`: per-user read/write token buckets (burst = per-minute count), global Trakt budget bucket, per-user write lock.
 - `internal/mcpauth`: OAuth authorization server package: metadata, CIMD, DCR, consent, upstream callback, token, revoke, bearer verifier, per-user client list and revoke for app dashboards (`UserClients`, `RevokeUserClient`). `internal/mcpauth` is one package kept identical in the 5 MCP repos (clevercloud-mcp, google-contacts-mcp, trakt-mcp, whatsapp-mcp, car-mcp `tesla/`), except `assets/pages.css` (the styles of each app's own pages): change all five copies or none, and keep go-sdk on one version. Shared surface: `Config.OnGrantEnded` (`GrantEndedFunc`: told once a user holds no live token of a client, after revoke, refresh reuse or expiry sweep; nil does nothing), `HoldsLiveTokenTx`, `Pending.ClientID()`, `mcpauth.ClientID(ctx)`, `Pending.AuthorizeURL()`, `RenderPageWithScript` (one fixed inline script allowed by its SHA-256 hash plus `connect-src 'self'`; never build the script from request data). Reference: `internal/mcpauth/README.md`.
-- `internal/obs`: Prometheus metrics (namespace `trakt_mcp`), per-call tool logging. `Metrics.Auth()` maps `mcpauth.Metrics`; every metric and label value is listed in `docs/self-hosting.md`.
+- `internal/obs`: Prometheus metrics (namespace `trakt_mcp`), per-call tool logging. `stats.go`: census gauges (`connected_users`, `connections`, `mcp_clients{source}`, `active_users{window}`) and `RegisterConfig`, one `config_<setting>` gauge per numeric or on/off setting, wired by `configSettings` in `cmd/trakt-mcp/configmetrics.go`. `Metrics.Auth()` maps `mcpauth.Metrics`; every metric and label value is listed in `docs/self-hosting.md`.
 - `internal/store`: SQLite store, embedded migrations (`migrations/*.sql`), users and encrypted Trakt tokens. `AuthStore` opens the `mcpauth` store on the same database.
   - `Open` runs the `mcpauth` migrations (recorded as `mcpauth/NNN_*.sql`) before the app's: `003_mcpauth_switch.sql` copies DCR clients into `auth_clients`, then drops the old OAuth tables.
   - `Open` refuses, before migrating, a database recording a migration of either set this binary does not embed (`ErrUnknownMigration`); such a file is never deleted.
@@ -107,6 +107,7 @@ Other `make` targets: `build` (compiles every package, then writes `dist/trakt-m
 - Every tool needs a `title` and explicit `readOnlyHint`, `destructiveHint`, `openWorldHint`: Claude's and OpenAI's directories reject tools without them (`TestToolAnnotations`).
 - Flags must stay in sync with the configuration table in `docs/self-hosting.md` and spec section 13.
 - Metrics and their label values (the `mcpauth` sets included) must stay in sync with the metrics table in `docs/self-hosting.md`.
+- Every new numeric or on/off flag gets a `config_*` gauge in `configSettings` (never a secret, URL or name). Database gauges are aggregate counts: never a per-user or per-client label.
 - Conventional Commits.
 
 ## MCP tool design: batching

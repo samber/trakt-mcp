@@ -288,6 +288,54 @@ func TestJobs_ActiveUsersKept(t *testing.T) {
 	}
 }
 
+// censusRecorder is an Observer that keeps the last census it received.
+type censusRecorder struct {
+	mu   sync.Mutex
+	last *store.Census
+}
+
+func (c *censusRecorder) Census(v store.Census) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+
+	c.last = &v
+}
+
+func (c *censusRecorder) get() *store.Census {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+
+	return c.last
+}
+
+func TestJobs_CensusAtStart(t *testing.T) {
+	t.Parallel()
+
+	rv := newFakeRevoke(t, http.StatusOK)
+	f := newFixture(t, rv)
+	rec := &censusRecorder{}
+
+	ctx, cancel := context.WithCancel(context.Background())
+	done := make(chan struct{})
+
+	go func() {
+		defer close(done)
+
+		Run(ctx, f.st, f.auth, f.up, time.Now, WithObserver(rec))
+	}()
+
+	waitFor(t, "census", func() bool { return rec.get() != nil })
+	cancel()
+	<-done
+
+	// The fixture holds two users just created (so active) and one DCR
+	// client, no live refresh token.
+	want := store.Census{Users: 2, ClientsDCR: 1, ActiveHour: 2, ActiveDay: 2}
+	if got := *rec.get(); got != want {
+		t.Errorf("census = %+v, want %+v", got, want)
+	}
+}
+
 func TestJobs_StopsOnCancel(t *testing.T) {
 	t.Parallel()
 

@@ -85,6 +85,7 @@ func runServe(ctx context.Context, cfg config.Config, stdout io.Writer) (err err
 	reg.MustRegister(collectors.NewGoCollector(), collectors.NewProcessCollector(collectors.ProcessCollectorOpts{}))
 	metrics := obs.NewMetrics(reg)
 	metrics.SetMaxInFlight(cfg.MaxInFlightRequests)
+	obs.RegisterConfig(reg, configSettings(cfg))
 
 	var metricsHandler http.Handler
 	if cfg.Metrics {
@@ -138,7 +139,7 @@ func runServe(ctx context.Context, cfg config.Config, stdout io.Writer) (err err
 
 	var bg sync.WaitGroup
 	bg.Go(func() { a.limiter.Run(bgCtx) })
-	bg.Go(func() { jobs.Run(bgCtx, st, authStore, a.trakt, time.Now) })
+	bg.Go(func() { jobs.Run(bgCtx, st, authStore, a.trakt, time.Now, jobs.WithObserver(metrics)) })
 
 	deadline, runErr := serveUntilDone(ctx, log, servers, listeners, shutdownPlan{
 		timeout: shutdownTimeout, reserve: shutdownReserve,
