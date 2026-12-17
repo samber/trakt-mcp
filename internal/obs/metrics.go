@@ -67,6 +67,9 @@ type Metrics struct {
 	inFlightMax     prometheus.Gauge
 	inFlightRefused prometheus.Counter
 
+	// stats are the gauges the census job refreshes from the database.
+	stats *stats
+
 	clientAuth       *prometheus.CounterVec
 	keySetFetches    *prometheus.CounterVec
 	documentsRefused *prometheus.CounterVec
@@ -76,6 +79,7 @@ type Metrics struct {
 // metric is already registered on reg, which only a wiring bug can cause.
 func NewMetrics(reg prometheus.Registerer) *Metrics {
 	m := &Metrics{
+		stats: newStats(),
 		toolCalls: prometheus.NewCounterVec(prometheus.CounterOpts{
 			Namespace: namespace,
 			Name:      "tool_calls_total",
@@ -144,6 +148,7 @@ func NewMetrics(reg prometheus.Registerer) *Metrics {
 	}
 	reg.MustRegister(m.toolCalls, m.toolDuration, m.traktCalls, m.traktDuration, m.rateLimited,
 		m.grants, m.inFlight, m.inFlightMax, m.inFlightRefused, m.clientAuth, m.keySetFetches, m.documentsRefused)
+	reg.MustRegister(m.stats.collectors()...)
 
 	return m
 }
