@@ -100,6 +100,10 @@ type Deps struct {
 	// on it, while tool calls run on. Nil (nullable) keeps a stream open
 	// until its client leaves.
 	Draining <-chan struct{}
+	// MaxInFlight caps the MCP requests running at once, long-lived
+	// subscriptions/listen streams included; a request over the cap gets 503.
+	// Zero (nullable) means no cap.
+	MaxInFlight int
 
 	// onlyTools, when non-nil, registers just the named tools. Tests that call
 	// one tool set it: registering every tool remarshals every input schema,
@@ -290,9 +294,12 @@ func newHandler(deps Deps, groups []func(*Server)) http.Handler {
 		Logger:    deps.logger(),
 	})
 
-	return auth.RequireBearerToken(deps.Verifier, &auth.RequireBearerTokenOptions{
+	bearer := auth.RequireBearerToken(deps.Verifier, &auth.RequireBearerTokenOptions{
 		ResourceMetadataURL: deps.ResourceMetadataURL,
 	})(withRequestContext(h))
+
+	// Outermost, so a refused request costs no token check or store read.
+	return limitInFlight(deps.MaxInFlight, deps.Metrics, bearer)
 }
 
 // requestCtxKey is the context key holding the HTTP request context of a call.
