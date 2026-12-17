@@ -27,6 +27,7 @@ func exercise(m *Metrics) {
 	m.RequestStarted()
 	m.RequestFinished()
 	m.RequestRefused()
+	m.SetMaxInFlight(1000)
 }
 
 func TestMetrics_NoUserLabels(t *testing.T) {
@@ -103,6 +104,11 @@ func TestMetrics_RequestsInFlight(t *testing.T) {
 	m.RequestStarted()
 	m.RequestFinished()
 	m.RequestRefused()
+	m.SetMaxInFlight(1000)
+
+	if got := testutil.ToFloat64(m.inFlightMax); got != 1000 {
+		t.Errorf("max in flight = %v, want 1000", got)
+	}
 
 	if got := testutil.ToFloat64(m.inFlight); got != 1 {
 		t.Errorf("in flight = %v, want 1", got)

@@ -64,6 +64,7 @@ type Metrics struct {
 	grants        *prometheus.CounterVec
 
 	inFlight        prometheus.Gauge
+	inFlightMax     prometheus.Gauge
 	inFlightRefused prometheus.Counter
 
 	clientAuth       *prometheus.CounterVec
@@ -107,12 +108,17 @@ func NewMetrics(reg prometheus.Registerer) *Metrics {
 		}, []string{labelKind}),
 		inFlight: prometheus.NewGauge(prometheus.GaugeOpts{
 			Namespace: namespace,
-			Name:      "mcp_requests_in_flight",
+			Name:      "requests_in_flight",
 			Help:      "MCP requests running now, capped by --max-in-flight-requests.",
+		}),
+		inFlightMax: prometheus.NewGauge(prometheus.GaugeOpts{
+			Namespace: namespace,
+			Name:      "requests_in_flight_max",
+			Help:      "Most MCP requests served at once (--max-in-flight-requests).",
 		}),
 		inFlightRefused: prometheus.NewCounter(prometheus.CounterOpts{
 			Namespace: namespace,
-			Name:      "mcp_requests_refused_total",
+			Name:      "requests_refused_total",
 			Help:      "MCP requests answered 503 because --max-in-flight-requests were already running.",
 		}),
 		grants: prometheus.NewCounterVec(prometheus.CounterOpts{
@@ -137,7 +143,7 @@ func NewMetrics(reg prometheus.Registerer) *Metrics {
 		}, []string{labelReason}),
 	}
 	reg.MustRegister(m.toolCalls, m.toolDuration, m.traktCalls, m.traktDuration, m.rateLimited,
-		m.grants, m.inFlight, m.inFlightRefused, m.clientAuth, m.keySetFetches, m.documentsRefused)
+		m.grants, m.inFlight, m.inFlightMax, m.inFlightRefused, m.clientAuth, m.keySetFetches, m.documentsRefused)
 
 	return m
 }
@@ -187,6 +193,16 @@ func (m *Metrics) RequestFinished() {
 	}
 
 	m.inFlight.Dec()
+}
+
+// SetMaxInFlight records the configured in-flight cap, so a dashboard can
+// show saturation as requests_in_flight / requests_in_flight_max.
+func (m *Metrics) SetMaxInFlight(limit int) {
+	if m == nil {
+		return
+	}
+
+	m.inFlightMax.Set(float64(limit))
 }
 
 // RequestRefused records one MCP request refused by the in-flight cap.

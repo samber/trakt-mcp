@@ -103,8 +103,8 @@ func TestLoad_Defaults(t *testing.T) {
 		t.Errorf("RateLimitGlobal = %d, want 1200", cfg.RateLimitGlobal)
 	}
 
-	if cfg.MaxInFlight != 1000 {
-		t.Errorf("MaxInFlight = %d, want 1000", cfg.MaxInFlight)
+	if cfg.MaxInFlightRequests != 1000 {
+		t.Errorf("MaxInFlightRequests = %d, want 1000", cfg.MaxInFlightRequests)
 	}
 }
 
@@ -763,8 +763,8 @@ func TestLoad_MaxInFlight(t *testing.T) {
 				t.Fatalf("Load: %v", err)
 			}
 
-			if cfg.MaxInFlight != c.want {
-				t.Errorf("MaxInFlight = %d, want %d", cfg.MaxInFlight, c.want)
+			if cfg.MaxInFlightRequests != c.want {
+				t.Errorf("MaxInFlightRequests = %d, want %d", cfg.MaxInFlightRequests, c.want)
 			}
 		})
 	}
