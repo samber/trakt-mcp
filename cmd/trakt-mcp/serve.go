@@ -254,6 +254,7 @@ func newApp(d appDeps) (*app, error) {
 		Logger:              d.log,
 		Metrics:             d.metrics,
 		Draining:            d.draining,
+		MaxInFlight:         d.cfg.MaxInFlight,
 	})
 
 	return &app{

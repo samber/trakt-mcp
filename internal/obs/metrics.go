@@ -63,6 +63,9 @@ type Metrics struct {
 	rateLimited   *prometheus.CounterVec
 	grants        *prometheus.CounterVec
 
+	inFlight        prometheus.Gauge
+	inFlightRefused prometheus.Counter
+
 	clientAuth       *prometheus.CounterVec
 	keySetFetches    *prometheus.CounterVec
 	documentsRefused *prometheus.CounterVec
@@ -102,6 +105,16 @@ func NewMetrics(reg prometheus.Registerer) *Metrics {
 			Name:      "rate_limited_total",
 			Help:      "Tool calls refused by a rate limit, by kind (read, write, global, trakt).",
 		}, []string{labelKind}),
+		inFlight: prometheus.NewGauge(prometheus.GaugeOpts{
+			Namespace: namespace,
+			Name:      "mcp_requests_in_flight",
+			Help:      "MCP requests running now, capped by --max-in-flight-requests.",
+		}),
+		inFlightRefused: prometheus.NewCounter(prometheus.CounterOpts{
+			Namespace: namespace,
+			Name:      "mcp_requests_refused_total",
+			Help:      "MCP requests answered 503 because --max-in-flight-requests were already running.",
+		}),
 		grants: prometheus.NewCounterVec(prometheus.CounterOpts{
 			Namespace: namespace,
 			Name:      "oauth_grants_total",
@@ -124,7 +137,7 @@ func NewMetrics(reg prometheus.Registerer) *Metrics {
 		}, []string{labelReason}),
 	}
 	reg.MustRegister(m.toolCalls, m.toolDuration, m.traktCalls, m.traktDuration, m.rateLimited,
-		m.grants, m.clientAuth, m.keySetFetches, m.documentsRefused)
+		m.grants, m.inFlight, m.inFlightRefused, m.clientAuth, m.keySetFetches, m.documentsRefused)
 
 	return m
 }
@@ -156,6 +169,33 @@ func (m *Metrics) RateLimited(kind string) {
 	}
 
 	m.rateLimited.WithLabelValues(kind).Inc()
+}
+
+// RequestStarted records one MCP request starting.
+func (m *Metrics) RequestStarted() {
+	if m == nil {
+		return
+	}
+
+	m.inFlight.Inc()
+}
+
+// RequestFinished records one admitted MCP request ending.
+func (m *Metrics) RequestFinished() {
+	if m == nil {
+		return
+	}
+
+	m.inFlight.Dec()
+}
+
+// RequestRefused records one MCP request refused by the in-flight cap.
+func (m *Metrics) RequestRefused() {
+	if m == nil {
+		return
+	}
+
+	m.inFlightRefused.Inc()
 }
 
 // Grant records one access token issued with the given grant type.

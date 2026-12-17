@@ -24,6 +24,9 @@ func exercise(m *Metrics) {
 	m.TraktCall("movies", 200, 20*time.Millisecond)
 	m.RateLimited("write")
 	m.Grant("authorization_code")
+	m.RequestStarted()
+	m.RequestFinished()
+	m.RequestRefused()
 }
 
 func TestMetrics_NoUserLabels(t *testing.T) {
@@ -89,6 +92,24 @@ func TestMetrics_Values(t *testing.T) {
 
 	if got := testutil.ToFloat64(m.grants.WithLabelValues("authorization_code")); got != 1 {
 		t.Errorf("grants = %v, want 1", got)
+	}
+}
+
+func TestMetrics_RequestsInFlight(t *testing.T) {
+	t.Parallel()
+
+	m := NewMetrics(prometheus.NewRegistry())
+	m.RequestStarted()
+	m.RequestStarted()
+	m.RequestFinished()
+	m.RequestRefused()
+
+	if got := testutil.ToFloat64(m.inFlight); got != 1 {
+		t.Errorf("in flight = %v, want 1", got)
+	}
+
+	if got := testutil.ToFloat64(m.inFlightRefused); got != 1 {
+		t.Errorf("refused = %v, want 1", got)
 	}
 }
 

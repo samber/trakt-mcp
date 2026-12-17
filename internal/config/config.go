@@ -41,6 +41,8 @@ const (
 	defaultRateLimitWrites = 30
 	// defaultRateLimitGlobal is per minute across all users, so one instance stays under the upstream API's shared quota.
 	defaultRateLimitGlobal = 1200
+	// defaultMaxInFlight bounds the MCP requests running at once: each holds a goroutine and may hold Trakt calls, and one instance serves every user.
+	defaultMaxInFlight = 1000
 	// minMetricsPasswordLen resists online brute force on the basic-auth metrics endpoint.
 	minMetricsPasswordLen = 16
 
@@ -69,6 +71,7 @@ const (
 	flagRateLimitReads      = "rate-limit-reads"
 	flagRateLimitWrites     = "rate-limit-writes"
 	flagRateLimitGlobal     = "rate-limit-global"
+	flagMaxInFlight         = "max-in-flight-requests"
 	flagSiteURL             = "site-url"
 	flagOpenAIAppsChallenge = "openai-apps-challenge"
 )
@@ -106,6 +109,8 @@ type Config struct {
 	RateLimitWrites int
 	// RateLimitGlobal caps requests per minute across all users.
 	RateLimitGlobal int
+	// MaxInFlight caps the MCP requests running at once.
+	MaxInFlight int
 	// SiteURL is where GET / redirects; required by serve, nil for the offline commands.
 	SiteURL *url.URL
 	// OpenAIAppsChallenge is the domain-verification token served at
@@ -165,6 +170,7 @@ func (c Config) logAttrs() []slog.Attr {
 		slog.Int("rate_limit_reads", c.RateLimitReads),
 		slog.Int("rate_limit_writes", c.RateLimitWrites),
 		slog.Int("rate_limit_global", c.RateLimitGlobal),
+		slog.Int("max_in_flight_requests", c.MaxInFlight),
 		slog.String("site_url", printedURL(c.SiteURL)),
 		slog.String("openai_apps_challenge", c.OpenAIAppsChallenge),
 		// A count only: an argument names a user (disconnect).
@@ -189,12 +195,12 @@ func EnvName(flagName string) string {
 
 // raw holds flag values before validation.
 type raw struct {
-	baseURL, listen, dbPath, traktClientID, logLevel string
-	metricsPath, metricsListen, metricsUser          string
-	metricsPassword, metricsPasswordFile             string
-	siteURL, openAIAppsChallenge                     string
-	enableDCR, metrics                               bool
-	rateLimitReads, rateLimitWrites, rateLimitGlobal int
+	baseURL, listen, dbPath, traktClientID, logLevel              string
+	metricsPath, metricsListen, metricsUser                       string
+	metricsPassword, metricsPasswordFile                          string
+	siteURL, openAIAppsChallenge                                  string
+	enableDCR, metrics                                            bool
+	rateLimitReads, rateLimitWrites, rateLimitGlobal, maxInFlight int
 }
 
 // newFlagSet registers every flag with its default taken from the env var when
@@ -258,6 +264,7 @@ func newFlagSet(getenv func(string) string, r *raw) (*flag.FlagSet, error) {
 	integer(&r.rateLimitReads, flagRateLimitReads, defaultRateLimitReads, "per-user reads per minute")
 	integer(&r.rateLimitWrites, flagRateLimitWrites, defaultRateLimitWrites, "per-user writes per minute")
 	integer(&r.rateLimitGlobal, flagRateLimitGlobal, defaultRateLimitGlobal, "requests per minute across all users")
+	integer(&r.maxInFlight, flagMaxInFlight, defaultMaxInFlight, "MCP requests running at once across all users")
 	str(&r.siteURL, flagSiteURL, "", "website URL that GET / redirects to")
 	str(&r.openAIAppsChallenge, flagOpenAIAppsChallenge, "", "OpenAI domain-verification token served at /.well-known/openai-apps-challenge (empty: 404)")
 
@@ -369,6 +376,7 @@ func Load(cmd string, args []string, getenv func(string) string) (Config, error)
 		RateLimitReads:    r.rateLimitReads,
 		RateLimitWrites:   r.rateLimitWrites,
 		RateLimitGlobal:   r.rateLimitGlobal,
+		MaxInFlight:       r.maxInFlight,
 		// Surrounding whitespace, such as a newline from a secret file, is cut.
 		OpenAIAppsChallenge: strings.TrimSpace(r.openAIAppsChallenge),
 		Args:                fs.Args(),
@@ -474,6 +482,10 @@ func validateRates(cfg Config) []error {
 
 	if cfg.RateLimitGlobal <= 0 {
 		errs = append(errs, fmt.Errorf("--%s must be positive, got %d", flagRateLimitGlobal, cfg.RateLimitGlobal))
+	}
+
+	if cfg.MaxInFlight <= 0 {
+		errs = append(errs, fmt.Errorf("--%s must be positive, got %d", flagMaxInFlight, cfg.MaxInFlight))
 	}
 
 	return errs
