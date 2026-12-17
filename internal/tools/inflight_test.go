@@ -73,20 +73,20 @@ func unlabeledMetricValue(t *testing.T, reg *prometheus.Registry, name string) f
 func TestLimitInFlight_RefusesOverCapAndReleases(t *testing.T) {
 	t.Parallel()
 
-	const maxInFlight = 3
+	const maxInFlightRequests = 3
 
 	reg := prometheus.NewRegistry()
 	metrics := obs.NewMetrics(reg)
-	next := newBlockingHandler(maxInFlight)
-	h := limitInFlight(maxInFlight, metrics, next)
+	next := newBlockingHandler(maxInFlightRequests)
+	h := limitInFlight(maxInFlightRequests, metrics, next)
 
 	var running sync.WaitGroup
 
-	for range maxInFlight {
+	for range maxInFlightRequests {
 		running.Go(func() { serve(t, h) })
 	}
 
-	for range maxInFlight {
+	for range maxInFlightRequests {
 		<-next.entered
 	}
 
@@ -100,11 +100,11 @@ func TestLimitInFlight_RefusesOverCapAndReleases(t *testing.T) {
 		t.Errorf("Retry-After = %q, want %d", got, retryAfterInFlight)
 	}
 
-	if got := unlabeledMetricValue(t, reg, "trakt_mcp_mcp_requests_in_flight"); got != maxInFlight {
-		t.Errorf("in flight gauge = %v, want %d", got, maxInFlight)
+	if got := unlabeledMetricValue(t, reg, "trakt_mcp_requests_in_flight"); got != maxInFlightRequests {
+		t.Errorf("in flight gauge = %v, want %d", got, maxInFlightRequests)
 	}
 
-	if got := unlabeledMetricValue(t, reg, "trakt_mcp_mcp_requests_refused_total"); got != 1 {
+	if got := unlabeledMetricValue(t, reg, "trakt_mcp_requests_refused_total"); got != 1 {
 		t.Errorf("refused counter = %v, want 1", got)
 	}
 
@@ -116,7 +116,7 @@ func TestLimitInFlight_RefusesOverCapAndReleases(t *testing.T) {
 		t.Errorf("status after release = %d, want 200", rec.Code)
 	}
 
-	if got := unlabeledMetricValue(t, reg, "trakt_mcp_mcp_requests_in_flight"); got != 0 {
+	if got := unlabeledMetricValue(t, reg, "trakt_mcp_requests_in_flight"); got != 0 {
 		t.Errorf("in flight gauge after release = %v, want 0", got)
 	}
 }
