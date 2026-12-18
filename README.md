@@ -17,6 +17,14 @@ Trakt MCP uses the Trakt API but is not affiliated with, endorsed by, or certifi
 
 <img width="1904" height="640" alt="image" src="https://github.com/user-attachments/assets/be54f31a-3799-4491-9de7-41982a38b3c7" />
 
+**See also:**
+
+- [Clever Cloud MCP](https://clevercloud-mcp.samber.dev): Manage your Clever Cloud applications, add-ons, deployments, logs and metrics from your assistant
+- [Google Contacts MCP](https://google-contacts-mcp.samber.dev): Search, create, enrich and label your Google Contacts
+- [Google Meet MCP](https://google-meet-mcp.samber.dev): Ask about your Google Meet meetings: transcripts, smart notes, decisions
+- [Tesla Companion MCP](https://tesla-mcp.samber.dev): Read your Tesla battery, charging, location and Powerwall data, read-only
+- [WhatsApp MCP](https://whatsapp-mcp.samber.dev): Read your WhatsApp chats and, when enabled, send messages through a linked device
+
 ## 🛠️ Tools
 
 79 tools. Every id argument accepts a Trakt slug (`breaking-bad`), a numeric Trakt id or an IMDb id (`tt0903747`, `nm0186505` for people). List tools take `limit` (default 10, max 100) and an optional `page`; `what_to_watch` takes `limit` per section and no `page`. Write tools change your real Trakt account and say so in their description.
