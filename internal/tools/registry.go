@@ -122,6 +122,21 @@ const (
 	errorClassNoUser        = "no_user"
 	errorClassTraktRejected = "trakt_rejected"
 	errorClassTraktKind     = "trakt_unexpected_kind"
+	// errorClassTraktServer is a 5xx from Trakt after the retries.
+	errorClassTraktServer = "trakt_server"
+	// The classes below are expected outcomes, logged at info: the client got a
+	// message telling it what to change, and nothing is wrong on the server.
+	errorClassNotFound     = "not_found"
+	errorClassConflict     = "conflict"
+	errorClassAccountLimit = "account_limit"
+	errorClassLocked       = "locked"
+	errorClassVIPRequired  = "vip_required"
+	errorClassUnauthorized = "unauthorized"
+	errorClassRateLimited  = "rate_limited"
+	errorClassBadInput     = "bad_input"
+	errorClassCanceled     = "canceled"
+	// errorClassClient labels an error built with a message and nothing else.
+	errorClassClient = "client_error"
 	// Unreachable classes, from the network cause.
 	errorClassTimeout     = "timeout"
 	errorClassDNS         = "dns"
@@ -464,21 +479,38 @@ func callStatus(rec callRecord) string {
 }
 
 // failureAttrs returns the log level of a call that ended with err and the
-// attributes describing its failure: info and none for success and expected
-// outcomes, error (warn when Trakt is unreachable) with the error class, type
-// and stack otherwise.
+// attributes describing its failure. Every failure carries its error class, the
+// Go type of its cause and, for a panic, its stack: never the text of the error,
+// which may quote data. The level is info for an expected outcome (not found, a
+// conflict, a rate limit: the client was told what to change), warn when Trakt
+// is unreachable, error otherwise. A success has no attributes.
 func failureAttrs(err error) (slog.Level, []slog.Attr) {
-	te, ok := errors.AsType[*toolError](err)
-	if !ok || te.class == "" {
+	if err == nil {
 		return slog.LevelInfo, nil
 	}
 
+	te, ok := errors.AsType[*toolError](err)
+	if !ok {
+		return slog.LevelError, []slog.Attr{slog.String(keyErrorClass, errorClassInternal), slog.String(keyErrorType, fmt.Sprintf("%T", err))}
+	}
+
+	class := te.logClass()
+
 	level := slog.LevelError
+
+	if _, expected := expectedClasses[class]; expected {
+		level = slog.LevelInfo
+	}
+
 	if te.unreachable {
 		level = slog.LevelWarn
 	}
 
-	attrs := []slog.Attr{slog.String(keyErrorClass, te.class)}
+	attrs := []slog.Attr{slog.String(keyErrorClass, class)}
+	if te.upstreamKind != "" {
+		attrs = append(attrs, slog.String(keyTraktKind, te.upstreamKind))
+	}
+
 	if te.errType != "" {
 		attrs = append(attrs, slog.String(keyErrorType, te.errType))
 	}
@@ -503,6 +535,8 @@ const (
 // panic's stack trace (code locations only).
 const (
 	keyErrorType = "error_type"
+	// keyTraktKind is the kind of a failed Trakt call.
+	keyTraktKind = "trakt_kind"
 	keyStack     = "stack"
 )
 
@@ -538,9 +572,38 @@ type toolError struct {
 	canceled bool
 	// invalidInput marks a call the input schema refused.
 	invalidInput bool
+	// upstreamKind is the trakt.Kind name of a failed Trakt call, for the log.
+	upstreamKind string
 }
 
 func (e *toolError) Error() string { return e.msg }
+
+// expectedClasses are the classes of failures that need no action on the
+// server: the client was told what to change. They log at info, any other class
+// at error (warn when Trakt is unreachable).
+var expectedClasses = map[string]struct{}{
+	errorClassNotFound: {}, errorClassConflict: {}, errorClassAccountLimit: {}, errorClassLocked: {},
+	errorClassVIPRequired: {}, errorClassUnauthorized: {}, errorClassRateLimited: {}, errorClassBadInput: {},
+	errorClassCanceled: {}, errorClassClient: {},
+}
+
+// logClass is the class a failure is logged under: the class set where the
+// error was built, else one derived from its flags, so no failure goes to the
+// log without one.
+func (e *toolError) logClass() string {
+	switch {
+	case e.class != "":
+		return e.class
+	case e.rateKind != "":
+		return errorClassRateLimited
+	case e.canceled:
+		return errorClassCanceled
+	case e.invalidInput:
+		return errorClassBadInput
+	}
+
+	return errorClassClient
+}
 
 func newToolError(msg string) error { return &toolError{msg: msg} }
 
@@ -579,9 +642,9 @@ func mapError(err error) error {
 
 	switch {
 	case errors.Is(err, trakt.ErrUpstreamAuth):
-		return newToolError(msgUpstreamAuth)
+		return &toolError{msg: msgUpstreamAuth, class: errorClassUnauthorized}
 	case errors.Is(err, context.Canceled):
-		return &toolError{msg: msgCanceled, canceled: true}
+		return &toolError{msg: msgCanceled, canceled: true, class: errorClassCanceled}
 	case errors.Is(err, context.DeadlineExceeded):
 		// A deadline on the call's context (Paginate checks it between
 		// pages) means Trakt answered too slowly.
@@ -595,32 +658,32 @@ func mapError(err error) error {
 func fromTraktError(e *trakt.Error) error {
 	switch e.Kind {
 	case trakt.KindRateLimited:
-		return &toolError{msg: rateLimitedMessage(e.RetryAfter), rateKind: rateKindTrakt}
+		return &toolError{msg: rateLimitedMessage(e.RetryAfter), rateKind: rateKindTrakt, class: errorClassRateLimited, upstreamKind: e.Kind.String()}
 	case trakt.KindNotFound:
-		return newToolError(msgNotFound)
+		return &toolError{msg: msgNotFound, class: errorClassNotFound, upstreamKind: e.Kind.String()}
 	case trakt.KindConflict:
-		return newToolError(msgConflict)
+		return &toolError{msg: msgConflict, class: errorClassConflict, upstreamKind: e.Kind.String()}
 	case trakt.KindAccountLimit:
-		return newToolError(msgAccountLimit)
+		return &toolError{msg: msgAccountLimit, class: errorClassAccountLimit, upstreamKind: e.Kind.String()}
 	case trakt.KindVIPRequired:
-		return newToolError(msgVIPRequired)
+		return &toolError{msg: msgVIPRequired, class: errorClassVIPRequired, upstreamKind: e.Kind.String()}
 	case trakt.KindLocked:
-		return newToolError(msgLocked)
+		return &toolError{msg: msgLocked, class: errorClassLocked, upstreamKind: e.Kind.String()}
 	case trakt.KindUnauthorized:
-		return newToolError(msgUpstreamAuth)
+		return &toolError{msg: msgUpstreamAuth, class: errorClassUnauthorized, upstreamKind: e.Kind.String()}
 	case trakt.KindServer:
-		return newToolError(fmt.Sprintf(msgServerFormat, e.Status))
+		return &toolError{msg: fmt.Sprintf(msgServerFormat, e.Status), class: errorClassTraktServer, upstreamKind: e.Kind.String()}
 	case trakt.KindUnreachable:
-		return &toolError{msg: msgUnreachable, class: networkClass(errors.Unwrap(e)), unreachable: true}
+		return &toolError{msg: msgUnreachable, class: networkClass(errors.Unwrap(e)), unreachable: true, upstreamKind: e.Kind.String()}
 	case trakt.KindCanceled:
-		return &toolError{msg: msgCanceled, canceled: true}
+		return &toolError{msg: msgCanceled, canceled: true, class: errorClassCanceled, upstreamKind: e.Kind.String()}
 	case trakt.KindUnknown:
 		// Usually a request this server built wrong; the status is on the log
 		// line as trakt_status, and e.Message may quote Trakt's body.
-		return &toolError{msg: fmt.Sprintf(msgUnknownFormat, e.Status), class: errorClassTraktRejected}
+		return &toolError{msg: fmt.Sprintf(msgUnknownFormat, e.Status), class: errorClassTraktRejected, upstreamKind: e.Kind.String()}
 	}
 
-	return &toolError{msg: msgInternal, class: errorClassTraktKind}
+	return &toolError{msg: msgInternal, class: errorClassTraktKind, upstreamKind: e.Kind.String()}
 }
 
 // networkClass labels the network cause of an unreachable Trakt without its
