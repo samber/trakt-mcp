@@ -260,7 +260,7 @@ func newApp(d appDeps) (*app, error) {
 	})
 
 	return &app{
-		handler: web.New(d.cfg, authSrv, mcpHandler, d.metricsHandler),
+		handler: web.WithHealth(d.cfg, healthCheck(d.st), d.metrics.HealthCheck, web.New(d.cfg, authSrv, mcpHandler, d.metricsHandler)),
 		trakt:   up,
 		limiter: lim,
 	}, nil
