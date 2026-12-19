@@ -104,6 +104,14 @@ type Deps struct {
 	// subscriptions/listen streams included; a request over the cap gets 503.
 	// Zero (nullable) means no cap.
 	MaxInFlightRequests int
+	// MaxInFlightStreams caps the subscriptions/listen streams open at once
+	// across all users. Zero (nullable) means no server-wide cap; the
+	// per-account cap always applies.
+	MaxInFlightStreams int
+	// MaxStreamLifetime ends a subscriptions/listen stream this long after it
+	// opened, so a client that never leaves cannot hold a slot for ever. Zero
+	// (nullable) means no bound.
+	MaxStreamLifetime time.Duration
 
 	// onlyTools, when non-nil, registers just the named tools. Tests that call
 	// one tool set it: registering every tool remarshals every input schema,
@@ -176,7 +184,7 @@ func newServer(deps Deps, groups []func(*Server)) *Server {
 			},
 		}),
 	}
-	s.mcp.AddReceivingMiddleware(s.recordRejectedInput, endListenWhenDraining(deps.Draining))
+	s.mcp.AddReceivingMiddleware(s.recordRejectedInput, limitStreams(deps), endListenWhenDraining(deps.Draining))
 
 	for _, register := range groups {
 		register(s)
@@ -292,11 +300,13 @@ func newHandler(deps Deps, groups []func(*Server)) http.Handler {
 	h := mcp.NewStreamableHTTPHandler(func(*http.Request) *mcp.Server { return srv }, &mcp.StreamableHTTPOptions{
 		Stateless: true,
 		Logger:    deps.logger(),
+		// Far below go-sdk's 4 MiB default: see maxRequestBodyBytes.
+		MaxRequestBodyBytes: maxRequestBodyBytes,
 	})
 
 	bearer := auth.RequireBearerToken(deps.Verifier, &auth.RequireBearerTokenOptions{
 		ResourceMetadataURL: deps.ResourceMetadataURL,
-	})(withRequestContext(h))
+	})(refuseBatches(deps.Metrics, withRequestContext(h)))
 
 	// Outermost, so a refused request costs no token check or store read.
 	return limitInFlight(deps.MaxInFlightRequests, deps.Metrics, bearer)
