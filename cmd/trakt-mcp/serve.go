@@ -257,6 +257,8 @@ func newApp(d appDeps) (*app, error) {
 		Metrics:             d.metrics,
 		Draining:            d.draining,
 		MaxInFlightRequests: d.cfg.MaxInFlightRequests,
+		MaxInFlightStreams:  d.cfg.MaxInFlightStreams,
+		MaxStreamLifetime:   d.cfg.MaxStreamLifetime,
 	})
 
 	return &app{
