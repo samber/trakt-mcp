@@ -264,6 +264,8 @@ Environment variables carry **no prefix**: each flag reads the env var of the sa
 | `--rate-limit-writes` / `RATE_LIMIT_WRITES` | `30` | Per-user writes per minute |
 | `--rate-limit-global` / `RATE_LIMIT_GLOBAL` | `1200` | Trakt requests per minute across all users |
 | `--max-in-flight-requests` / `MAX_IN_FLIGHT_REQUESTS` | `1000` | MCP requests running at once across all users; over the cap: 503 |
+| `--max-in-flight-streams` / `MAX_IN_FLIGHT_STREAMS` | `100` | `subscriptions/listen` streams open at once; positive, below `--max-in-flight-requests`; 5 per account, fixed |
+| `--max-stream-lifetime` / `MAX_STREAM_LIFETIME` | `1h` | A listen stream is ended after this long; 1 minute or more |
 | `--openai-apps-challenge` / `OPENAI_APPS_CHALLENGE` | none | Serves `/.well-known/openai-apps-challenge` |
 
 Subcommands: `serve` (default), `genkey`, `rekey`, `disconnect <trakt-slug-or-id>` (revokes at Trakt, deletes all rows), `version`.
