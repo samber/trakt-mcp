@@ -27,7 +27,7 @@ Trakt MCP uses the Trakt API but is not affiliated with, endorsed by, or certifi
 
 ## 🛠️ Tools
 
-79 tools. Every id argument accepts a Trakt slug (`breaking-bad`), a numeric Trakt id or an IMDb id (`tt0903747`, `nm0186505` for people). List tools take `limit` (default 10, max 100) and an optional `page`; `what_to_watch` takes `limit` per section and no `page`. Write tools change your real Trakt account and say so in their description.
+77 tools. Every id argument accepts a Trakt slug (`breaking-bad`), a numeric Trakt id or an IMDb id (`tt0903747`, `nm0186505` for people). List tools take `limit` (default 10, max 100) and an optional `page`; `what_to_watch` takes `limit` per section and no `page`. Write tools change your real Trakt account and say so in their description.
 
 ### Movies and shows: charts (5)
 
@@ -76,7 +76,6 @@ Tools that cover several kinds of item take `type`: `movie`, `show`, `season` or
 
 | Tool                           | What it does                                                                                                                              |
 | ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| `get_user_stats`               | Your own totals: hours watched, plays, ratings, network counts (Trakt VIP).                                                               |
 | `list_user_watched`            | Your watched movies or shows, with last watched date and play count.                                                                      |
 | `list_history`                 | Your watch history, filtered by type, item and date range.                                                                                |
 | `add_to_history`               | Marks movies, shows, seasons or episodes as watched (`watched_at`).                                                                       |
@@ -157,7 +156,6 @@ Write tools take up to 50 items per call, each `{type, id}` with `type` one of `
 
 | Tool                       | What it does                                                        |
 | -------------------------- | ------------------------------------------------------------------- |
-| `reset_show_progress`      | Restarts a show's watch progress to rewatch it (VIP only).          |
 | `undo_reset_show_progress` | Undoes the last reset (VIP only).                                   |
 | `list_up_next`             | The TV shows you are watching, each with its next episode to watch. |
 | `list_hidden_progress`     | TV shows and seasons hidden from your progress.                     |

@@ -24,9 +24,9 @@ const (
 	msgRetryLater = "retry later"
 )
 
-// blockingStats is Trakt's /users/me/stats, held until its request is
+// blockingHistory is Trakt's /sync/history, held until its request is
 // canceled or the test ends.
-type blockingStats struct {
+type blockingHistory struct {
 	started, release chan struct{}
 	// markStarted closes started once, whatever the number of requests.
 	markStarted func()
@@ -34,10 +34,10 @@ type blockingStats struct {
 	canceled chan bool
 }
 
-func newBlockingStats(t *testing.T) *blockingStats {
+func newBlockingHistory(t *testing.T) *blockingHistory {
 	t.Helper()
 
-	b := &blockingStats{started: make(chan struct{}), release: make(chan struct{}), canceled: make(chan bool, 1)}
+	b := &blockingHistory{started: make(chan struct{}), release: make(chan struct{}), canceled: make(chan bool, 1)}
 	b.markStarted = sync.OnceFunc(func() { close(b.started) })
 
 	t.Cleanup(func() { close(b.release) })
@@ -45,7 +45,7 @@ func newBlockingStats(t *testing.T) *blockingStats {
 	return b
 }
 
-func (b *blockingStats) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+func (b *blockingHistory) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	b.markStarted()
 
 	canceled := false
@@ -55,7 +55,7 @@ func (b *blockingStats) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		canceled = true
 	case <-b.release:
 		w.Header().Set("Content-Type", "application/json")
-		_, _ = io.WriteString(w, userStatsBody)
+		_, _ = io.WriteString(w, emptyHistoryBody)
 	}
 
 	select {
@@ -115,15 +115,15 @@ func TestShutdownCancelsInFlightToolCall(t *testing.T) {
 	a := newTestApp(t, servedAuthConfig(t, slog.New(slog.DiscardHandler)))
 	token := connectClient(t, a)
 
-	stats := newBlockingStats(t)
-	a.outer.Handle("GET "+fakeTraktPrefix+"/users/me/stats", stats)
+	history := newBlockingHistory(t)
+	a.outer.Handle("GET "+fakeTraktPrefix+"/sync/history", history)
 
 	s := startShutdownServer(t, testStopTimeout, testStopReserve, *a.app.Load(), a.endStreams)
 
-	go func() { _ = callToolAt(t, "http://"+s.addr+"/mcp", token, toolUserStats) }()
+	go func() { _ = callToolAt(t, "http://"+s.addr+"/mcp", token, toolHistory) }()
 
 	select {
-	case <-stats.started:
+	case <-history.started:
 	case <-time.After(serveWait):
 		t.Fatal("the tool call never reached Trakt")
 	}
@@ -150,7 +150,7 @@ func TestShutdownCancelsInFlightToolCall(t *testing.T) {
 	}
 
 	select {
-	case canceled := <-stats.canceled:
+	case canceled := <-history.canceled:
 		if !canceled {
 			t.Error("the Trakt request was answered, want it canceled")
 		}
@@ -169,8 +169,8 @@ func TestShutdownRefusesNewTokenRefresh(t *testing.T) {
 	token := connectClient(t, a)
 	ctx := context.Background()
 
-	stats := &statsAPI{}
-	a.outer.Handle("GET "+fakeTraktPrefix+"/users/me/stats", stats)
+	history := &historyAPI{}
+	a.outer.Handle("GET "+fakeTraktPrefix+"/sync/history", history)
 
 	user, err := a.st.UserBySlugOrTraktID(ctx, trakttest.DefaultTraktID)
 	if err != nil {
@@ -209,20 +209,20 @@ func TestShutdownRefusesNewTokenRefresh(t *testing.T) {
 
 	t.Cleanup(func() { _ = cs.Close() })
 
-	res, err := cs.CallTool(t.Context(), &mcp.CallToolParams{Name: toolUserStats, Arguments: map[string]any{}})
+	res, err := cs.CallTool(t.Context(), &mcp.CallToolParams{Name: toolHistory, Arguments: map[string]any{}})
 	if err != nil {
-		t.Fatalf("%s: %v", toolUserStats, err)
+		t.Fatalf("%s: %v", toolHistory, err)
 	}
 
 	if text := toolText(res); !res.IsError || !strings.Contains(text, msgRetryLater) {
-		t.Errorf("%s = %q (error %t), want a %q tool error", toolUserStats, text, res.IsError, msgRetryLater)
+		t.Errorf("%s = %q (error %t), want a %q tool error", toolHistory, text, res.IsError, msgRetryLater)
 	}
 
 	if n := tokenRequests.Load(); n != 0 {
 		t.Errorf("token requests = %d, want 0", n)
 	}
 
-	if got := stats.authorizations(); len(got) != 0 {
+	if got := history.authorizations(); len(got) != 0 {
 		t.Errorf("Trakt API calls = %v, want none", got)
 	}
 }

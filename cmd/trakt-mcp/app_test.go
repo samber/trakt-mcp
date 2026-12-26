@@ -51,11 +51,11 @@ const (
 	fieldRefreshToken = "refresh_token"
 	// tokenForm is the media type of token requests.
 	tokenForm = "application/x-www-form-urlencoded"
-	// toolUserStats is a read tool whose one Trakt call needs the user's grant.
-	toolUserStats = "get_user_stats"
-	// userStatsBody is a non-zero /users/me/stats answer, so the tool needs no
-	// second call to tell a VIP account from a free one.
-	userStatsBody = `{"movies":{"plays":3,"watched":2,"minutes":240},"ratings":{"total":1,"distribution":{"8":1}}}`
+	// toolHistory is a read tool whose one Trakt call needs the user's grant.
+	toolHistory = "list_history"
+	// emptyHistoryBody is an empty /sync/history answer: one Trakt call, no
+	// entry to map.
+	emptyHistoryBody = `[]`
 )
 
 // testApp is the server as serve wires it, with Trakt faked.
@@ -357,32 +357,32 @@ func callToolAt(t *testing.T, endpoint, token, name string) error {
 	return nil
 }
 
-// statsAPI is Trakt's /users/me/stats on the fake's prefix; it records the
+// historyAPI is Trakt's /sync/history on the fake's prefix; it records the
 // Authorization and User-Agent headers of every call.
-type statsAPI struct {
+type historyAPI struct {
 	mu     sync.Mutex
 	auths  []string
 	agents []string
 }
 
-func (s *statsAPI) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+func (s *historyAPI) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	s.mu.Lock()
 	s.auths = append(s.auths, r.Header.Get("Authorization"))
 	s.agents = append(s.agents, r.Header.Get("User-Agent"))
 	s.mu.Unlock()
 
 	w.Header().Set("Content-Type", "application/json")
-	_, _ = io.WriteString(w, userStatsBody)
+	_, _ = io.WriteString(w, emptyHistoryBody)
 }
 
-func (s *statsAPI) authorizations() []string {
+func (s *historyAPI) authorizations() []string {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 
 	return slices.Clone(s.auths)
 }
 
-func (s *statsAPI) userAgents() []string {
+func (s *historyAPI) userAgents() []string {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 
@@ -396,15 +396,15 @@ func TestApp_UserAgentOnTraktCalls(t *testing.T) {
 
 	a := newTestApp(t, servedAuthConfig(t, slog.New(slog.DiscardHandler)))
 
-	stats := &statsAPI{}
-	a.outer.Handle("GET "+fakeTraktPrefix+"/users/me/stats", stats)
+	history := &historyAPI{}
+	a.outer.Handle("GET "+fakeTraktPrefix+"/sync/history", history)
 
-	if err := callTool(t, a, connectClient(t, a), toolUserStats); err != nil {
+	if err := callTool(t, a, connectClient(t, a), toolHistory); err != nil {
 		t.Fatal(err)
 	}
 
 	want := "trakt-mcp/" + appVersion()
-	if got := stats.userAgents(); !slices.Equal(got, []string{want}) {
+	if got := history.userAgents(); !slices.Equal(got, []string{want}) {
 		t.Errorf("Trakt API calls carried User-Agent %q, want [%q]", got, want)
 	}
 }
@@ -417,10 +417,10 @@ func TestApp_UserIDReachesTools(t *testing.T) {
 	logs := conformance.NewLogRecorder()
 	a := newTestApp(t, servedAuthConfig(t, logs.Logger()))
 
-	stats := &statsAPI{}
-	a.outer.Handle("GET "+fakeTraktPrefix+"/users/me/stats", stats)
+	history := &historyAPI{}
+	a.outer.Handle("GET "+fakeTraktPrefix+"/sync/history", history)
 
-	if err := callTool(t, a, connectClient(t, a), toolUserStats); err != nil {
+	if err := callTool(t, a, connectClient(t, a), toolHistory); err != nil {
 		t.Fatal(err)
 	}
 
@@ -429,7 +429,7 @@ func TestApp_UserIDReachesTools(t *testing.T) {
 		t.Fatalf("signed-in user not stored: %v", err)
 	}
 
-	if got := stats.authorizations(); !slices.Equal(got, []string{"Bearer " + trakttest.AccessToken}) {
+	if got := history.authorizations(); !slices.Equal(got, []string{"Bearer " + trakttest.AccessToken}) {
 		t.Errorf("Trakt API calls carried %v, want the user's Trakt access token once", got)
 	}
 

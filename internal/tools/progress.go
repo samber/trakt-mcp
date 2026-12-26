@@ -1,28 +1,27 @@
 package tools
 
 import (
-	"bytes"
 	"context"
 	"encoding/json"
-	"io"
 	"net/http"
-	"time"
 
 	"github.com/samber/trakt-mcp/internal/trakt"
 	"github.com/samber/trakt-mcp/internal/trakt/api"
 )
 
 const (
-	// fieldResetAt names the reset_at argument in tool errors.
-	fieldResetAt = "reset_at"
+	// reset_show_progress disabled, restore with the tool:
+	// // fieldResetAt names the reset_at argument in tool errors.
+	// fieldResetAt = "reset_at"
+	// // maxResetFutureSkew is how far ahead of this server's clock a reset_at may
+	// // be: Trakt refuses a reset that starts later than now, so only a few
+	// // minutes of clock drift between caller and server are tolerated.
+	// maxResetFutureSkew = 5 * time.Minute
+	// End of the disabled constants.
+
 	// lastActivityCollected is the collection-progress alternative to
 	// watched: next and last episode follow the last collected episode.
 	lastActivityCollected = "collected"
-
-	// maxResetFutureSkew is how far ahead of this server's clock a reset_at may
-	// be: Trakt refuses a reset that starts later than now, so only a few
-	// minutes of clock drift between caller and server are tolerated.
-	maxResetFutureSkew = 5 * time.Minute
 
 	// resetVIPNote tells the assistant what a reset is and that it is paid.
 	resetVIPNote = "Applies to TV shows only. The user's watch history is kept: a reset starts a rewatch, " +
@@ -75,19 +74,20 @@ type CollectionEpisodeProgress struct {
 	CollectedAt string `json:"collected_at,omitempty"`
 }
 
-// ResetProgressArgs are the arguments of reset_show_progress.
-type ResetProgressArgs struct {
-	ShowID  string `json:"id" jsonschema:"Trakt slug (breaking-bad), numeric Trakt id (1388) or IMDb id (tt0903747)"`
-	ResetAt string `json:"reset_at,omitempty" jsonschema:"RFC 3339 timestamp (2024-01-31T20:00:00Z) the rewatch starts from, not in the future; omit for now"`
-}
-
-// ResetProgressResult confirms a reset.
-type ResetProgressResult struct {
-	Reset   bool   `json:"reset"`
-	ResetAt string `json:"reset_at,omitempty" jsonschema:"when Trakt says the rewatch starts"`
-}
-
-func (ResetProgressResult) resultCount() int { return 1 }
+// reset_show_progress disabled: ResetProgressArgs, ResetProgressResult.
+// // ResetProgressArgs are the arguments of reset_show_progress.
+// type ResetProgressArgs struct {
+// 	ShowID  string `json:"id" jsonschema:"Trakt slug (breaking-bad), numeric Trakt id (1388) or IMDb id (tt0903747)"`
+// 	ResetAt string `json:"reset_at,omitempty" jsonschema:"RFC 3339 timestamp (2024-01-31T20:00:00Z) the rewatch starts from, not in the future; omit for now"`
+// }
+//
+// // ResetProgressResult confirms a reset.
+// type ResetProgressResult struct {
+// 	Reset   bool   `json:"reset"`
+// 	ResetAt string `json:"reset_at,omitempty" jsonschema:"when Trakt says the rewatch starts"`
+// }
+//
+// func (ResetProgressResult) resultCount() int { return 1 }
 
 // UndoResetResult confirms an undone reset.
 type UndoResetResult struct {
@@ -96,13 +96,14 @@ type UndoResetResult struct {
 
 func (UndoResetResult) resultCount() int { return 1 }
 
-type resetProgressBody struct {
-	ResetAt string `json:"reset_at"`
-}
-
-type traktResetResult struct {
-	ResetAt *string `json:"reset_at"`
-}
+// reset_show_progress disabled: resetProgressBody, traktResetResult.
+// type resetProgressBody struct {
+// 	ResetAt string `json:"reset_at"`
+// }
+//
+// type traktResetResult struct {
+// 	ResetAt *string `json:"reset_at"`
+// }
 
 type traktCollectionProgress struct {
 	Aired           int                     `json:"aired"`
@@ -128,18 +129,25 @@ type traktCollectionSeason struct {
 	} `json:"episodes"`
 }
 
-// registerProgressTools registers the show collection progress and reset tools.
+// registerProgressTools registers the show collection progress and undo tools.
+//
+// reset_show_progress is disabled: Trakt answers 403 unless the account is
+// Trakt VIP, and the maintainer's account is not VIP yet. Restore it by
+// uncommenting every block marked "reset_show_progress disabled" here and in
+// progress_test.go, re-adding the bytes, io and time imports, its rows in README.md and
+// site/src/data/site.ts, and moving TestRegistryHas77Tools one up.
 func registerProgressTools(s *Server) {
 	Register(s, Spec{
 		Name: "get_show_collection_progress", Title: "Get TV show collection progress", Access: Read,
 		Description: "Get how much of one TV show the user has collected: episodes aired and collected, percentage, " +
 			"next episode to collect, and per-season counts (every episode with verbose).",
 	}, fetchShowCollectionProgress)
-	Register(s, Spec{
-		Name: "reset_show_progress", Title: "Reset TV show progress", Access: Write,
-		Description: "Restart a TV show's watch progress from now or from reset_at, to rewatch it. " + resetVIPNote +
-			" Reverse it with undo_reset_show_progress.",
-	}, resetShowProgress)
+	// reset_show_progress disabled (Trakt VIP only), see the note below.
+	// Register(s, Spec{
+	// Name: "reset_show_progress", Title: "Reset TV show progress", Access: Write,
+	// Description: "Restart a TV show's watch progress from now or from reset_at, to rewatch it. " + resetVIPNote +
+	// " Reverse it with undo_reset_show_progress.",
+	// }, resetShowProgress)
 	Register(s, Spec{
 		Name: "undo_reset_show_progress", Title: "Undo TV show progress reset", Access: Write,
 		Description: "Undo the last reset of a TV show's watch progress, so earlier plays count again. " + resetVIPNote,
@@ -223,49 +231,50 @@ func (s traktCollectionSeason) trim(verbose bool) CollectionSeasonProgress {
 	return out
 }
 
-func resetShowProgress(ctx context.Context, c *trakt.UserClient, in ResetProgressArgs) (ResetProgressResult, error) {
-	id, err := showPath(in.ShowID)
-	if err != nil {
-		return ResetProgressResult{}, err
-	}
-
-	var r reply
-
-	if in.ResetAt == "" {
-		// No body: Trakt then starts the rewatch now.
-		r, err = readReply(func() (*http.Response, error) {
-			return c.API().PostShowsProgressResetWithBody(ctx, id, jsonContentType, http.NoBody)
-		})
-	} else {
-		var at string
-
-		at, err = parseTimestampWithin(fieldResetAt, in.ResetAt, maxResetFutureSkew)
-		if err != nil {
-			return ResetProgressResult{}, err
-		}
-
-		r, err = sendJSON(resetProgressBody{ResetAt: at}, func(b io.Reader) (*http.Response, error) {
-			return c.API().PostShowsProgressResetWithBody(ctx, id, jsonContentType, b)
-		})
-	}
-
-	if err != nil {
-		return ResetProgressResult{}, err
-	}
-
-	// Trakt documents a 201 with the effective reset_at; an empty answer
-	// still means the reset happened.
-	if len(bytes.TrimSpace(r.body)) == 0 {
-		return ResetProgressResult{Reset: true}, nil
-	}
-
-	raw, err := decodeAs[traktResetResult](r.body)
-	if err != nil {
-		return ResetProgressResult{}, err
-	}
-
-	return ResetProgressResult{Reset: true, ResetAt: deref(raw.ResetAt)}, nil
-}
+// reset_show_progress disabled: resetShowProgress.
+// func resetShowProgress(ctx context.Context, c *trakt.UserClient, in ResetProgressArgs) (ResetProgressResult, error) {
+// 	id, err := showPath(in.ShowID)
+// 	if err != nil {
+// 		return ResetProgressResult{}, err
+// 	}
+//
+// 	var r reply
+//
+// 	if in.ResetAt == "" {
+// 		// No body: Trakt then starts the rewatch now.
+// 		r, err = readReply(func() (*http.Response, error) {
+// 			return c.API().PostShowsProgressResetWithBody(ctx, id, jsonContentType, http.NoBody)
+// 		})
+// 	} else {
+// 		var at string
+//
+// 		at, err = parseTimestampWithin(fieldResetAt, in.ResetAt, maxResetFutureSkew)
+// 		if err != nil {
+// 			return ResetProgressResult{}, err
+// 		}
+//
+// 		r, err = sendJSON(resetProgressBody{ResetAt: at}, func(b io.Reader) (*http.Response, error) {
+// 			return c.API().PostShowsProgressResetWithBody(ctx, id, jsonContentType, b)
+// 		})
+// 	}
+//
+// 	if err != nil {
+// 		return ResetProgressResult{}, err
+// 	}
+//
+// 	// Trakt documents a 201 with the effective reset_at; an empty answer
+// 	// still means the reset happened.
+// 	if len(bytes.TrimSpace(r.body)) == 0 {
+// 		return ResetProgressResult{Reset: true}, nil
+// 	}
+//
+// 	raw, err := decodeAs[traktResetResult](r.body)
+// 	if err != nil {
+// 		return ResetProgressResult{}, err
+// 	}
+//
+// 	return ResetProgressResult{Reset: true, ResetAt: deref(raw.ResetAt)}, nil
+// }
 
 func undoResetShowProgress(ctx context.Context, c *trakt.UserClient, in ShowRef) (UndoResetResult, error) {
 	id, err := showPath(in.ShowID)

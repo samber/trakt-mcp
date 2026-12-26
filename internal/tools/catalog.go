@@ -30,7 +30,7 @@ var catalog = []func(*Server){
 	registerFavoriteTools,
 	registerUpNextTools,
 	registerSummaryTools,
-	registerUserStatsTools,
+	// registerUserStatsTools, // get_user_stats needs Trakt VIP: disabled, see user_stats.go
 	registerSentimentTools,
 	registerItemInfoTools,
 	registerItemExtraTools,

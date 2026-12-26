@@ -60,7 +60,7 @@ go generate ./internal/trakt/api && git diff --exit-code internal/trakt   # gene
 
 - Run `make generate` after editing `internal/trakt/endpoints.txt` or the overlay; commit `openapi.filtered.json` and `api/api.gen.go` together. `make spec-fetch` refreshes the cached upstream spec in `$TMPDIR`.
 - Run `make plugin-openai` whenever anything in `plugin/openai/` or `plugin/assets/` changes, or a tool name, title or description changes. Bump `version` in `plugin/openai/.agent-plugin/plugin.json` first: OpenAI rejects a changed package with an old version.
-- Change the tool count in one test only (`TestRegistryHas79Tools`, renamed with the count); keep README, plugin and site lists in sync.
+- Change the tool count in one test only (`TestRegistryHas77Tools`, renamed with the count); keep README, plugin and site lists in sync.
 
 Other `make` targets: `build` (compiles every package, then writes `dist/trakt-mcp` stamped with `git describe`; `VERSION=` overrides), `coverage` (writes `cover.out`, `cover.html`), `watch-test`, `tools` (golangci-lint v2 among them), `lint-fix`, `audit`, `outdated`, `weight`. `generate`, `spec-fetch` and `plugin-openai` are described above.
 
