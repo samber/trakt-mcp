@@ -1,5 +1,13 @@
 package tools
 
+// get_user_stats is disabled: Trakt answers /users/me/stats with zeros unless
+// the account is Trakt VIP, and the maintainer's account is not VIP yet.
+// Restore it by uncommenting this file, user_stats_test.go and the
+// registerUserStatsTools line of catalog.go, naming get_user_stats again in
+// server.go, item_info.go, README.md and site/src/data/site.ts, and moving
+// the tool count test (TestRegistryHas76Tools) one up.
+
+/*
 import (
 	"context"
 	"net/http"
@@ -167,3 +175,4 @@ func parseVIP(body []byte) (bool, error) {
 
 	return settings.User.VIP, err
 }
+*/
