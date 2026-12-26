@@ -1,20 +1,69 @@
 package tools
 
 import (
-	"fmt"
 	"net/http"
 	"strings"
 	"testing"
 )
 
-const (
-	toolGetWatchNow     = "get_watchnow"
-	toolWatchNowSources = "list_watchnow_sources"
+// testCountry is the country the where-to-watch and movie release tests ask
+// for.
+const testCountry = "fr"
 
-	testCountry      = "fr"
-	routeWatchNowSrc = "GET /watchnow/sources"
-)
+// upstreamFailure is a Trakt answer and the tool error it must become.
+type upstreamFailure struct {
+	name   string
+	status int
+	body   string
+	want   string
+}
 
+// upstreamFailures lists the failures every read endpoint must map the same
+// way; malformed is a 200 body the tool's decoder cannot read. No Trakt text
+// may reach the tool error or the logs.
+func upstreamFailures(malformed string) []upstreamFailure {
+	body := `{"error_description":"` + injectionMarker + `"}`
+
+	return []upstreamFailure{
+		{"not found", http.StatusNotFound, body, msgNotFound},
+		{"unauthorized", http.StatusUnauthorized, body, msgUpstreamAuth},
+		{"rate limited", http.StatusTooManyRequests, body, msgRateLimitedNoDelay},
+		{"server error", http.StatusInternalServerError, body, "Trakt returned an error (status 500)"},
+		{"bad gateway", http.StatusBadGateway, ``, "Trakt returned an error (status 502)"},
+		{"malformed body", http.StatusOK, malformed, msgInternal},
+	}
+}
+
+func runUpstreamFailures(t *testing.T, tool string, args map[string]any, route, malformed string) {
+	t.Helper()
+
+	for _, f := range upstreamFailures(malformed) {
+		t.Run(tool+"/"+f.name, func(t *testing.T) {
+			t.Parallel()
+
+			h := newHarness(t, withOnlyTools(tool))
+			h.trakt.respond(route, f.status, f.body, nil)
+			h.fail(tool, args, f.want)
+
+			if strings.Contains(h.logs.String(), injectionMarker) {
+				t.Error("Trakt's message reached the logs")
+			}
+		})
+	}
+}
+
+// The where-to-watch tools are disabled (see watchnow.go): their tests are
+// commented out below, with these imports and constants:
+//
+//	import "fmt"
+//
+//	const (
+//		toolGetWatchNow     = "get_watchnow"
+//		toolWatchNowSources = "list_watchnow_sources"
+//		routeWatchNowSrc    = "GET /watchnow/sources"
+//	)
+
+/*
 func init() { catalogCaseSets = append(catalogCaseSets, watchNowCases) }
 
 func withCountry(args map[string]any, country string) map[string]any {
@@ -96,48 +145,6 @@ func TestWatchNowOtherCountryIsEmpty(t *testing.T) {
 		if got, ok := out[group].([]any); !ok || len(got) != 0 {
 			t.Errorf("%s = %v, want an empty list", group, out[group])
 		}
-	}
-}
-
-// upstreamFailure is a Trakt answer and the tool error it must become.
-type upstreamFailure struct {
-	name   string
-	status int
-	body   string
-	want   string
-}
-
-// upstreamFailures lists the failures every read endpoint must map the same
-// way; malformed is a 200 body the tool's decoder cannot read. No Trakt text
-// may reach the tool error or the logs.
-func upstreamFailures(malformed string) []upstreamFailure {
-	body := `{"error_description":"` + injectionMarker + `"}`
-
-	return []upstreamFailure{
-		{"not found", http.StatusNotFound, body, msgNotFound},
-		{"unauthorized", http.StatusUnauthorized, body, msgUpstreamAuth},
-		{"rate limited", http.StatusTooManyRequests, body, msgRateLimitedNoDelay},
-		{"server error", http.StatusInternalServerError, body, "Trakt returned an error (status 500)"},
-		{"bad gateway", http.StatusBadGateway, ``, "Trakt returned an error (status 502)"},
-		{"malformed body", http.StatusOK, malformed, msgInternal},
-	}
-}
-
-func runUpstreamFailures(t *testing.T, tool string, args map[string]any, route, malformed string) {
-	t.Helper()
-
-	for _, f := range upstreamFailures(malformed) {
-		t.Run(tool+"/"+f.name, func(t *testing.T) {
-			t.Parallel()
-
-			h := newHarness(t, withOnlyTools(tool))
-			h.trakt.respond(route, f.status, f.body, nil)
-			h.fail(tool, args, f.want)
-
-			if strings.Contains(h.logs.String(), injectionMarker) {
-				t.Error("Trakt's message reached the logs")
-			}
-		})
 	}
 }
 
@@ -263,3 +270,4 @@ func TestWatchNowSourcesAreCapped(t *testing.T) {
 		t.Errorf("items = %d, want the cap %d", len(out.Items), maxWatchSources)
 	}
 }
+*/
