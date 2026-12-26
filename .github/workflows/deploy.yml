@@ -37,7 +37,7 @@ jobs:
         env:
           CLEVER_TOKEN: ${{ secrets.CLEVER_TOKEN }}
           CLEVER_SECRET: ${{ secrets.CLEVER_SECRET }}
-          APP_ID: app_3f711ee5-1937-45ae-8f7c-cb4c3976a0ba
+          APP_ID: ${{ vars.CLEVER_APP_ID }}
         run: |
-          npx --yes clever-tools@5.8.0 link "$APP_ID"
-          npx --yes clever-tools@5.8.0 deploy --same-commit-policy rebuild
+          npx --yes clever-tools@latest link "$APP_ID"
+          npx --yes clever-tools@latest deploy --same-commit-policy rebuild
