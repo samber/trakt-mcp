@@ -2,15 +2,17 @@ package tools
 
 import (
 	"net/http"
-	"strconv"
 	"testing"
 )
 
-const (
-	// routeSuffixWatchNowFR is the where-to-watch path tail for the French
-	// market, after a movie, TV show or episode base route.
-	routeSuffixWatchNowFR = "/watchnow/fr"
+// get_watchnow is disabled (see watchnow.go): its cases are commented out
+// below. They need these, and "strconv" for TestGetWatchNowEpisodeArguments:
+//
+//	// routeSuffixWatchNowFR is the where-to-watch path tail for the French
+//	// market, after a movie, TV show or episode base route.
+//	const routeSuffixWatchNowFR = "/watchnow/fr"
 
+const (
 	// routeRecommendationsMovies and routeRecommendationsShows are the
 	// Trakt paths that hide a recommendation, without the id.
 	routeRecommendationsMovies = "/recommendations/movies/"
@@ -64,10 +66,11 @@ func movieShowCases() []movieShowCase {
 		}
 
 		cases = append(cases,
-			movieShowCase{
-				tool: toolGetWatchNow, typ: tc.typ, args: withCountry(tc.item(tc.id), testCountry), method: http.MethodGet,
-				path: tc.base + routeSuffixWatchNowFR, status: http.StatusOK, body: emptyObject,
-			},
+			// get_watchnow is disabled (see watchnow.go):
+			// movieShowCase{
+			// 	tool: toolGetWatchNow, typ: tc.typ, args: withCountry(tc.item(tc.id), testCountry), method: http.MethodGet,
+			// 	path: tc.base + routeSuffixWatchNowFR, status: http.StatusOK, body: emptyObject,
+			// },
 			movieShowCase{
 				tool: toolHideRecommendation, typ: tc.typ, args: tc.item(tc.id), method: http.MethodDelete,
 				path: tc.recs + tc.id, status: http.StatusNoContent,
@@ -79,10 +82,12 @@ func movieShowCases() []movieShowCase {
 		)
 	}
 
-	return append(cases, movieShowCase{
-		tool: toolGetWatchNow, typ: typeEpisode, args: withCountry(episodeItem(testShowSlug, 1, 2), testCountry), method: http.MethodGet,
-		path: episodeBaseFor(2) + routeSuffixWatchNowFR, status: http.StatusOK, body: emptyObject,
-	})
+	// get_watchnow is disabled (see watchnow.go): its episode case was
+	// movieShowCase{
+	// 	tool: toolGetWatchNow, typ: typeEpisode, args: withCountry(episodeItem(testShowSlug, 1, 2), testCountry), method: http.MethodGet,
+	// 	path: episodeBaseFor(2) + routeSuffixWatchNowFR, status: http.StatusOK, body: emptyObject,
+	// }
+	return cases
 }
 
 // answer is the body the case's Trakt route sends.
@@ -159,17 +164,16 @@ func TestMovieShowToolsRefuseOtherTypes(t *testing.T) {
 		toolListRelated:          movieItem(testMovieSlug),
 		toolHideRecommendation:   movieItem(testMovieSlug),
 		toolUnhideRecommendation: movieItem(testMovieSlug),
-		toolGetWatchNow:          withCountry(movieItem(testMovieSlug), testCountry),
+		// get_watchnow is disabled (see watchnow.go):
+		// toolGetWatchNow: withCountry(movieItem(testMovieSlug), testCountry),
 	}
 
 	var cases []argCase
 
 	for tool, base := range bases {
 		types := []string{typeSeason, typeEpisode, "", typeUpperCase, typeUpperCaseShow, itemPerson}
-		if tool == toolGetWatchNow {
-			// An episode is a type get_watchnow accepts.
-			types = []string{typeSeason, "", typeUpperCase, typeUpperCaseShow, itemPerson}
-		}
+		// get_watchnow is disabled (see watchnow.go): it accepted an episode,
+		// so its types were []string{typeSeason, "", typeUpperCase, typeUpperCaseShow, itemPerson}.
 
 		for _, typ := range types {
 			cases = append(cases, argCase{
@@ -180,17 +184,12 @@ func TestMovieShowToolsRefuseOtherTypes(t *testing.T) {
 
 	// A season or an episode reference never makes sense for a movie or a TV
 	// show: refused, not ignored. The movie-or-TV-show tools do not even
-	// declare season and episode, so the input schema refuses them; get_watchnow
-	// declares them for episodes, so its handler refuses them.
-	for _, tool := range []string{toolListStudios, toolGetSentiments, toolListRelated, toolHideRecommendation, toolUnhideRecommendation, toolGetWatchNow} {
+	// declare season and episode, so the input schema refuses them. (The
+	// disabled get_watchnow declared them for episodes, so its handler refused
+	// them with invalid and a base of withCountry(base, testCountry).)
+	for _, tool := range []string{toolListStudios, toolGetSentiments, toolListRelated, toolHideRecommendation, toolUnhideRecommendation} {
 		base := map[string]any{}
-		refused := invalid
-
-		if tool == toolGetWatchNow {
-			base = withCountry(base, testCountry)
-		} else {
-			refused = undeclared
-		}
+		refused := undeclared
 
 		cases = append(cases,
 			argCase{name: tool + " movie with season", tool: tool, args: merge(merge(base, movieItem(testMovieSlug)), map[string]any{fieldSeason: 1}), wantErr: refused(fieldSeason)},
@@ -204,6 +203,9 @@ func TestMovieShowToolsRefuseOtherTypes(t *testing.T) {
 	runArgCases(t, cases)
 }
 
+// get_watchnow is disabled (see watchnow.go): its argument test is commented out.
+
+/*
 // TestGetWatchNowEpisodeArguments requires an episode to name its season and
 // its episode, in range.
 func TestGetWatchNowEpisodeArguments(t *testing.T) {
@@ -229,6 +231,7 @@ func TestGetWatchNowEpisodeArguments(t *testing.T) {
 
 	runArgCases(t, cases)
 }
+*/
 
 // TestLegacyMovieShowToolsRemoved requires the per-type tools to be gone.
 func TestLegacyMovieShowToolsRemoved(t *testing.T) {

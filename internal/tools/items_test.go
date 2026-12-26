@@ -623,23 +623,23 @@ func TestAccountToolDescriptionsWarnWriteChangesAccount(t *testing.T) {
 	}
 }
 
-// TestRegistryHas76Tools counts every registered tool: the 41 account tools
+// TestRegistryHas74Tools counts every registered tool: the 41 account tools
 // (history, watchlist, watchlist edit, collection, rating, check-in,
 // recommendation, smart-list, custom list writes, favorites, note writes, show
 // progress, up next and hidden progress) and 35 others: the 3 rankings
 // (list_trending, list_popular, list_anticipated), the box office, the 2 person tools, the 2
 // comment tools, the 2 show season and episode tools, the calendar tool, the
-// 4 where-to-watch and search tools, the 1 movie extra, the 3 show extras,
+// 2 search tools (the 2 where-to-watch tools are disabled), the 1 movie extra, the 3 show extras,
 // the 3 custom list read tools and the list ranking tool, the 2 note read
 // tools, get_sentiments and the 9 tools taking an item of a few or any types (get_summary,
 // get_ratings, get_stats, list_comments, list_people, list_videos,
 // list_item_lists, list_studios, list_related).
-func TestRegistryHas76Tools(t *testing.T) {
+func TestRegistryHas74Tools(t *testing.T) {
 	t.Parallel()
 
 	const accountTools = 5 + 3 + 3 + 3 + 2 + 3 + 2 + 5 + 2 + 3 + 1 + 5 + 4
 
-	const otherTools = 3 + 1 + 2 + 2 + 2 + 1 + 4 + 1 + 3 + 3 + 1 + 2 + 1 + 9
+	const otherTools = 3 + 1 + 2 + 2 + 2 + 1 + 2 + 1 + 3 + 3 + 1 + 2 + 1 + 9
 
 	const want = accountTools + otherTools
 

@@ -138,7 +138,7 @@ type traktCollectionSeason struct {
 // 403 unless the account is Trakt VIP, and the maintainer's account is not VIP
 // yet. Restore them by uncommenting every block marked "reset_show_progress
 // disabled" or "undo_reset_show_progress disabled" here and in progress_test.go, re-adding the bytes, io and time imports, their rows in README.md and
-// site/src/data/site.ts, and moving TestRegistryHas76Tools two up.
+// site/src/data/site.ts, and moving TestRegistryHas74Tools two up.
 func registerProgressTools(s *Server) {
 	Register(s, Spec{
 		Name: "get_show_collection_progress", Title: "Get TV show collection progress", Access: Read,
