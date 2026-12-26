@@ -27,7 +27,7 @@ Trakt MCP uses the Trakt API but is not affiliated with, endorsed by, or certifi
 
 ## 🛠️ Tools
 
-77 tools. Every id argument accepts a Trakt slug (`breaking-bad`), a numeric Trakt id or an IMDb id (`tt0903747`, `nm0186505` for people). List tools take `limit` (default 10, max 100) and an optional `page`; `what_to_watch` takes `limit` per section and no `page`. Write tools change your real Trakt account and say so in their description.
+76 tools. Every id argument accepts a Trakt slug (`breaking-bad`), a numeric Trakt id or an IMDb id (`tt0903747`, `nm0186505` for people). List tools take `limit` (default 10, max 100) and an optional `page`; `what_to_watch` takes `limit` per section and no `page`. Write tools change your real Trakt account and say so in their description.
 
 ### Movies and shows: charts (5)
 
@@ -156,13 +156,12 @@ Write tools take up to 50 items per call, each `{type, id}` with `type` one of `
 
 | Tool                       | What it does                                                        |
 | -------------------------- | ------------------------------------------------------------------- |
-| `undo_reset_show_progress` | Undoes the last reset (VIP only).                                   |
 | `list_up_next`             | The TV shows you are watching, each with its next episode to watch. |
 | `list_hidden_progress`     | TV shows and seasons hidden from your progress.                     |
 | `hide_from_progress`       | Hides TV shows or seasons from your progress and up next.           |
 | `unhide_from_progress`     | Shows hidden TV shows or seasons in your progress again.            |
 
-Watchlist notes and show progress reset need Trakt VIP; other accounts get "Trakt VIP is required for this feature". Free accounts can keep only a few notes; past the cap Trakt answers with an account limit error.
+Watchlist notes need Trakt VIP; other accounts get "Trakt VIP is required for this feature". Free accounts can keep only a few notes; past the cap Trakt answers with an account limit error.
 
 ## 🚀 Getting started
 

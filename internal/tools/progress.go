@@ -23,9 +23,11 @@ const (
 	// watched: next and last episode follow the last collected episode.
 	lastActivityCollected = "collected"
 
-	// resetVIPNote tells the assistant what a reset is and that it is paid.
-	resetVIPNote = "Applies to TV shows only. The user's watch history is kept: a reset starts a rewatch, " +
-		"and progress calculations then ignore earlier plays. Trakt VIP only."
+	// undo_reset_show_progress disabled (Trakt VIP only):
+	// // resetVIPNote tells the assistant what a reset is and that it is paid.
+	// resetVIPNote = "Applies to TV shows only. The user's watch history is kept: a reset starts a rewatch, " +
+	// "and progress calculations then ignore earlier plays. Trakt VIP only."
+	// End of the disabled constant.
 )
 
 // collectionActivity is the values Trakt accepts for last_activity on
@@ -89,12 +91,13 @@ type CollectionEpisodeProgress struct {
 //
 // func (ResetProgressResult) resultCount() int { return 1 }
 
-// UndoResetResult confirms an undone reset.
-type UndoResetResult struct {
-	Undone bool `json:"undone"`
-}
-
-func (UndoResetResult) resultCount() int { return 1 }
+// undo_reset_show_progress disabled (Trakt VIP only): UndoResetResult.
+// // UndoResetResult confirms an undone reset.
+// type UndoResetResult struct {
+// Undone bool `json:"undone"`
+// }
+//
+// func (UndoResetResult) resultCount() int { return 1 }
 
 // reset_show_progress disabled: resetProgressBody, traktResetResult.
 // type resetProgressBody struct {
@@ -131,11 +134,11 @@ type traktCollectionSeason struct {
 
 // registerProgressTools registers the show collection progress and undo tools.
 //
-// reset_show_progress is disabled: Trakt answers 403 unless the account is
-// Trakt VIP, and the maintainer's account is not VIP yet. Restore it by
-// uncommenting every block marked "reset_show_progress disabled" here and in
-// progress_test.go, re-adding the bytes, io and time imports, its rows in README.md and
-// site/src/data/site.ts, and moving TestRegistryHas77Tools one up.
+// reset_show_progress and undo_reset_show_progress are disabled: Trakt answers
+// 403 unless the account is Trakt VIP, and the maintainer's account is not VIP
+// yet. Restore them by uncommenting every block marked "reset_show_progress
+// disabled" or "undo_reset_show_progress disabled" here and in progress_test.go, re-adding the bytes, io and time imports, their rows in README.md and
+// site/src/data/site.ts, and moving TestRegistryHas76Tools two up.
 func registerProgressTools(s *Server) {
 	Register(s, Spec{
 		Name: "get_show_collection_progress", Title: "Get TV show collection progress", Access: Read,
@@ -148,10 +151,11 @@ func registerProgressTools(s *Server) {
 	// Description: "Restart a TV show's watch progress from now or from reset_at, to rewatch it. " + resetVIPNote +
 	// " Reverse it with undo_reset_show_progress.",
 	// }, resetShowProgress)
-	Register(s, Spec{
-		Name: "undo_reset_show_progress", Title: "Undo TV show progress reset", Access: Write,
-		Description: "Undo the last reset of a TV show's watch progress, so earlier plays count again. " + resetVIPNote,
-	}, undoResetShowProgress)
+	// undo_reset_show_progress disabled (Trakt VIP only):
+	// Register(s, Spec{
+	// Name: "undo_reset_show_progress", Title: "Undo TV show progress reset", Access: Write,
+	// Description: "Undo the last reset of a TV show's watch progress, so earlier plays count again. " + resetVIPNote,
+	// }, undoResetShowProgress)
 }
 
 func fetchShowCollectionProgress(ctx context.Context, c *trakt.UserClient, in CollectionProgressArgs) (CollectionProgress, error) {
@@ -276,15 +280,16 @@ func (s traktCollectionSeason) trim(verbose bool) CollectionSeasonProgress {
 // 	return ResetProgressResult{Reset: true, ResetAt: deref(raw.ResetAt)}, nil
 // }
 
-func undoResetShowProgress(ctx context.Context, c *trakt.UserClient, in ShowRef) (UndoResetResult, error) {
-	id, err := showPath(in.ShowID)
-	if err != nil {
-		return UndoResetResult{}, err
-	}
-
-	if _, err := readReply(func() (*http.Response, error) { return c.API().DeleteShowsProgressUndoReset(ctx, id) }); err != nil {
-		return UndoResetResult{}, err
-	}
-
-	return UndoResetResult{Undone: true}, nil
-}
+// undo_reset_show_progress disabled (Trakt VIP only): undoResetShowProgress.
+// func undoResetShowProgress(ctx context.Context, c *trakt.UserClient, in ShowRef) (UndoResetResult, error) {
+// id, err := showPath(in.ShowID)
+// if err != nil {
+// return UndoResetResult{}, err
+// }
+//
+// if _, err := readReply(func() (*http.Response, error) { return c.API().DeleteShowsProgressUndoReset(ctx, id) }); err != nil {
+// return UndoResetResult{}, err
+// }
+//
+// return UndoResetResult{Undone: true}, nil
+// }

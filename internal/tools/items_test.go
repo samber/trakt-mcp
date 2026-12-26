@@ -623,7 +623,7 @@ func TestAccountToolDescriptionsWarnWriteChangesAccount(t *testing.T) {
 	}
 }
 
-// TestRegistryHas77Tools counts every registered tool: the 42 account tools
+// TestRegistryHas76Tools counts every registered tool: the 41 account tools
 // (history, watchlist, watchlist edit, collection, rating, check-in,
 // recommendation, smart-list, custom list writes, favorites, note writes, show
 // progress, up next and hidden progress) and 35 others: the 3 rankings
@@ -634,10 +634,10 @@ func TestAccountToolDescriptionsWarnWriteChangesAccount(t *testing.T) {
 // tools, get_sentiments and the 9 tools taking an item of a few or any types (get_summary,
 // get_ratings, get_stats, list_comments, list_people, list_videos,
 // list_item_lists, list_studios, list_related).
-func TestRegistryHas77Tools(t *testing.T) {
+func TestRegistryHas76Tools(t *testing.T) {
 	t.Parallel()
 
-	const accountTools = 5 + 3 + 3 + 3 + 2 + 3 + 2 + 5 + 2 + 3 + 2 + 5 + 4
+	const accountTools = 5 + 3 + 3 + 3 + 2 + 3 + 2 + 5 + 2 + 3 + 1 + 5 + 4
 
 	const otherTools = 3 + 1 + 2 + 2 + 2 + 1 + 4 + 1 + 3 + 3 + 1 + 2 + 1 + 9
 

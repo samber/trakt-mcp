@@ -10,7 +10,7 @@ import (
 const (
 	toolFetchShowCollectionProgress = "get_show_collection_progress"
 	// reset_show_progress disabled: toolResetShowProgress = "reset_show_progress".
-	toolUndoResetShowProgress = "undo_reset_show_progress"
+	// undo_reset_show_progress disabled: toolUndoResetShowProgress = "undo_reset_show_progress".
 
 	// reset_show_progress disabled: argResetAt = "reset_at"
 	// pathAired is the output path of a progress tool's aired count.
@@ -18,7 +18,7 @@ const (
 
 	routeCollectionProgress = "GET /shows/" + testShowSlug + "/progress/collection"
 	// reset_show_progress disabled: routeResetProgress = "POST /shows/" + testShowSlug + "/progress/watched/reset".
-	routeUndoResetProgress = "DELETE /shows/" + testShowSlug + "/progress/watched/reset"
+	// undo_reset_show_progress disabled: routeUndoResetProgress = "DELETE /shows/" + testShowSlug + "/progress/watched/reset".
 
 	// reset_show_progress disabled: testResetOffset = "2024-03-01T21:00:00+01:00" (a reset_at with a
 	// zone offset) and testFarFuture = "2999-01-01T00:00:00Z" (a reset_at Trakt refuses).
@@ -27,7 +27,7 @@ const (
 func init() {
 	accountAccess[toolFetchShowCollectionProgress] = Read
 	// reset_show_progress disabled: accountAccess[toolResetShowProgress] = Write
-	accountAccess[toolUndoResetShowProgress] = Write
+	// undo_reset_show_progress disabled: accountAccess[toolUndoResetShowProgress] = Write
 
 	accountCaseSets = append(accountCaseSets, progressCases)
 }
@@ -48,10 +48,11 @@ var progressCases = []accountCase{
 	// tool: toolResetShowProgress, args: showShow(testShowSlug), route: routeResetProgress, status: http.StatusCreated, fixture: "show_progress_reset", object: true,
 	// want: map[string]any{"reset": true, argResetAt: testWatchedAt},
 	// },
-	{
-		tool: toolUndoResetShowProgress, args: showShow(testShowSlug), route: routeUndoResetProgress, status: http.StatusNoContent, object: true,
-		want: map[string]any{"undone": true},
-	},
+	// undo_reset_show_progress disabled (Trakt VIP only):
+	// {
+	// tool: toolUndoResetShowProgress, args: showShow(testShowSlug), route: routeUndoResetProgress, status: http.StatusNoContent, object: true,
+	// want: map[string]any{"undone": true},
+	// },
 }
 
 func TestCollectionProgressFlags(t *testing.T) {
@@ -147,9 +148,10 @@ func TestResetProgressArguments(t *testing.T) {
 		// {name: "just outside tolerance", tool: toolResetShowProgress, args: reset(time.Now().Add(maxResetFutureSkew + time.Minute).UTC().Format(time.RFC3339)), wantErr: invalid(fieldResetAt)},
 		// {name: "bad show", tool: toolResetShowProgress, args: merge(showShow(traversalID), map[string]any{argResetAt: testWatchedAt}), wantErr: invalid(fieldID)},
 		// {name: "empty show", tool: toolResetShowProgress, args: showShow(""), wantErr: invalid(fieldID)},
-		{name: "undo bad show", tool: toolUndoResetShowProgress, args: showShow(traversalID), wantErr: invalid(fieldID)},
-		{name: "undo empty show", tool: toolUndoResetShowProgress, args: showShow(""), wantErr: invalid(fieldID)},
-		{name: "undo person id", tool: toolUndoResetShowProgress, args: showShow(personIMDb), wantErr: invalid(fieldID)},
+		// undo_reset_show_progress disabled (Trakt VIP only):
+		// {name: "undo bad show", tool: toolUndoResetShowProgress, args: showShow(traversalID), wantErr: invalid(fieldID)},
+		// {name: "undo empty show", tool: toolUndoResetShowProgress, args: showShow(""), wantErr: invalid(fieldID)},
+		// {name: "undo person id", tool: toolUndoResetShowProgress, args: showShow(personIMDb), wantErr: invalid(fieldID)},
 	})
 }
 
@@ -206,7 +208,7 @@ func TestProgressTraktFailures(t *testing.T) {
 	runTraktFailureMatrix(t, []failureTool{
 		{toolFetchShowCollectionProgress, showShow(testShowSlug), routeCollectionProgress, true},
 		// reset_show_progress disabled: {toolResetShowProgress, showShow(testShowSlug), routeResetProgress, true},
-		{toolUndoResetShowProgress, showShow(testShowSlug), routeUndoResetProgress, false},
+		// undo_reset_show_progress disabled: {toolUndoResetShowProgress, showShow(testShowSlug), routeUndoResetProgress, false},
 	})
 }
 
@@ -215,14 +217,15 @@ func TestResetDescriptions(t *testing.T) {
 
 	tools := listTools(t, NewServer(offlineDeps()))
 
-	for _, name := range []string{toolUndoResetShowProgress} {
-		d := tools[name].Description
-		for _, want := range []string{"VIP", "TV show", "history"} {
-			if !strings.Contains(d, want) {
-				t.Errorf("%s description %q does not mention %q", name, d, want)
-			}
-		}
-	}
+	// undo_reset_show_progress disabled (Trakt VIP only):
+	// for _, name := range []string{toolUndoResetShowProgress} {
+	// d := tools[name].Description
+	// for _, want := range []string{"VIP", "TV show", "history"} {
+	// if !strings.Contains(d, want) {
+	// t.Errorf("%s description %q does not mention %q", name, d, want)
+	// }
+	// }
+	// }
 
 	if d := tools[toolFetchShowCollectionProgress].Description; !strings.Contains(d, "TV show") {
 		t.Errorf("collection progress description %q does not say TV show", d)

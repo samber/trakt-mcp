@@ -5,7 +5,7 @@ package tools
 // Restore it by uncommenting this file, user_stats_test.go and the
 // registerUserStatsTools line of catalog.go, naming get_user_stats again in
 // server.go, item_info.go, README.md and site/src/data/site.ts, and moving
-// the tool count test (TestRegistryHas77Tools) one up.
+// the tool count test (TestRegistryHas76Tools) one up.
 
 /*
 import (

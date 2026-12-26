@@ -81,7 +81,6 @@ export const TOOLS: readonly Tool[] = [
   { name: 'remove_from_history', summary: 'Remove items from your watch history.', group: 'history' },
   { name: 'get_show_progress', summary: 'See how far you are in a show and what comes next.', group: 'history' },
   { name: 'get_show_collection_progress', summary: 'See how much of a show you have collected and what to collect next.', group: 'history' },
-  { name: 'undo_reset_show_progress', summary: 'Undo the last reset of a show so earlier plays count again (Trakt VIP).', group: 'history' },
   { name: 'list_up_next', summary: 'See the shows you are watching, each with its next episode to watch.', group: 'history' },
   { name: 'list_hidden_progress', summary: 'See the shows and seasons you hid from your progress.', group: 'history' },
   { name: 'hide_from_progress', summary: 'Hide shows or seasons from your progress and up next.', group: 'history' },
