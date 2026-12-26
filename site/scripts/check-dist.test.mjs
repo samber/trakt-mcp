@@ -150,3 +150,36 @@ test('the gate fails on a missing IndexNow key file', () => {
   assert.equal(result.status, 1, 'the gate passed');
   assert.match(result.stderr, /IndexNow key file is missing/);
 });
+
+function goToolsFixture(files) {
+  const dir = mkdtempSync(join(tmpdir(), 'gate-go-tools-'));
+  for (const [name, body] of Object.entries(files)) writeFileSync(join(dir, name), body);
+  return dir;
+}
+
+test('the gate ignores a tool registration inside a Go comment (a disabled tool)', () => {
+  const real = readdirSync(GO_TOOLS_DIR).filter((n) => n.endsWith('.go') && !n.endsWith('_test.go'));
+  const files = Object.fromEntries(real.map((n) => [n, readFileSync(join(GO_TOOLS_DIR, n), 'utf8')]));
+  files['disabled_probe.go'] = 'package tools\n\n// Name: "probe_line_comment",\n/*\nName: "probe_block_comment",\n*/\n';
+  const dir = goToolsFixture(files);
+  try {
+    const result = runGate({ goToolsDir: dir });
+    assert.equal(result.status, 0, result.stderr);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('the gate still counts a registered tool the site list lacks', () => {
+  const real = readdirSync(GO_TOOLS_DIR).filter((n) => n.endsWith('.go') && !n.endsWith('_test.go'));
+  const files = Object.fromEntries(real.map((n) => [n, readFileSync(join(GO_TOOLS_DIR, n), 'utf8')]));
+  files['live_probe.go'] = 'package tools\n\nvar _ = Spec{Name: "probe_live"}\n';
+  const dir = goToolsFixture(files);
+  try {
+    const result = runGate({ goToolsDir: dir });
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, /TOOLS lacks probe_live/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});

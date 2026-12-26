@@ -5,32 +5,29 @@ import (
 	"net/http"
 	"strings"
 	"testing"
-	"time"
 )
 
 const (
 	toolFetchShowCollectionProgress = "get_show_collection_progress"
-	toolResetShowProgress           = "reset_show_progress"
-	toolUndoResetShowProgress       = "undo_reset_show_progress"
+	// reset_show_progress disabled: toolResetShowProgress = "reset_show_progress".
+	// undo_reset_show_progress disabled: toolUndoResetShowProgress = "undo_reset_show_progress".
 
-	argResetAt = "reset_at"
+	// reset_show_progress disabled: argResetAt = "reset_at"
 	// pathAired is the output path of a progress tool's aired count.
 	pathAired = "aired"
 
 	routeCollectionProgress = "GET /shows/" + testShowSlug + "/progress/collection"
-	routeResetProgress      = "POST /shows/" + testShowSlug + "/progress/watched/reset"
-	routeUndoResetProgress  = "DELETE /shows/" + testShowSlug + "/progress/watched/reset"
+	// reset_show_progress disabled: routeResetProgress = "POST /shows/" + testShowSlug + "/progress/watched/reset".
+	// undo_reset_show_progress disabled: routeUndoResetProgress = "DELETE /shows/" + testShowSlug + "/progress/watched/reset".
 
-	// testResetOffset is a reset_at with a zone offset; Trakt gets it in UTC.
-	testResetOffset = "2024-03-01T21:00:00+01:00"
-	// testFarFuture is a reset_at Trakt would refuse: resets cannot start later than now.
-	testFarFuture = "2999-01-01T00:00:00Z"
+	// reset_show_progress disabled: testResetOffset = "2024-03-01T21:00:00+01:00" (a reset_at with a
+	// zone offset) and testFarFuture = "2999-01-01T00:00:00Z" (a reset_at Trakt refuses).
 )
 
 func init() {
 	accountAccess[toolFetchShowCollectionProgress] = Read
-	accountAccess[toolResetShowProgress] = Write
-	accountAccess[toolUndoResetShowProgress] = Write
+	// reset_show_progress disabled: accountAccess[toolResetShowProgress] = Write
+	// undo_reset_show_progress disabled: accountAccess[toolUndoResetShowProgress] = Write
 
 	accountCaseSets = append(accountCaseSets, progressCases)
 }
@@ -46,14 +43,16 @@ var progressCases = []accountCase{
 		},
 		absent: []string{"seasons.0.episodes", "last_watched_at"},
 	},
-	{
-		tool: toolResetShowProgress, args: showShow(testShowSlug), route: routeResetProgress, status: http.StatusCreated, fixture: "show_progress_reset", object: true,
-		want: map[string]any{"reset": true, argResetAt: testWatchedAt},
-	},
-	{
-		tool: toolUndoResetShowProgress, args: showShow(testShowSlug), route: routeUndoResetProgress, status: http.StatusNoContent, object: true,
-		want: map[string]any{"undone": true},
-	},
+	// reset_show_progress disabled (Trakt VIP only):
+	// {
+	// tool: toolResetShowProgress, args: showShow(testShowSlug), route: routeResetProgress, status: http.StatusCreated, fixture: "show_progress_reset", object: true,
+	// want: map[string]any{"reset": true, argResetAt: testWatchedAt},
+	// },
+	// undo_reset_show_progress disabled (Trakt VIP only):
+	// {
+	// tool: toolUndoResetShowProgress, args: showShow(testShowSlug), route: routeUndoResetProgress, status: http.StatusNoContent, object: true,
+	// want: map[string]any{"undone": true},
+	// },
 }
 
 func TestCollectionProgressFlags(t *testing.T) {
@@ -135,80 +134,81 @@ func TestCollectionProgressFlags(t *testing.T) {
 func TestResetProgressArguments(t *testing.T) {
 	t.Parallel()
 
-	reset := func(at string) map[string]any { return merge(showShow(testShowSlug), map[string]any{argResetAt: at}) }
-
 	runArgCases(t, []argCase{
-		{name: "no reset_at", tool: toolResetShowProgress, args: showShow(testShowSlug), route: routeResetProgress, body: emptyObject},
-		{name: "empty reset_at", tool: toolResetShowProgress, args: reset(""), route: routeResetProgress, body: emptyObject},
-		{name: "timestamp", tool: toolResetShowProgress, args: reset(testWatchedAt), route: routeResetProgress, body: emptyObject},
-		{name: "offset timestamp", tool: toolResetShowProgress, args: reset(testResetOffset), route: routeResetProgress, body: emptyObject},
-		{name: "words", tool: toolResetShowProgress, args: reset("yesterday"), wantErr: invalid(fieldResetAt)},
-		{name: "date only", tool: toolResetShowProgress, args: reset("2024-03-01"), wantErr: invalid(fieldResetAt)},
-		{name: "blank", tool: toolResetShowProgress, args: reset(" "), wantErr: invalid(fieldResetAt)},
-		{name: "future", tool: toolResetShowProgress, args: reset(testFarFuture), wantErr: invalid(fieldResetAt)},
-		{name: "just inside tolerance", tool: toolResetShowProgress, args: reset(time.Now().Add(maxResetFutureSkew - time.Minute).UTC().Format(time.RFC3339)), route: routeResetProgress, body: emptyObject},
-		{name: "just outside tolerance", tool: toolResetShowProgress, args: reset(time.Now().Add(maxResetFutureSkew + time.Minute).UTC().Format(time.RFC3339)), wantErr: invalid(fieldResetAt)},
-		{name: "bad show", tool: toolResetShowProgress, args: merge(showShow(traversalID), map[string]any{argResetAt: testWatchedAt}), wantErr: invalid(fieldID)},
-		{name: "empty show", tool: toolResetShowProgress, args: showShow(""), wantErr: invalid(fieldID)},
-		{name: "undo bad show", tool: toolUndoResetShowProgress, args: showShow(traversalID), wantErr: invalid(fieldID)},
-		{name: "undo empty show", tool: toolUndoResetShowProgress, args: showShow(""), wantErr: invalid(fieldID)},
-		{name: "undo person id", tool: toolUndoResetShowProgress, args: showShow(personIMDb), wantErr: invalid(fieldID)},
+		// reset_show_progress disabled (Trakt VIP only):
+		// {name: "no reset_at", tool: toolResetShowProgress, args: showShow(testShowSlug), route: routeResetProgress, body: emptyObject},
+		// {name: "empty reset_at", tool: toolResetShowProgress, args: reset(""), route: routeResetProgress, body: emptyObject},
+		// {name: "timestamp", tool: toolResetShowProgress, args: reset(testWatchedAt), route: routeResetProgress, body: emptyObject},
+		// {name: "offset timestamp", tool: toolResetShowProgress, args: reset(testResetOffset), route: routeResetProgress, body: emptyObject},
+		// {name: "words", tool: toolResetShowProgress, args: reset("yesterday"), wantErr: invalid(fieldResetAt)},
+		// {name: "date only", tool: toolResetShowProgress, args: reset("2024-03-01"), wantErr: invalid(fieldResetAt)},
+		// {name: "blank", tool: toolResetShowProgress, args: reset(" "), wantErr: invalid(fieldResetAt)},
+		// {name: "future", tool: toolResetShowProgress, args: reset(testFarFuture), wantErr: invalid(fieldResetAt)},
+		// {name: "just inside tolerance", tool: toolResetShowProgress, args: reset(time.Now().Add(maxResetFutureSkew - time.Minute).UTC().Format(time.RFC3339)), route: routeResetProgress, body: emptyObject},
+		// {name: "just outside tolerance", tool: toolResetShowProgress, args: reset(time.Now().Add(maxResetFutureSkew + time.Minute).UTC().Format(time.RFC3339)), wantErr: invalid(fieldResetAt)},
+		// {name: "bad show", tool: toolResetShowProgress, args: merge(showShow(traversalID), map[string]any{argResetAt: testWatchedAt}), wantErr: invalid(fieldID)},
+		// {name: "empty show", tool: toolResetShowProgress, args: showShow(""), wantErr: invalid(fieldID)},
+		// undo_reset_show_progress disabled (Trakt VIP only):
+		// {name: "undo bad show", tool: toolUndoResetShowProgress, args: showShow(traversalID), wantErr: invalid(fieldID)},
+		// {name: "undo empty show", tool: toolUndoResetShowProgress, args: showShow(""), wantErr: invalid(fieldID)},
+		// {name: "undo person id", tool: toolUndoResetShowProgress, args: showShow(personIMDb), wantErr: invalid(fieldID)},
 	})
 }
 
-func TestResetProgressBodies(t *testing.T) {
-	t.Parallel()
-
-	t.Run("no body without reset_at", func(t *testing.T) {
-		t.Parallel()
-
-		h := newHarness(t)
-		log := captureBodies(h, routeResetProgress, http.StatusCreated, fixture(t, "show_progress_reset"))
-
-		h.ok(toolResetShowProgress, showShow(testShowSlug), nil)
-
-		if got := log.all(); len(got) != 1 || strings.TrimSpace(got[0]) != "" {
-			t.Errorf("bodies = %q, want one empty body", got)
-		}
-	})
-
-	t.Run("reset_at in UTC", func(t *testing.T) {
-		t.Parallel()
-
-		got := recorded(t, toolResetShowProgress, merge(showShow(testShowSlug), map[string]any{argResetAt: testResetOffset}),
-			routeResetProgress, http.StatusCreated, fixture(t, "show_progress_reset"))
-		if len(got) != 1 || got[argResetAt] != "2024-03-01T20:00:00.000Z" {
-			t.Errorf("body = %v, want only reset_at in UTC", got)
-		}
-	})
-
-	t.Run("empty answer still succeeds", func(t *testing.T) {
-		t.Parallel()
-
-		h := newHarness(t)
-		h.trakt.respond(routeResetProgress, http.StatusNoContent, "", nil)
-
-		var out any
-
-		h.ok(toolResetShowProgress, showShow(testShowSlug), &out)
-
-		if got, _ := lookup(out, "reset"); fmt.Sprint(got) != "true" {
-			t.Errorf("reset = %v, want true", got)
-		}
-
-		if _, ok := lookup(out, argResetAt); ok {
-			t.Error("reset_at present without a Trakt answer")
-		}
-	})
-}
+// reset_show_progress disabled (Trakt VIP only):
+// func TestResetProgressBodies(t *testing.T) {
+// 	t.Parallel()
+//
+// 	t.Run("no body without reset_at", func(t *testing.T) {
+// 		t.Parallel()
+//
+// 		h := newHarness(t)
+// 		log := captureBodies(h, routeResetProgress, http.StatusCreated, fixture(t, "show_progress_reset"))
+//
+// 		h.ok(toolResetShowProgress, showShow(testShowSlug), nil)
+//
+// 		if got := log.all(); len(got) != 1 || strings.TrimSpace(got[0]) != "" {
+// 			t.Errorf("bodies = %q, want one empty body", got)
+// 		}
+// 	})
+//
+// 	t.Run("reset_at in UTC", func(t *testing.T) {
+// 		t.Parallel()
+//
+// 		got := recorded(t, toolResetShowProgress, merge(showShow(testShowSlug), map[string]any{argResetAt: testResetOffset}),
+// 			routeResetProgress, http.StatusCreated, fixture(t, "show_progress_reset"))
+// 		if len(got) != 1 || got[argResetAt] != "2024-03-01T20:00:00.000Z" {
+// 			t.Errorf("body = %v, want only reset_at in UTC", got)
+// 		}
+// 	})
+//
+// 	t.Run("empty answer still succeeds", func(t *testing.T) {
+// 		t.Parallel()
+//
+// 		h := newHarness(t)
+// 		h.trakt.respond(routeResetProgress, http.StatusNoContent, "", nil)
+//
+// 		var out any
+//
+// 		h.ok(toolResetShowProgress, showShow(testShowSlug), &out)
+//
+// 		if got, _ := lookup(out, "reset"); fmt.Sprint(got) != "true" {
+// 			t.Errorf("reset = %v, want true", got)
+// 		}
+//
+// 		if _, ok := lookup(out, argResetAt); ok {
+// 			t.Error("reset_at present without a Trakt answer")
+// 		}
+// 	})
+// }
 
 func TestProgressTraktFailures(t *testing.T) {
 	t.Parallel()
 
 	runTraktFailureMatrix(t, []failureTool{
 		{toolFetchShowCollectionProgress, showShow(testShowSlug), routeCollectionProgress, true},
-		{toolResetShowProgress, showShow(testShowSlug), routeResetProgress, true},
-		{toolUndoResetShowProgress, showShow(testShowSlug), routeUndoResetProgress, false},
+		// reset_show_progress disabled: {toolResetShowProgress, showShow(testShowSlug), routeResetProgress, true},
+		// undo_reset_show_progress disabled: {toolUndoResetShowProgress, showShow(testShowSlug), routeUndoResetProgress, false},
 	})
 }
 
@@ -217,14 +217,15 @@ func TestResetDescriptions(t *testing.T) {
 
 	tools := listTools(t, NewServer(offlineDeps()))
 
-	for _, name := range []string{toolResetShowProgress, toolUndoResetShowProgress} {
-		d := tools[name].Description
-		for _, want := range []string{"VIP", "TV show", "history"} {
-			if !strings.Contains(d, want) {
-				t.Errorf("%s description %q does not mention %q", name, d, want)
-			}
-		}
-	}
+	// undo_reset_show_progress disabled (Trakt VIP only):
+	// for _, name := range []string{toolUndoResetShowProgress} {
+	// d := tools[name].Description
+	// for _, want := range []string{"VIP", "TV show", "history"} {
+	// if !strings.Contains(d, want) {
+	// t.Errorf("%s description %q does not mention %q", name, d, want)
+	// }
+	// }
+	// }
 
 	if d := tools[toolFetchShowCollectionProgress].Description; !strings.Contains(d, "TV show") {
 		t.Errorf("collection progress description %q does not say TV show", d)

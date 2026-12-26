@@ -24,6 +24,8 @@ const OTHER_MCP_SITES = otherMcpSites(SITE_URL);
 const withSlash = (path) => (path.endsWith('/') ? path : `${path}/`);
 const GO_TOOLS_DIR = withSlash(process.env.GO_TOOLS_DIR ?? fileURLToPath(new URL('../../internal/tools/', import.meta.url)));
 const GO_TOOL_NAME = /Name:\s+"([a-z_]+)"/g;
+// A tool registration inside a Go comment (a disabled tool) is not registered.
+const GO_COMMENT = /\/\*[\s\S]*?\*\/|^[ \t]*\/\/.*$/gm;
 
 const DIST = withSlash(process.env.DIST_DIR ?? fileURLToPath(new URL('../dist/', import.meta.url)));
 
@@ -211,7 +213,7 @@ if (!existsSync(GO_TOOLS_DIR)) {
 } else {
   const goNames = new Set();
   for (const name of readdirSync(GO_TOOLS_DIR).filter((n) => n.endsWith('.go') && !n.endsWith('_test.go'))) {
-    for (const [, tool] of readFileSync(`${GO_TOOLS_DIR}${name}`, 'utf8').matchAll(GO_TOOL_NAME)) goNames.add(tool);
+    for (const [, tool] of readFileSync(`${GO_TOOLS_DIR}${name}`, 'utf8').replace(GO_COMMENT, '').matchAll(GO_TOOL_NAME)) goNames.add(tool);
   }
   if (goNames.size === 0) fail('internal/tools: no tool registration found; the pattern in check-dist.mjs may be stale');
   const siteNames = new Set(TOOLS.map((t) => t.name));
