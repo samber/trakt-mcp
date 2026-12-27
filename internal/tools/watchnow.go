@@ -1,16 +1,6 @@
 package tools
 
-import (
-	"context"
-	"net/http"
-	"regexp"
-	"slices"
-	"strconv"
-	"strings"
-
-	"github.com/samber/trakt-mcp/internal/trakt"
-	"github.com/samber/trakt-mcp/internal/trakt/api"
-)
+import "regexp"
 
 // fieldCountry names the country argument in tool errors.
 const fieldCountry = "country"
@@ -20,6 +10,28 @@ const fieldCountry = "country"
 // could change the request path.
 const countryPattern = `^[a-z]{2}$`
 
+var countryRE = regexp.MustCompile(countryPattern)
+
+// countryArg validates a country code.
+func countryArg(s string) (string, error) {
+	if !countryRE.MatchString(s) {
+		return "", invalidArgument(fieldCountry)
+	}
+
+	return s, nil
+}
+
+// get_watchnow and list_watchnow_sources are disabled: Trakt answers their
+// four routes with 403 unless it has granted the app access ("Limited Access"
+// in Trakt's OpenAPI file), and this app has no such access yet. Restore them
+// by uncommenting the block below (it needs the imports "context", "net/http",
+// "slices", "strconv", "strings", "github.com/samber/trakt-mcp/internal/trakt"
+// and "github.com/samber/trakt-mcp/internal/trakt/api"), watchnow_test.go, the
+// disabled cases of movie_show_test.go and the registerWatchNowTools line of
+// catalog.go, naming the tools again in README.md and site/src/data/site.ts,
+// and moving the tool count test (TestRegistryHas74Tools) two up.
+
+/*
 const (
 	// maxPriceRunes bounds a price string such as "19.99": Trakt sends it as
 	// text, so a hostile value must not flood the model's context.
@@ -40,17 +52,6 @@ const (
 // capSources cuts a provider list at maxWatchSources.
 func capSources[T any](items []T) []T {
 	return items[:min(len(items), maxWatchSources)]
-}
-
-var countryRE = regexp.MustCompile(countryPattern)
-
-// countryArg validates a country code.
-func countryArg(s string) (string, error) {
-	if !countryRE.MatchString(s) {
-		return "", invalidArgument(fieldCountry)
-	}
-
-	return s, nil
 }
 
 // WatchNowArgs is the country argument of get_watchnow.
@@ -327,3 +328,4 @@ func fetchWatchNowSources(ctx context.Context, c *trakt.UserClient, in WatchSour
 		return c.API().GetWatchnowSourcesAll(ctx)
 	}, parseWatchSources(country))
 }
+*/

@@ -131,10 +131,8 @@ export const TOOLS: readonly Tool[] = [
   { name: 'hide_recommendation', summary: 'Stop recommending a movie or show.', group: 'checkin' },
   { name: 'unhide_recommendation', summary: 'Bring a hidden movie or show recommendation back.', group: 'checkin' },
 
-  // Calendars and where to watch.
+  // Calendars (get_watchnow and list_watchnow_sources are disabled: Trakt answers 403, see internal/tools/watchnow.go).
   { name: 'list_calendar', summary: 'What airs or is released in a date window: episodes, new shows, premieres, finales, movies, DVD or streaming.', group: 'calendars' },
-  { name: 'get_watchnow', summary: 'Where to watch a movie, show or episode in your country.', group: 'calendars' },
-  { name: 'list_watchnow_sources', summary: 'Every streaming provider Trakt knows.', group: 'calendars' },
 
   // Search by title and by id.
   { name: 'search', summary: 'Find a movie or show by title, or by its exact title.', group: 'lookup' },
@@ -199,8 +197,8 @@ export const TOOL_GROUPS: readonly { group: ToolGroup; title: string; descriptio
   },
   {
     group: 'calendars',
-    title: 'Calendars and where to watch',
-    description: 'What airs or releases when, and which streaming services carry a title.',
+    title: 'Calendars',
+    description: 'What airs or releases when.',
   },
   {
     group: 'lookup',

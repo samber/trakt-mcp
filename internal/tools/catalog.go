@@ -18,7 +18,7 @@ var catalog = []func(*Server){
 	registerRecommendationTools,
 	registerSmartListTools,
 	registerCalendarTools,
-	registerWatchNowTools,
+	// registerWatchNowTools, // get_watchnow and list_watchnow_sources get 403 from Trakt (Limited Access): disabled, see watchnow.go
 	registerSearchExtraTools,
 	registerMovieExtraTools,
 	registerShowExtraTools,

@@ -1,6 +1,6 @@
 # Trakt MCP
 
-> Connect Claude or ChatGPT to your [Trakt](https://trakt.tv) account. Your assistant can then browse Trakt's catalog (trending, popular, search, details, people, comments, calendars, where to watch) and manage your own data: watchlist, watch history, collection, ratings, check-ins, recommendations, custom lists, notes, favorites, progress and smart lists.
+> Connect Claude or ChatGPT to your [Trakt](https://trakt.tv) account. Your assistant can then browse Trakt's catalog (trending, popular, search, details, people, comments, calendars) and manage your own data: watchlist, watch history, collection, ratings, check-ins, recommendations, custom lists, notes, favorites, progress and smart lists.
 
 [![tag](https://img.shields.io/github/tag/samber/trakt-mcp.svg)](https://github.com/samber/trakt-mcp/releases)
 ![Go Version](https://img.shields.io/badge/Go-%3E%3D%201.26-%23007d9c)
@@ -28,7 +28,7 @@ Trakt MCP uses the Trakt API but is not affiliated with, endorsed by, or certifi
 
 ## 🛠️ Tools
 
-76 tools. Every id argument accepts a Trakt slug (`breaking-bad`), a numeric Trakt id or an IMDb id (`tt0903747`, `nm0186505` for people). List tools take `limit` (default 10, max 100) and an optional `page`; `what_to_watch` takes `limit` per section and no `page`. Write tools change your real Trakt account and say so in their description.
+74 tools. Every id argument accepts a Trakt slug (`breaking-bad`), a numeric Trakt id or an IMDb id (`tt0903747`, `nm0186505` for people). List tools take `limit` (default 10, max 100) and an optional `page`; `what_to_watch` takes `limit` per section and no `page`. Write tools change your real Trakt account and say so in their description.
 
 ### Movies and shows: charts (5)
 
@@ -73,7 +73,7 @@ Tools that cover several kinds of item take `type`: `movie`, `show`, `season` or
 
 `list_comments` and `list_person_credits` take a `type` (comments: `movie`, `show`, `season` or `episode`; credits: `movie` or `show`). Comment tools take `sort` (`likes`, `replies`, `newest`, `oldest`) and `show_spoilers` (default false). Comment text is untrusted third-party content.
 
-### Your account (20)
+### Your account (19)
 
 | Tool                           | What it does                                                                                                                              |
 | ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
@@ -107,13 +107,11 @@ Write tools take up to 50 items per call, each `{type, id}` with `type` one of `
 | `hide_recommendation`   | Hides a movie or show from your recommendations (`type` `movie` or `show`).                               |
 | `unhide_recommendation` | Shows a hidden movie or show again (`type` `movie` or `show`).                                            |
 
-### Calendars and where to watch (3)
+### Calendars (1)
 
-| Tool                    | What it does                                                                                                                                                 |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `list_calendar`         | What airs or is released in a date window. `kind` is `shows`, `new_shows`, `premieres`, `finales`, `movies`, `dvd` or `streaming`; `scope` is `my` or `all`. |
-| `get_watchnow`          | Free, subscription, rent or buy, cable and cinema offers in a country (`type` `movie`, `show` or `episode`).                                                 |
-| `list_watchnow_sources` | Every streaming provider Trakt knows.                                                                                                                        |
+| Tool            | What it does                                                                                                                                                 |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `list_calendar` | What airs or is released in a date window. `kind` is `shows`, `new_shows`, `premieres`, `finales`, `movies`, `dvd` or `streaming`; `scope` is `my` or `all`. |
 
 ### Search (2)
 
@@ -153,7 +151,7 @@ Write tools take up to 50 items per call, each `{type, id}` with `type` one of `
 | `reorder_favorites`     | Reorders your favorites by `list_item_id`.                                                  |
 | `remove_from_favorites` | Removes up to 50 movies or shows from your favorites.                                       |
 
-### Progress and up next (6)
+### Progress and up next (4)
 
 | Tool                       | What it does                                                        |
 | -------------------------- | ------------------------------------------------------------------- |
