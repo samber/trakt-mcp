@@ -101,6 +101,8 @@ func (s *Store) UpsertUser(ctx context.Context, traktID, traktSlug string) (User
 		return User{}, fmt.Errorf("store: upsert user: %w", err)
 	}
 
+	s.rememberUser(u)
+
 	return u, nil
 }
 
@@ -373,6 +375,7 @@ func (s *Store) DeleteUserIfRefresh(ctx context.Context, userID, expectedRefresh
 	}
 
 	s.forgetTouch(userID)
+	s.retireUser(userID)
 
 	return true, nil
 }
@@ -491,6 +494,7 @@ func (s *Store) DeleteUser(ctx context.Context, userID string) (err error) {
 	}
 
 	s.forgetTouch(userID)
+	s.retireUser(userID)
 
 	return nil
 }
@@ -547,6 +551,7 @@ func (s *Store) DeleteUserIfInactive(ctx context.Context, userID string, cutoff 
 	}
 
 	s.forgetTouch(userID)
+	s.retireUser(userID)
 
 	return true, nil
 }

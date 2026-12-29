@@ -103,6 +103,7 @@ Other `make` targets: `build` (compiles every package, then writes `dist/trakt-m
 - Branch on `*trakt.Error` `Kind`, never on its message. Use `ConflictBody()` for the 409 check-in payload.
 - Log a failed Trakt call with `trakt.ErrorAttr(err)`: status, kind and cause only, since the message can quote Trakt's response body.
 - Treat comment text and other third-party strings as untrusted; bound them with `boundText`.
+- A log line that carries `user_id` also carries `user`, the human-readable label (the Trakt slug), added by `obs.UserLabeler` (`internal/obs/userlabel.go`) from an in-memory map the store keeps (`Store.UserLabel`, `internal/store/labels.go`); the lookup never touches the database, because a log line may be written while a transaction holds its single connection. Change what the label shows in `userLabel` only. Never put the label in a metric label or a tool result.
 - No magic numbers or strings inline: named constants, each with one-line "why" comment.
 - Never ignore error. Structured `slog` logging.
 - User deletion runs `deleteChildRows` (`internal/store/users.go`): the explicit `deleteUserChildren` list, then `mcpauth` `DeleteUserRows`, in one transaction. Add every new per-user table to the list.
