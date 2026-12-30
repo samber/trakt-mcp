@@ -73,9 +73,9 @@ const (
 	jsonIndent = "  "
 	// nullType is the JSON Schema type name OpenAPI 3.0 expresses as nullable.
 	nullType = "null"
-	// outputFileMode makes the generated spec readable by everyone, like
-	// any other committed source file.
-	outputFileMode = 0o644
+	// outputFileMode keeps the generated spec private to its owner (gosec G306);
+	// git tracks only the executable bit, so the committed file is unaffected.
+	outputFileMode = 0o600
 )
 
 // httpMethods lists the operation keys of an OpenAPI path item.
