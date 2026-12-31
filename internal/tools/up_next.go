@@ -236,7 +236,6 @@ func fetchHiddenProgress(ctx context.Context, c *trakt.UserClient, in HiddenProg
 	}
 
 	return paginateDecoded(ctx, in.PageArgs, trimHiddenProgress, func(page, limit int) (*http.Response, error) {
-		//nolint:wrapcheck // *trakt.Error is mapped by Kind
 		return c.API().GetUsersHiddenGet(ctx, &api.GetUsersHiddenGetParams{
 			Extended: extendedFullPtr(), Page: &page, Limit: &limit, Type: api.GetUsersHiddenGetParamsType(typ),
 		})
@@ -267,7 +266,6 @@ func hideFromProgress(ctx context.Context, c *trakt.UserClient, in ProgressItems
 	}
 
 	return writeItems(items, func(body io.Reader) (*http.Response, error) {
-		//nolint:wrapcheck // *trakt.Error is mapped by Kind
 		return c.API().PostUsersHiddenAddWithBody(ctx, api.PostUsersHiddenAddParamsSection(progressWatchedSection), jsonContentType, body)
 	})
 }
@@ -279,7 +277,6 @@ func unhideFromProgress(ctx context.Context, c *trakt.UserClient, in ProgressIte
 	}
 
 	return writeItems(items, func(body io.Reader) (*http.Response, error) {
-		//nolint:wrapcheck // *trakt.Error is mapped by Kind
 		return c.API().PostUsersHiddenRemoveSectionWithBody(ctx, api.PostUsersHiddenRemoveSectionParamsSection(progressWatchedSection), jsonContentType, body)
 	})
 }

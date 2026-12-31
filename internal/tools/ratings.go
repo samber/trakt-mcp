@@ -115,19 +115,16 @@ func fetchRatings(ctx context.Context, c *trakt.UserClient, in RatingsArgs) (Lis
 // ratingsAll is GET /sync/ratings, Trakt's form without a type; whether
 // Trakt answers it is confirmed only against the live API.
 func ratingsAll(ctx context.Context, c *trakt.UserClient, page, limit int) (*http.Response, error) {
-	//nolint:wrapcheck // *trakt.Error is mapped by Kind
 	return c.API().GetSyncRatingsAll(ctx, &api.GetSyncRatingsAllParams{Page: &page, Limit: &limit})
 }
 
 // ratingsByType is GET /sync/ratings/{type}.
 func ratingsByType(ctx context.Context, c *trakt.UserClient, typ string, page, limit int) (*http.Response, error) {
-	//nolint:wrapcheck // *trakt.Error is mapped by Kind
 	return c.API().GetSyncRatingsByType(ctx, typ, &api.GetSyncRatingsByTypeParams{Page: &page, Limit: &limit})
 }
 
 // ratingsByValue is GET /sync/ratings/{type}/{rating}, the full form.
 func ratingsByValue(ctx context.Context, c *trakt.UserClient, typ string, rating, page, limit int) (*http.Response, error) {
-	//nolint:wrapcheck // *trakt.Error is mapped by Kind
 	return c.API().GetSyncRatingsGet(ctx, typ, strconv.Itoa(rating), &api.GetSyncRatingsGetParams{Page: &page, Limit: &limit})
 }
 

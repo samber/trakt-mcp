@@ -236,7 +236,7 @@ func fetchSmartLists(ctx context.Context, c *trakt.UserClient, in SmartListsArgs
 	}
 
 	out, err := fetchParsed(func() (*http.Response, error) {
-		return c.API().GetUsersSmartListsPersonal(ctx, string(id)) //nolint:wrapcheck // *trakt.Error is mapped by Kind
+		return c.API().GetUsersSmartListsPersonal(ctx, string(id))
 	}, func(body []byte) (Listing[SmartList], error) { return unpaged(body, trimSmartList) })
 
 	return out, smartListError(err)
@@ -281,7 +281,6 @@ func fetchSmartListItems(ctx context.Context, c *trakt.UserClient, in SmartListI
 	out, err := paginateDecoded(ctx, in.PageArgs, trimSmartListItem, func(page, limit int) (*http.Response, error) {
 		n := strconv.Itoa(limit)
 
-		//nolint:wrapcheck // *trakt.Error is mapped by Kind
 		return c.API().GetSmartListsTypedSorted(ctx, string(listID), typ, sortBy, sortHow, &api.GetSmartListsTypedSortedParams{
 			Extended: extendedFullPtr(), Page: &page, Limit: &n,
 		})

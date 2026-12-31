@@ -346,7 +346,7 @@ var errReplyTooLarge = errors.New("trakt: response too large")
 func readReply(call func() (*http.Response, error)) (reply, error) {
 	resp, err := call()
 	if err != nil {
-		return reply{}, err //nolint:wrapcheck // *trakt.Error is mapped by Kind
+		return reply{}, err
 	}
 
 	defer func() { _ = resp.Body.Close() }()

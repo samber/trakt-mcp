@@ -305,19 +305,16 @@ func fetchHistory(ctx context.Context, c *trakt.UserClient, in HistoryArgs) (Lis
 // historyAll is GET /sync/history, Trakt's form without a type; whether
 // Trakt answers it is confirmed only against the live API.
 func historyAll(ctx context.Context, c *trakt.UserClient, rng historyRange, page, limit int) (*http.Response, error) {
-	//nolint:wrapcheck // *trakt.Error is mapped by Kind
 	return c.API().GetSyncHistoryAll(ctx, &api.GetSyncHistoryAllParams{Page: &page, Limit: &limit, StartAt: rng.start, EndAt: rng.end})
 }
 
 // historyByType is GET /sync/history/{type}.
 func historyByType(ctx context.Context, c *trakt.UserClient, typ string, rng historyRange, page, limit int) (*http.Response, error) {
-	//nolint:wrapcheck // *trakt.Error is mapped by Kind
 	return c.API().GetSyncHistoryByType(ctx, typ, &api.GetSyncHistoryByTypeParams{Page: &page, Limit: &limit, StartAt: rng.start, EndAt: rng.end})
 }
 
 // historyByItem is GET /sync/history/{type}/{id}, the full form.
 func historyByItem(ctx context.Context, c *trakt.UserClient, typ string, id ID, rng historyRange, page, limit int) (*http.Response, error) {
-	//nolint:wrapcheck // *trakt.Error is mapped by Kind
 	return c.API().GetSyncHistoryGet(ctx, typ, string(id), &api.GetSyncHistoryGetParams{Page: &page, Limit: &limit, StartAt: rng.start, EndAt: rng.end})
 }
 
