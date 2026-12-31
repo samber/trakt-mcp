@@ -8784,6 +8784,15 @@ type GetListsItemsTypedSortedParamsWatchnow string
 
 // GetListsItemsTypedSorted200JSONResponseBody0 defines parameters for GetListsItemsTypedSorted.
 type GetListsItemsTypedSorted200JSONResponseBody0 struct {
+	CleanupReasons *[]struct {
+		Minutes *int     `json:"minutes,omitempty"`
+		Rating  *float32 `json:"rating,omitempty"`
+		Seasons *int     `json:"seasons,omitempty"`
+		Source  *string  `json:"source,omitempty"`
+		Status  *string  `json:"status,omitempty"`
+		Type    string   `json:"type"`
+		Years   *int     `json:"years,omitempty"`
+	} `json:"cleanup_reasons,omitempty"`
 	Id       int    `json:"id"`
 	ListedAt string `json:"listed_at"`
 	Movie    *struct {
@@ -8848,6 +8857,15 @@ type GetListsItemsTypedSorted200JSONResponseBody0Type string
 
 // GetListsItemsTypedSorted200JSONResponseBody1 defines parameters for GetListsItemsTypedSorted.
 type GetListsItemsTypedSorted200JSONResponseBody1 struct {
+	CleanupReasons *[]struct {
+		Minutes *int     `json:"minutes,omitempty"`
+		Rating  *float32 `json:"rating,omitempty"`
+		Seasons *int     `json:"seasons,omitempty"`
+		Source  *string  `json:"source,omitempty"`
+		Status  *string  `json:"status,omitempty"`
+		Type    string   `json:"type"`
+		Years   *int     `json:"years,omitempty"`
+	} `json:"cleanup_reasons,omitempty"`
 	Id       int     `json:"id"`
 	ListedAt string  `json:"listed_at"`
 	Notes    *string `json:"notes,omitempty"`
@@ -8923,6 +8941,15 @@ type GetListsItemsTypedSorted200JSONResponseBody1Type string
 
 // GetListsItemsTypedSorted200JSONResponseBody2 defines parameters for GetListsItemsTypedSorted.
 type GetListsItemsTypedSorted200JSONResponseBody2 struct {
+	CleanupReasons *[]struct {
+		Minutes *int     `json:"minutes,omitempty"`
+		Rating  *float32 `json:"rating,omitempty"`
+		Seasons *int     `json:"seasons,omitempty"`
+		Source  *string  `json:"source,omitempty"`
+		Status  *string  `json:"status,omitempty"`
+		Type    string   `json:"type"`
+		Years   *int     `json:"years,omitempty"`
+	} `json:"cleanup_reasons,omitempty"`
 	Id       int     `json:"id"`
 	ListedAt string  `json:"listed_at"`
 	Notes    *string `json:"notes,omitempty"`
@@ -9022,6 +9049,15 @@ type GetListsItemsTypedSorted200JSONResponseBody2Type string
 
 // GetListsItemsTypedSorted200JSONResponseBody3 defines parameters for GetListsItemsTypedSorted.
 type GetListsItemsTypedSorted200JSONResponseBody3 struct {
+	CleanupReasons *[]struct {
+		Minutes *int     `json:"minutes,omitempty"`
+		Rating  *float32 `json:"rating,omitempty"`
+		Seasons *int     `json:"seasons,omitempty"`
+		Source  *string  `json:"source,omitempty"`
+		Status  *string  `json:"status,omitempty"`
+		Type    string   `json:"type"`
+		Years   *int     `json:"years,omitempty"`
+	} `json:"cleanup_reasons,omitempty"`
 	Episode *struct {
 		AfterCredits          *bool                                                           `json:"after_credits,omitempty"`
 		AvailableTranslations *[]string                                                       `json:"available_translations,omitempty"`
@@ -19769,6 +19805,15 @@ type GetUsersListsListItemsTypedSortedParamsWatchnow string
 
 // GetUsersListsListItemsTypedSorted200JSONResponseBody0 defines parameters for GetUsersListsListItemsTypedSorted.
 type GetUsersListsListItemsTypedSorted200JSONResponseBody0 struct {
+	CleanupReasons *[]struct {
+		Minutes *int     `json:"minutes,omitempty"`
+		Rating  *float32 `json:"rating,omitempty"`
+		Seasons *int     `json:"seasons,omitempty"`
+		Source  *string  `json:"source,omitempty"`
+		Status  *string  `json:"status,omitempty"`
+		Type    string   `json:"type"`
+		Years   *int     `json:"years,omitempty"`
+	} `json:"cleanup_reasons,omitempty"`
 	Id       int    `json:"id"`
 	ListedAt string `json:"listed_at"`
 	Movie    *struct {
@@ -19833,6 +19878,15 @@ type GetUsersListsListItemsTypedSorted200JSONResponseBody0Type string
 
 // GetUsersListsListItemsTypedSorted200JSONResponseBody1 defines parameters for GetUsersListsListItemsTypedSorted.
 type GetUsersListsListItemsTypedSorted200JSONResponseBody1 struct {
+	CleanupReasons *[]struct {
+		Minutes *int     `json:"minutes,omitempty"`
+		Rating  *float32 `json:"rating,omitempty"`
+		Seasons *int     `json:"seasons,omitempty"`
+		Source  *string  `json:"source,omitempty"`
+		Status  *string  `json:"status,omitempty"`
+		Type    string   `json:"type"`
+		Years   *int     `json:"years,omitempty"`
+	} `json:"cleanup_reasons,omitempty"`
 	Id       int     `json:"id"`
 	ListedAt string  `json:"listed_at"`
 	Notes    *string `json:"notes,omitempty"`
@@ -19908,6 +19962,15 @@ type GetUsersListsListItemsTypedSorted200JSONResponseBody1Type string
 
 // GetUsersListsListItemsTypedSorted200JSONResponseBody2 defines parameters for GetUsersListsListItemsTypedSorted.
 type GetUsersListsListItemsTypedSorted200JSONResponseBody2 struct {
+	CleanupReasons *[]struct {
+		Minutes *int     `json:"minutes,omitempty"`
+		Rating  *float32 `json:"rating,omitempty"`
+		Seasons *int     `json:"seasons,omitempty"`
+		Source  *string  `json:"source,omitempty"`
+		Status  *string  `json:"status,omitempty"`
+		Type    string   `json:"type"`
+		Years   *int     `json:"years,omitempty"`
+	} `json:"cleanup_reasons,omitempty"`
 	Id       int     `json:"id"`
 	ListedAt string  `json:"listed_at"`
 	Notes    *string `json:"notes,omitempty"`
@@ -20007,6 +20070,15 @@ type GetUsersListsListItemsTypedSorted200JSONResponseBody2Type string
 
 // GetUsersListsListItemsTypedSorted200JSONResponseBody3 defines parameters for GetUsersListsListItemsTypedSorted.
 type GetUsersListsListItemsTypedSorted200JSONResponseBody3 struct {
+	CleanupReasons *[]struct {
+		Minutes *int     `json:"minutes,omitempty"`
+		Rating  *float32 `json:"rating,omitempty"`
+		Seasons *int     `json:"seasons,omitempty"`
+		Source  *string  `json:"source,omitempty"`
+		Status  *string  `json:"status,omitempty"`
+		Type    string   `json:"type"`
+		Years   *int     `json:"years,omitempty"`
+	} `json:"cleanup_reasons,omitempty"`
 	Episode *struct {
 		AfterCredits          *bool                                                                    `json:"after_credits,omitempty"`
 		AvailableTranslations *[]string                                                                `json:"available_translations,omitempty"`
@@ -63507,9 +63579,10 @@ type GetListsPopularResponse struct {
 				Name string  `json:"name"`
 				Url  *string `json:"url"`
 			} `json:"stale_origin,omitempty"`
-			Type      string `json:"type"`
-			UpdatedAt string `json:"updated_at"`
-			User      struct {
+			TotalRuntime *int   `json:"total_runtime,omitempty"`
+			Type         string `json:"type"`
+			UpdatedAt    string `json:"updated_at"`
+			User         struct {
 				About    *string `json:"about,omitempty"`
 				Age      *int    `json:"age,omitempty"`
 				Deleted  bool    `json:"deleted"`
@@ -63578,9 +63651,10 @@ func (r GetListsPopularResponse) GetJSON200() *[]struct {
 			Name string  `json:"name"`
 			Url  *string `json:"url"`
 		} `json:"stale_origin,omitempty"`
-		Type      string `json:"type"`
-		UpdatedAt string `json:"updated_at"`
-		User      struct {
+		TotalRuntime *int   `json:"total_runtime,omitempty"`
+		Type         string `json:"type"`
+		UpdatedAt    string `json:"updated_at"`
+		User         struct {
 			About    *string `json:"about,omitempty"`
 			Age      *int    `json:"age,omitempty"`
 			Deleted  bool    `json:"deleted"`
@@ -63682,9 +63756,10 @@ type GetListsPopularByTypeResponse struct {
 				Name string  `json:"name"`
 				Url  *string `json:"url"`
 			} `json:"stale_origin,omitempty"`
-			Type      string `json:"type"`
-			UpdatedAt string `json:"updated_at"`
-			User      struct {
+			TotalRuntime *int   `json:"total_runtime,omitempty"`
+			Type         string `json:"type"`
+			UpdatedAt    string `json:"updated_at"`
+			User         struct {
 				About    *string `json:"about,omitempty"`
 				Age      *int    `json:"age,omitempty"`
 				Deleted  bool    `json:"deleted"`
@@ -63753,9 +63828,10 @@ func (r GetListsPopularByTypeResponse) GetJSON200() *[]struct {
 			Name string  `json:"name"`
 			Url  *string `json:"url"`
 		} `json:"stale_origin,omitempty"`
-		Type      string `json:"type"`
-		UpdatedAt string `json:"updated_at"`
-		User      struct {
+		TotalRuntime *int   `json:"total_runtime,omitempty"`
+		Type         string `json:"type"`
+		UpdatedAt    string `json:"updated_at"`
+		User         struct {
 			About    *string `json:"about,omitempty"`
 			Age      *int    `json:"age,omitempty"`
 			Deleted  bool    `json:"deleted"`
@@ -63857,9 +63933,10 @@ type GetListsTrendingResponse struct {
 				Name string  `json:"name"`
 				Url  *string `json:"url"`
 			} `json:"stale_origin,omitempty"`
-			Type      string `json:"type"`
-			UpdatedAt string `json:"updated_at"`
-			User      struct {
+			TotalRuntime *int   `json:"total_runtime,omitempty"`
+			Type         string `json:"type"`
+			UpdatedAt    string `json:"updated_at"`
+			User         struct {
 				About    *string `json:"about,omitempty"`
 				Age      *int    `json:"age,omitempty"`
 				Deleted  bool    `json:"deleted"`
@@ -63928,9 +64005,10 @@ func (r GetListsTrendingResponse) GetJSON200() *[]struct {
 			Name string  `json:"name"`
 			Url  *string `json:"url"`
 		} `json:"stale_origin,omitempty"`
-		Type      string `json:"type"`
-		UpdatedAt string `json:"updated_at"`
-		User      struct {
+		TotalRuntime *int   `json:"total_runtime,omitempty"`
+		Type         string `json:"type"`
+		UpdatedAt    string `json:"updated_at"`
+		User         struct {
 			About    *string `json:"about,omitempty"`
 			Age      *int    `json:"age,omitempty"`
 			Deleted  bool    `json:"deleted"`
@@ -64032,9 +64110,10 @@ type GetListsTrendingByTypeResponse struct {
 				Name string  `json:"name"`
 				Url  *string `json:"url"`
 			} `json:"stale_origin,omitempty"`
-			Type      string `json:"type"`
-			UpdatedAt string `json:"updated_at"`
-			User      struct {
+			TotalRuntime *int   `json:"total_runtime,omitempty"`
+			Type         string `json:"type"`
+			UpdatedAt    string `json:"updated_at"`
+			User         struct {
 				About    *string `json:"about,omitempty"`
 				Age      *int    `json:"age,omitempty"`
 				Deleted  bool    `json:"deleted"`
@@ -64103,9 +64182,10 @@ func (r GetListsTrendingByTypeResponse) GetJSON200() *[]struct {
 			Name string  `json:"name"`
 			Url  *string `json:"url"`
 		} `json:"stale_origin,omitempty"`
-		Type      string `json:"type"`
-		UpdatedAt string `json:"updated_at"`
-		User      struct {
+		TotalRuntime *int   `json:"total_runtime,omitempty"`
+		Type         string `json:"type"`
+		UpdatedAt    string `json:"updated_at"`
+		User         struct {
 			About    *string `json:"about,omitempty"`
 			Age      *int    `json:"age,omitempty"`
 			Deleted  bool    `json:"deleted"`
@@ -64204,9 +64284,10 @@ type GetListsSummaryResponse struct {
 			Name string  `json:"name"`
 			Url  *string `json:"url"`
 		} `json:"stale_origin,omitempty"`
-		Type      string `json:"type"`
-		UpdatedAt string `json:"updated_at"`
-		User      struct {
+		TotalRuntime *int   `json:"total_runtime,omitempty"`
+		Type         string `json:"type"`
+		UpdatedAt    string `json:"updated_at"`
+		User         struct {
 			About    *string `json:"about,omitempty"`
 			Age      *int    `json:"age,omitempty"`
 			Deleted  bool    `json:"deleted"`
@@ -64271,9 +64352,10 @@ func (r GetListsSummaryResponse) GetJSON200() *struct {
 		Name string  `json:"name"`
 		Url  *string `json:"url"`
 	} `json:"stale_origin,omitempty"`
-	Type      string `json:"type"`
-	UpdatedAt string `json:"updated_at"`
-	User      struct {
+	TotalRuntime *int   `json:"total_runtime,omitempty"`
+	Type         string `json:"type"`
+	UpdatedAt    string `json:"updated_at"`
+	User         struct {
 		About    *string `json:"about,omitempty"`
 		Age      *int    `json:"age,omitempty"`
 		Deleted  bool    `json:"deleted"`
@@ -65745,9 +65827,10 @@ type GetMoviesListsResponse struct {
 			Name string  `json:"name"`
 			Url  *string `json:"url"`
 		} `json:"stale_origin,omitempty"`
-		Type      string `json:"type"`
-		UpdatedAt string `json:"updated_at"`
-		User      struct {
+		TotalRuntime *int   `json:"total_runtime,omitempty"`
+		Type         string `json:"type"`
+		UpdatedAt    string `json:"updated_at"`
+		User         struct {
 			About    *string `json:"about,omitempty"`
 			Age      *int    `json:"age,omitempty"`
 			Deleted  bool    `json:"deleted"`
@@ -65812,9 +65895,10 @@ func (r GetMoviesListsResponse) GetJSON200() *[]struct {
 		Name string  `json:"name"`
 		Url  *string `json:"url"`
 	} `json:"stale_origin,omitempty"`
-	Type      string `json:"type"`
-	UpdatedAt string `json:"updated_at"`
-	User      struct {
+	TotalRuntime *int   `json:"total_runtime,omitempty"`
+	Type         string `json:"type"`
+	UpdatedAt    string `json:"updated_at"`
+	User         struct {
 		About    *string `json:"about,omitempty"`
 		Age      *int    `json:"age,omitempty"`
 		Deleted  bool    `json:"deleted"`
@@ -65895,6 +65979,7 @@ type GetMoviesPeopleResponse struct {
 				Birthday   *string  `json:"birthday,omitempty"`
 				Birthplace *string  `json:"birthplace,omitempty"`
 				Death      *string  `json:"death,omitempty"`
+				Followable *bool    `json:"followable,omitempty"`
 				Gender     *string  `json:"gender,omitempty"`
 				Height     *float32 `json:"height,omitempty"`
 				Homepage   *string  `json:"homepage,omitempty"`
@@ -65937,6 +66022,7 @@ type GetMoviesPeopleResponse struct {
 				Birthday   *string  `json:"birthday,omitempty"`
 				Birthplace *string  `json:"birthplace,omitempty"`
 				Death      *string  `json:"death,omitempty"`
+				Followable *bool    `json:"followable,omitempty"`
 				Gender     *string  `json:"gender,omitempty"`
 				Height     *float32 `json:"height,omitempty"`
 				Homepage   *string  `json:"homepage,omitempty"`
@@ -65979,6 +66065,7 @@ type GetMoviesPeopleResponse struct {
 				Birthday   *string  `json:"birthday,omitempty"`
 				Birthplace *string  `json:"birthplace,omitempty"`
 				Death      *string  `json:"death,omitempty"`
+				Followable *bool    `json:"followable,omitempty"`
 				Gender     *string  `json:"gender,omitempty"`
 				Height     *float32 `json:"height,omitempty"`
 				Homepage   *string  `json:"homepage,omitempty"`
@@ -66026,6 +66113,7 @@ func (r GetMoviesPeopleResponse) GetJSON200() *struct {
 			Birthday   *string  `json:"birthday,omitempty"`
 			Birthplace *string  `json:"birthplace,omitempty"`
 			Death      *string  `json:"death,omitempty"`
+			Followable *bool    `json:"followable,omitempty"`
 			Gender     *string  `json:"gender,omitempty"`
 			Height     *float32 `json:"height,omitempty"`
 			Homepage   *string  `json:"homepage,omitempty"`
@@ -66068,6 +66156,7 @@ func (r GetMoviesPeopleResponse) GetJSON200() *struct {
 			Birthday   *string  `json:"birthday,omitempty"`
 			Birthplace *string  `json:"birthplace,omitempty"`
 			Death      *string  `json:"death,omitempty"`
+			Followable *bool    `json:"followable,omitempty"`
 			Gender     *string  `json:"gender,omitempty"`
 			Height     *float32 `json:"height,omitempty"`
 			Homepage   *string  `json:"homepage,omitempty"`
@@ -66110,6 +66199,7 @@ func (r GetMoviesPeopleResponse) GetJSON200() *struct {
 			Birthday   *string  `json:"birthday,omitempty"`
 			Birthplace *string  `json:"birthplace,omitempty"`
 			Death      *string  `json:"death,omitempty"`
+			Followable *bool    `json:"followable,omitempty"`
 			Gender     *string  `json:"gender,omitempty"`
 			Height     *float32 `json:"height,omitempty"`
 			Homepage   *string  `json:"homepage,omitempty"`
@@ -67297,6 +67387,7 @@ type GetPeopleSummaryResponse struct {
 		Birthday   *string  `json:"birthday,omitempty"`
 		Birthplace *string  `json:"birthplace,omitempty"`
 		Death      *string  `json:"death,omitempty"`
+		Followable *bool    `json:"followable,omitempty"`
 		Gender     *string  `json:"gender,omitempty"`
 		Height     *float32 `json:"height,omitempty"`
 		Homepage   *string  `json:"homepage,omitempty"`
@@ -67336,6 +67427,7 @@ func (r GetPeopleSummaryResponse) GetJSON200() *struct {
 	Birthday   *string  `json:"birthday,omitempty"`
 	Birthplace *string  `json:"birthplace,omitempty"`
 	Death      *string  `json:"death,omitempty"`
+	Followable *bool    `json:"followable,omitempty"`
 	Gender     *string  `json:"gender,omitempty"`
 	Height     *float32 `json:"height,omitempty"`
 	Homepage   *string  `json:"homepage,omitempty"`
@@ -68700,9 +68792,10 @@ type GetSearchLookupResponse struct {
 				Name string  `json:"name"`
 				Url  *string `json:"url"`
 			} `json:"stale_origin,omitempty"`
-			Type      string `json:"type"`
-			UpdatedAt string `json:"updated_at"`
-			User      struct {
+			TotalRuntime *int   `json:"total_runtime,omitempty"`
+			Type         string `json:"type"`
+			UpdatedAt    string `json:"updated_at"`
+			User         struct {
 				About    *string `json:"about,omitempty"`
 				Age      *int    `json:"age,omitempty"`
 				Deleted  bool    `json:"deleted"`
@@ -68791,6 +68884,7 @@ type GetSearchLookupResponse struct {
 			Birthday   *string  `json:"birthday,omitempty"`
 			Birthplace *string  `json:"birthplace,omitempty"`
 			Death      *string  `json:"death,omitempty"`
+			Followable *bool    `json:"followable,omitempty"`
 			Gender     *string  `json:"gender,omitempty"`
 			Height     *float32 `json:"height,omitempty"`
 			Homepage   *string  `json:"homepage,omitempty"`
@@ -68953,9 +69047,10 @@ func (r GetSearchLookupResponse) GetJSON200() *[]struct {
 			Name string  `json:"name"`
 			Url  *string `json:"url"`
 		} `json:"stale_origin,omitempty"`
-		Type      string `json:"type"`
-		UpdatedAt string `json:"updated_at"`
-		User      struct {
+		TotalRuntime *int   `json:"total_runtime,omitempty"`
+		Type         string `json:"type"`
+		UpdatedAt    string `json:"updated_at"`
+		User         struct {
 			About    *string `json:"about,omitempty"`
 			Age      *int    `json:"age,omitempty"`
 			Deleted  bool    `json:"deleted"`
@@ -69044,6 +69139,7 @@ func (r GetSearchLookupResponse) GetJSON200() *[]struct {
 		Birthday   *string  `json:"birthday,omitempty"`
 		Birthplace *string  `json:"birthplace,omitempty"`
 		Death      *string  `json:"death,omitempty"`
+		Followable *bool    `json:"followable,omitempty"`
 		Gender     *string  `json:"gender,omitempty"`
 		Height     *float32 `json:"height,omitempty"`
 		Homepage   *string  `json:"homepage,omitempty"`
@@ -69239,9 +69335,10 @@ type GetSearchQueryResponse struct {
 				Name string  `json:"name"`
 				Url  *string `json:"url"`
 			} `json:"stale_origin,omitempty"`
-			Type      string `json:"type"`
-			UpdatedAt string `json:"updated_at"`
-			User      struct {
+			TotalRuntime *int   `json:"total_runtime,omitempty"`
+			Type         string `json:"type"`
+			UpdatedAt    string `json:"updated_at"`
+			User         struct {
 				About    *string `json:"about,omitempty"`
 				Age      *int    `json:"age,omitempty"`
 				Deleted  bool    `json:"deleted"`
@@ -69330,6 +69427,7 @@ type GetSearchQueryResponse struct {
 			Birthday   *string  `json:"birthday,omitempty"`
 			Birthplace *string  `json:"birthplace,omitempty"`
 			Death      *string  `json:"death,omitempty"`
+			Followable *bool    `json:"followable,omitempty"`
 			Gender     *string  `json:"gender,omitempty"`
 			Height     *float32 `json:"height,omitempty"`
 			Homepage   *string  `json:"homepage,omitempty"`
@@ -69492,9 +69590,10 @@ func (r GetSearchQueryResponse) GetJSON200() *[]struct {
 			Name string  `json:"name"`
 			Url  *string `json:"url"`
 		} `json:"stale_origin,omitempty"`
-		Type      string `json:"type"`
-		UpdatedAt string `json:"updated_at"`
-		User      struct {
+		TotalRuntime *int   `json:"total_runtime,omitempty"`
+		Type         string `json:"type"`
+		UpdatedAt    string `json:"updated_at"`
+		User         struct {
 			About    *string `json:"about,omitempty"`
 			Age      *int    `json:"age,omitempty"`
 			Deleted  bool    `json:"deleted"`
@@ -69583,6 +69682,7 @@ func (r GetSearchQueryResponse) GetJSON200() *[]struct {
 		Birthday   *string  `json:"birthday,omitempty"`
 		Birthplace *string  `json:"birthplace,omitempty"`
 		Death      *string  `json:"death,omitempty"`
+		Followable *bool    `json:"followable,omitempty"`
 		Gender     *string  `json:"gender,omitempty"`
 		Height     *float32 `json:"height,omitempty"`
 		Homepage   *string  `json:"homepage,omitempty"`
@@ -69778,9 +69878,10 @@ type GetSearchExactResponse struct {
 				Name string  `json:"name"`
 				Url  *string `json:"url"`
 			} `json:"stale_origin,omitempty"`
-			Type      string `json:"type"`
-			UpdatedAt string `json:"updated_at"`
-			User      struct {
+			TotalRuntime *int   `json:"total_runtime,omitempty"`
+			Type         string `json:"type"`
+			UpdatedAt    string `json:"updated_at"`
+			User         struct {
 				About    *string `json:"about,omitempty"`
 				Age      *int    `json:"age,omitempty"`
 				Deleted  bool    `json:"deleted"`
@@ -69869,6 +69970,7 @@ type GetSearchExactResponse struct {
 			Birthday   *string  `json:"birthday,omitempty"`
 			Birthplace *string  `json:"birthplace,omitempty"`
 			Death      *string  `json:"death,omitempty"`
+			Followable *bool    `json:"followable,omitempty"`
 			Gender     *string  `json:"gender,omitempty"`
 			Height     *float32 `json:"height,omitempty"`
 			Homepage   *string  `json:"homepage,omitempty"`
@@ -70031,9 +70133,10 @@ func (r GetSearchExactResponse) GetJSON200() *[]struct {
 			Name string  `json:"name"`
 			Url  *string `json:"url"`
 		} `json:"stale_origin,omitempty"`
-		Type      string `json:"type"`
-		UpdatedAt string `json:"updated_at"`
-		User      struct {
+		TotalRuntime *int   `json:"total_runtime,omitempty"`
+		Type         string `json:"type"`
+		UpdatedAt    string `json:"updated_at"`
+		User         struct {
 			About    *string `json:"about,omitempty"`
 			Age      *int    `json:"age,omitempty"`
 			Deleted  bool    `json:"deleted"`
@@ -70122,6 +70225,7 @@ func (r GetSearchExactResponse) GetJSON200() *[]struct {
 		Birthday   *string  `json:"birthday,omitempty"`
 		Birthplace *string  `json:"birthplace,omitempty"`
 		Death      *string  `json:"death,omitempty"`
+		Followable *bool    `json:"followable,omitempty"`
 		Gender     *string  `json:"gender,omitempty"`
 		Height     *float32 `json:"height,omitempty"`
 		Homepage   *string  `json:"homepage,omitempty"`
@@ -71784,9 +71888,10 @@ type GetShowsListsResponse struct {
 			Name string  `json:"name"`
 			Url  *string `json:"url"`
 		} `json:"stale_origin,omitempty"`
-		Type      string `json:"type"`
-		UpdatedAt string `json:"updated_at"`
-		User      struct {
+		TotalRuntime *int   `json:"total_runtime,omitempty"`
+		Type         string `json:"type"`
+		UpdatedAt    string `json:"updated_at"`
+		User         struct {
 			About    *string `json:"about,omitempty"`
 			Age      *int    `json:"age,omitempty"`
 			Deleted  bool    `json:"deleted"`
@@ -71851,9 +71956,10 @@ func (r GetShowsListsResponse) GetJSON200() *[]struct {
 		Name string  `json:"name"`
 		Url  *string `json:"url"`
 	} `json:"stale_origin,omitempty"`
-	Type      string `json:"type"`
-	UpdatedAt string `json:"updated_at"`
-	User      struct {
+	TotalRuntime *int   `json:"total_runtime,omitempty"`
+	Type         string `json:"type"`
+	UpdatedAt    string `json:"updated_at"`
+	User         struct {
 		About    *string `json:"about,omitempty"`
 		Age      *int    `json:"age,omitempty"`
 		Deleted  bool    `json:"deleted"`
@@ -72046,6 +72152,7 @@ type GetShowsPeopleResponse struct {
 				Birthday   *string  `json:"birthday,omitempty"`
 				Birthplace *string  `json:"birthplace,omitempty"`
 				Death      *string  `json:"death,omitempty"`
+				Followable *bool    `json:"followable,omitempty"`
 				Gender     *string  `json:"gender,omitempty"`
 				Height     *float32 `json:"height,omitempty"`
 				Homepage   *string  `json:"homepage,omitempty"`
@@ -72088,6 +72195,7 @@ type GetShowsPeopleResponse struct {
 				Birthday   *string  `json:"birthday,omitempty"`
 				Birthplace *string  `json:"birthplace,omitempty"`
 				Death      *string  `json:"death,omitempty"`
+				Followable *bool    `json:"followable,omitempty"`
 				Gender     *string  `json:"gender,omitempty"`
 				Height     *float32 `json:"height,omitempty"`
 				Homepage   *string  `json:"homepage,omitempty"`
@@ -72130,6 +72238,7 @@ type GetShowsPeopleResponse struct {
 				Birthday   *string  `json:"birthday,omitempty"`
 				Birthplace *string  `json:"birthplace,omitempty"`
 				Death      *string  `json:"death,omitempty"`
+				Followable *bool    `json:"followable,omitempty"`
 				Gender     *string  `json:"gender,omitempty"`
 				Height     *float32 `json:"height,omitempty"`
 				Homepage   *string  `json:"homepage,omitempty"`
@@ -72177,6 +72286,7 @@ func (r GetShowsPeopleResponse) GetJSON200() *struct {
 			Birthday   *string  `json:"birthday,omitempty"`
 			Birthplace *string  `json:"birthplace,omitempty"`
 			Death      *string  `json:"death,omitempty"`
+			Followable *bool    `json:"followable,omitempty"`
 			Gender     *string  `json:"gender,omitempty"`
 			Height     *float32 `json:"height,omitempty"`
 			Homepage   *string  `json:"homepage,omitempty"`
@@ -72219,6 +72329,7 @@ func (r GetShowsPeopleResponse) GetJSON200() *struct {
 			Birthday   *string  `json:"birthday,omitempty"`
 			Birthplace *string  `json:"birthplace,omitempty"`
 			Death      *string  `json:"death,omitempty"`
+			Followable *bool    `json:"followable,omitempty"`
 			Gender     *string  `json:"gender,omitempty"`
 			Height     *float32 `json:"height,omitempty"`
 			Homepage   *string  `json:"homepage,omitempty"`
@@ -72261,6 +72372,7 @@ func (r GetShowsPeopleResponse) GetJSON200() *struct {
 			Birthday   *string  `json:"birthday,omitempty"`
 			Birthplace *string  `json:"birthplace,omitempty"`
 			Death      *string  `json:"death,omitempty"`
+			Followable *bool    `json:"followable,omitempty"`
 			Gender     *string  `json:"gender,omitempty"`
 			Height     *float32 `json:"height,omitempty"`
 			Homepage   *string  `json:"homepage,omitempty"`
@@ -73565,9 +73677,10 @@ type GetShowsEpisodeListsResponse struct {
 			Name string  `json:"name"`
 			Url  *string `json:"url"`
 		} `json:"stale_origin,omitempty"`
-		Type      string `json:"type"`
-		UpdatedAt string `json:"updated_at"`
-		User      struct {
+		TotalRuntime *int   `json:"total_runtime,omitempty"`
+		Type         string `json:"type"`
+		UpdatedAt    string `json:"updated_at"`
+		User         struct {
 			About    *string `json:"about,omitempty"`
 			Age      *int    `json:"age,omitempty"`
 			Deleted  bool    `json:"deleted"`
@@ -73632,9 +73745,10 @@ func (r GetShowsEpisodeListsResponse) GetJSON200() *[]struct {
 		Name string  `json:"name"`
 		Url  *string `json:"url"`
 	} `json:"stale_origin,omitempty"`
-	Type      string `json:"type"`
-	UpdatedAt string `json:"updated_at"`
-	User      struct {
+	TotalRuntime *int   `json:"total_runtime,omitempty"`
+	Type         string `json:"type"`
+	UpdatedAt    string `json:"updated_at"`
+	User         struct {
 		About    *string `json:"about,omitempty"`
 		Age      *int    `json:"age,omitempty"`
 		Deleted  bool    `json:"deleted"`
@@ -73715,6 +73829,7 @@ type GetShowsEpisodePeopleResponse struct {
 				Birthday   *string  `json:"birthday,omitempty"`
 				Birthplace *string  `json:"birthplace,omitempty"`
 				Death      *string  `json:"death,omitempty"`
+				Followable *bool    `json:"followable,omitempty"`
 				Gender     *string  `json:"gender,omitempty"`
 				Height     *float32 `json:"height,omitempty"`
 				Homepage   *string  `json:"homepage,omitempty"`
@@ -73757,6 +73872,7 @@ type GetShowsEpisodePeopleResponse struct {
 				Birthday   *string  `json:"birthday,omitempty"`
 				Birthplace *string  `json:"birthplace,omitempty"`
 				Death      *string  `json:"death,omitempty"`
+				Followable *bool    `json:"followable,omitempty"`
 				Gender     *string  `json:"gender,omitempty"`
 				Height     *float32 `json:"height,omitempty"`
 				Homepage   *string  `json:"homepage,omitempty"`
@@ -73799,6 +73915,7 @@ type GetShowsEpisodePeopleResponse struct {
 				Birthday   *string  `json:"birthday,omitempty"`
 				Birthplace *string  `json:"birthplace,omitempty"`
 				Death      *string  `json:"death,omitempty"`
+				Followable *bool    `json:"followable,omitempty"`
 				Gender     *string  `json:"gender,omitempty"`
 				Height     *float32 `json:"height,omitempty"`
 				Homepage   *string  `json:"homepage,omitempty"`
@@ -73846,6 +73963,7 @@ func (r GetShowsEpisodePeopleResponse) GetJSON200() *struct {
 			Birthday   *string  `json:"birthday,omitempty"`
 			Birthplace *string  `json:"birthplace,omitempty"`
 			Death      *string  `json:"death,omitempty"`
+			Followable *bool    `json:"followable,omitempty"`
 			Gender     *string  `json:"gender,omitempty"`
 			Height     *float32 `json:"height,omitempty"`
 			Homepage   *string  `json:"homepage,omitempty"`
@@ -73888,6 +74006,7 @@ func (r GetShowsEpisodePeopleResponse) GetJSON200() *struct {
 			Birthday   *string  `json:"birthday,omitempty"`
 			Birthplace *string  `json:"birthplace,omitempty"`
 			Death      *string  `json:"death,omitempty"`
+			Followable *bool    `json:"followable,omitempty"`
 			Gender     *string  `json:"gender,omitempty"`
 			Height     *float32 `json:"height,omitempty"`
 			Homepage   *string  `json:"homepage,omitempty"`
@@ -73930,6 +74049,7 @@ func (r GetShowsEpisodePeopleResponse) GetJSON200() *struct {
 			Birthday   *string  `json:"birthday,omitempty"`
 			Birthplace *string  `json:"birthplace,omitempty"`
 			Death      *string  `json:"death,omitempty"`
+			Followable *bool    `json:"followable,omitempty"`
 			Gender     *string  `json:"gender,omitempty"`
 			Height     *float32 `json:"height,omitempty"`
 			Homepage   *string  `json:"homepage,omitempty"`
@@ -74618,9 +74738,10 @@ type GetShowsSeasonListsResponse struct {
 			Name string  `json:"name"`
 			Url  *string `json:"url"`
 		} `json:"stale_origin,omitempty"`
-		Type      string `json:"type"`
-		UpdatedAt string `json:"updated_at"`
-		User      struct {
+		TotalRuntime *int   `json:"total_runtime,omitempty"`
+		Type         string `json:"type"`
+		UpdatedAt    string `json:"updated_at"`
+		User         struct {
 			About    *string `json:"about,omitempty"`
 			Age      *int    `json:"age,omitempty"`
 			Deleted  bool    `json:"deleted"`
@@ -74685,9 +74806,10 @@ func (r GetShowsSeasonListsResponse) GetJSON200() *[]struct {
 		Name string  `json:"name"`
 		Url  *string `json:"url"`
 	} `json:"stale_origin,omitempty"`
-	Type      string `json:"type"`
-	UpdatedAt string `json:"updated_at"`
-	User      struct {
+	TotalRuntime *int   `json:"total_runtime,omitempty"`
+	Type         string `json:"type"`
+	UpdatedAt    string `json:"updated_at"`
+	User         struct {
 		About    *string `json:"about,omitempty"`
 		Age      *int    `json:"age,omitempty"`
 		Deleted  bool    `json:"deleted"`
@@ -74768,6 +74890,7 @@ type GetShowsSeasonPeopleResponse struct {
 				Birthday   *string  `json:"birthday,omitempty"`
 				Birthplace *string  `json:"birthplace,omitempty"`
 				Death      *string  `json:"death,omitempty"`
+				Followable *bool    `json:"followable,omitempty"`
 				Gender     *string  `json:"gender,omitempty"`
 				Height     *float32 `json:"height,omitempty"`
 				Homepage   *string  `json:"homepage,omitempty"`
@@ -74810,6 +74933,7 @@ type GetShowsSeasonPeopleResponse struct {
 				Birthday   *string  `json:"birthday,omitempty"`
 				Birthplace *string  `json:"birthplace,omitempty"`
 				Death      *string  `json:"death,omitempty"`
+				Followable *bool    `json:"followable,omitempty"`
 				Gender     *string  `json:"gender,omitempty"`
 				Height     *float32 `json:"height,omitempty"`
 				Homepage   *string  `json:"homepage,omitempty"`
@@ -74852,6 +74976,7 @@ type GetShowsSeasonPeopleResponse struct {
 				Birthday   *string  `json:"birthday,omitempty"`
 				Birthplace *string  `json:"birthplace,omitempty"`
 				Death      *string  `json:"death,omitempty"`
+				Followable *bool    `json:"followable,omitempty"`
 				Gender     *string  `json:"gender,omitempty"`
 				Height     *float32 `json:"height,omitempty"`
 				Homepage   *string  `json:"homepage,omitempty"`
@@ -74899,6 +75024,7 @@ func (r GetShowsSeasonPeopleResponse) GetJSON200() *struct {
 			Birthday   *string  `json:"birthday,omitempty"`
 			Birthplace *string  `json:"birthplace,omitempty"`
 			Death      *string  `json:"death,omitempty"`
+			Followable *bool    `json:"followable,omitempty"`
 			Gender     *string  `json:"gender,omitempty"`
 			Height     *float32 `json:"height,omitempty"`
 			Homepage   *string  `json:"homepage,omitempty"`
@@ -74941,6 +75067,7 @@ func (r GetShowsSeasonPeopleResponse) GetJSON200() *struct {
 			Birthday   *string  `json:"birthday,omitempty"`
 			Birthplace *string  `json:"birthplace,omitempty"`
 			Death      *string  `json:"death,omitempty"`
+			Followable *bool    `json:"followable,omitempty"`
 			Gender     *string  `json:"gender,omitempty"`
 			Height     *float32 `json:"height,omitempty"`
 			Homepage   *string  `json:"homepage,omitempty"`
@@ -74983,6 +75110,7 @@ func (r GetShowsSeasonPeopleResponse) GetJSON200() *struct {
 			Birthday   *string  `json:"birthday,omitempty"`
 			Birthplace *string  `json:"birthplace,omitempty"`
 			Death      *string  `json:"death,omitempty"`
+			Followable *bool    `json:"followable,omitempty"`
 			Gender     *string  `json:"gender,omitempty"`
 			Height     *float32 `json:"height,omitempty"`
 			Homepage   *string  `json:"homepage,omitempty"`
@@ -80125,13 +80253,12 @@ type GetUsersSettingsResponse struct {
 				Disliked  *[]string `json:"disliked,omitempty"`
 				Favorites *[]string `json:"favorites,omitempty"`
 			} `json:"genres"`
-			HideEpisodeTypeTags      bool    `json:"hide_episode_type_tags"`
-			HideUnsavedFiltersPrompt bool    `json:"hide_unsaved_filters_prompt"`
-			HideWatchingNow          bool    `json:"hide_watching_now"`
-			ListPopupAction          *string `json:"list_popup_action,omitempty"`
-			Locale                   *string `json:"locale,omitempty"`
-			OtherSiteRatings         bool    `json:"other_site_ratings"`
-			Profile                  struct {
+			HideEpisodeTypeTags bool    `json:"hide_episode_type_tags"`
+			HideWatchingNow     bool    `json:"hide_watching_now"`
+			ListPopupAction     *string `json:"list_popup_action,omitempty"`
+			Locale              *string `json:"locale,omitempty"`
+			OtherSiteRatings    bool    `json:"other_site_ratings"`
+			Profile             struct {
 				Favorites struct {
 					SortBy  string                                                             `json:"sort_by"`
 					SortHow GetUsersSettings200JSONResponseBodyBrowsingProfileFavoritesSortHow `json:"sort_how"`
@@ -80310,13 +80437,12 @@ func (r GetUsersSettingsResponse) GetJSON200() *struct {
 			Disliked  *[]string `json:"disliked,omitempty"`
 			Favorites *[]string `json:"favorites,omitempty"`
 		} `json:"genres"`
-		HideEpisodeTypeTags      bool    `json:"hide_episode_type_tags"`
-		HideUnsavedFiltersPrompt bool    `json:"hide_unsaved_filters_prompt"`
-		HideWatchingNow          bool    `json:"hide_watching_now"`
-		ListPopupAction          *string `json:"list_popup_action,omitempty"`
-		Locale                   *string `json:"locale,omitempty"`
-		OtherSiteRatings         bool    `json:"other_site_ratings"`
-		Profile                  struct {
+		HideEpisodeTypeTags bool    `json:"hide_episode_type_tags"`
+		HideWatchingNow     bool    `json:"hide_watching_now"`
+		ListPopupAction     *string `json:"list_popup_action,omitempty"`
+		Locale              *string `json:"locale,omitempty"`
+		OtherSiteRatings    bool    `json:"other_site_ratings"`
+		Profile             struct {
 			Favorites struct {
 				SortBy  string                                                             `json:"sort_by"`
 				SortHow GetUsersSettings200JSONResponseBodyBrowsingProfileFavoritesSortHow `json:"sort_how"`
@@ -80529,9 +80655,10 @@ type GetUsersListsPersonalResponse struct {
 			Name string  `json:"name"`
 			Url  *string `json:"url"`
 		} `json:"stale_origin,omitempty"`
-		Type      string `json:"type"`
-		UpdatedAt string `json:"updated_at"`
-		User      struct {
+		TotalRuntime *int   `json:"total_runtime,omitempty"`
+		Type         string `json:"type"`
+		UpdatedAt    string `json:"updated_at"`
+		User         struct {
 			About    *string `json:"about,omitempty"`
 			Age      *int    `json:"age,omitempty"`
 			Deleted  bool    `json:"deleted"`
@@ -80596,9 +80723,10 @@ func (r GetUsersListsPersonalResponse) GetJSON200() *[]struct {
 		Name string  `json:"name"`
 		Url  *string `json:"url"`
 	} `json:"stale_origin,omitempty"`
-	Type      string `json:"type"`
-	UpdatedAt string `json:"updated_at"`
-	User      struct {
+	TotalRuntime *int   `json:"total_runtime,omitempty"`
+	Type         string `json:"type"`
+	UpdatedAt    string `json:"updated_at"`
+	User         struct {
 		About    *string `json:"about,omitempty"`
 		Age      *int    `json:"age,omitempty"`
 		Deleted  bool    `json:"deleted"`
@@ -80696,9 +80824,10 @@ type PostUsersListsCreateResponse struct {
 			Name string  `json:"name"`
 			Url  *string `json:"url"`
 		} `json:"stale_origin,omitempty"`
-		Type      string `json:"type"`
-		UpdatedAt string `json:"updated_at"`
-		User      struct {
+		TotalRuntime *int   `json:"total_runtime,omitempty"`
+		Type         string `json:"type"`
+		UpdatedAt    string `json:"updated_at"`
+		User         struct {
 			About    *string `json:"about,omitempty"`
 			Age      *int    `json:"age,omitempty"`
 			Deleted  bool    `json:"deleted"`
@@ -80763,9 +80892,10 @@ func (r PostUsersListsCreateResponse) GetJSON201() *struct {
 		Name string  `json:"name"`
 		Url  *string `json:"url"`
 	} `json:"stale_origin,omitempty"`
-	Type      string `json:"type"`
-	UpdatedAt string `json:"updated_at"`
-	User      struct {
+	TotalRuntime *int   `json:"total_runtime,omitempty"`
+	Type         string `json:"type"`
+	UpdatedAt    string `json:"updated_at"`
+	User         struct {
 		About    *string `json:"about,omitempty"`
 		Age      *int    `json:"age,omitempty"`
 		Deleted  bool    `json:"deleted"`
@@ -80911,9 +81041,10 @@ type GetUsersListsListSummaryResponse struct {
 			Name string  `json:"name"`
 			Url  *string `json:"url"`
 		} `json:"stale_origin,omitempty"`
-		Type      string `json:"type"`
-		UpdatedAt string `json:"updated_at"`
-		User      struct {
+		TotalRuntime *int   `json:"total_runtime,omitempty"`
+		Type         string `json:"type"`
+		UpdatedAt    string `json:"updated_at"`
+		User         struct {
 			About    *string `json:"about,omitempty"`
 			Age      *int    `json:"age,omitempty"`
 			Deleted  bool    `json:"deleted"`
@@ -80978,9 +81109,10 @@ func (r GetUsersListsListSummaryResponse) GetJSON200() *struct {
 		Name string  `json:"name"`
 		Url  *string `json:"url"`
 	} `json:"stale_origin,omitempty"`
-	Type      string `json:"type"`
-	UpdatedAt string `json:"updated_at"`
-	User      struct {
+	TotalRuntime *int   `json:"total_runtime,omitempty"`
+	Type         string `json:"type"`
+	UpdatedAt    string `json:"updated_at"`
+	User         struct {
 		About    *string `json:"about,omitempty"`
 		Age      *int    `json:"age,omitempty"`
 		Deleted  bool    `json:"deleted"`
@@ -81078,9 +81210,10 @@ type PutUsersListsListUpdateResponse struct {
 			Name string  `json:"name"`
 			Url  *string `json:"url"`
 		} `json:"stale_origin,omitempty"`
-		Type      string `json:"type"`
-		UpdatedAt string `json:"updated_at"`
-		User      struct {
+		TotalRuntime *int   `json:"total_runtime,omitempty"`
+		Type         string `json:"type"`
+		UpdatedAt    string `json:"updated_at"`
+		User         struct {
 			About    *string `json:"about,omitempty"`
 			Age      *int    `json:"age,omitempty"`
 			Deleted  bool    `json:"deleted"`
@@ -81145,9 +81278,10 @@ func (r PutUsersListsListUpdateResponse) GetJSON200() *[]struct {
 		Name string  `json:"name"`
 		Url  *string `json:"url"`
 	} `json:"stale_origin,omitempty"`
-	Type      string `json:"type"`
-	UpdatedAt string `json:"updated_at"`
-	User      struct {
+	TotalRuntime *int   `json:"total_runtime,omitempty"`
+	Type         string `json:"type"`
+	UpdatedAt    string `json:"updated_at"`
+	User         struct {
 		About    *string `json:"about,omitempty"`
 		Age      *int    `json:"age,omitempty"`
 		Deleted  bool    `json:"deleted"`
@@ -81661,6 +81795,7 @@ type GetUsersNotesResponse struct {
 			Birthday   *string  `json:"birthday,omitempty"`
 			Birthplace *string  `json:"birthplace,omitempty"`
 			Death      *string  `json:"death,omitempty"`
+			Followable *bool    `json:"followable,omitempty"`
 			Gender     *string  `json:"gender,omitempty"`
 			Height     *float32 `json:"height,omitempty"`
 			Homepage   *string  `json:"homepage,omitempty"`
@@ -81882,6 +82017,7 @@ func (r GetUsersNotesResponse) GetJSON200() *[]struct {
 		Birthday   *string  `json:"birthday,omitempty"`
 		Birthplace *string  `json:"birthplace,omitempty"`
 		Death      *string  `json:"death,omitempty"`
+		Followable *bool    `json:"followable,omitempty"`
 		Gender     *string  `json:"gender,omitempty"`
 		Height     *float32 `json:"height,omitempty"`
 		Homepage   *string  `json:"homepage,omitempty"`
@@ -86920,9 +87056,10 @@ func ParseGetListsPopularResponse(rsp *http.Response) (*GetListsPopularResponse,
 					Name string  `json:"name"`
 					Url  *string `json:"url"`
 				} `json:"stale_origin,omitempty"`
-				Type      string `json:"type"`
-				UpdatedAt string `json:"updated_at"`
-				User      struct {
+				TotalRuntime *int   `json:"total_runtime,omitempty"`
+				Type         string `json:"type"`
+				UpdatedAt    string `json:"updated_at"`
+				User         struct {
 					About    *string `json:"about,omitempty"`
 					Age      *int    `json:"age,omitempty"`
 					Deleted  bool    `json:"deleted"`
@@ -87013,9 +87150,10 @@ func ParseGetListsPopularByTypeResponse(rsp *http.Response) (*GetListsPopularByT
 					Name string  `json:"name"`
 					Url  *string `json:"url"`
 				} `json:"stale_origin,omitempty"`
-				Type      string `json:"type"`
-				UpdatedAt string `json:"updated_at"`
-				User      struct {
+				TotalRuntime *int   `json:"total_runtime,omitempty"`
+				Type         string `json:"type"`
+				UpdatedAt    string `json:"updated_at"`
+				User         struct {
 					About    *string `json:"about,omitempty"`
 					Age      *int    `json:"age,omitempty"`
 					Deleted  bool    `json:"deleted"`
@@ -87106,9 +87244,10 @@ func ParseGetListsTrendingResponse(rsp *http.Response) (*GetListsTrendingRespons
 					Name string  `json:"name"`
 					Url  *string `json:"url"`
 				} `json:"stale_origin,omitempty"`
-				Type      string `json:"type"`
-				UpdatedAt string `json:"updated_at"`
-				User      struct {
+				TotalRuntime *int   `json:"total_runtime,omitempty"`
+				Type         string `json:"type"`
+				UpdatedAt    string `json:"updated_at"`
+				User         struct {
 					About    *string `json:"about,omitempty"`
 					Age      *int    `json:"age,omitempty"`
 					Deleted  bool    `json:"deleted"`
@@ -87199,9 +87338,10 @@ func ParseGetListsTrendingByTypeResponse(rsp *http.Response) (*GetListsTrendingB
 					Name string  `json:"name"`
 					Url  *string `json:"url"`
 				} `json:"stale_origin,omitempty"`
-				Type      string `json:"type"`
-				UpdatedAt string `json:"updated_at"`
-				User      struct {
+				TotalRuntime *int   `json:"total_runtime,omitempty"`
+				Type         string `json:"type"`
+				UpdatedAt    string `json:"updated_at"`
+				User         struct {
 					About    *string `json:"about,omitempty"`
 					Age      *int    `json:"age,omitempty"`
 					Deleted  bool    `json:"deleted"`
@@ -87289,9 +87429,10 @@ func ParseGetListsSummaryResponse(rsp *http.Response) (*GetListsSummaryResponse,
 				Name string  `json:"name"`
 				Url  *string `json:"url"`
 			} `json:"stale_origin,omitempty"`
-			Type      string `json:"type"`
-			UpdatedAt string `json:"updated_at"`
-			User      struct {
+			TotalRuntime *int   `json:"total_runtime,omitempty"`
+			Type         string `json:"type"`
+			UpdatedAt    string `json:"updated_at"`
+			User         struct {
 				About    *string `json:"about,omitempty"`
 				Age      *int    `json:"age,omitempty"`
 				Deleted  bool    `json:"deleted"`
@@ -88120,9 +88261,10 @@ func ParseGetMoviesListsResponse(rsp *http.Response) (*GetMoviesListsResponse, e
 				Name string  `json:"name"`
 				Url  *string `json:"url"`
 			} `json:"stale_origin,omitempty"`
-			Type      string `json:"type"`
-			UpdatedAt string `json:"updated_at"`
-			User      struct {
+			TotalRuntime *int   `json:"total_runtime,omitempty"`
+			Type         string `json:"type"`
+			UpdatedAt    string `json:"updated_at"`
+			User         struct {
 				About    *string `json:"about,omitempty"`
 				Age      *int    `json:"age,omitempty"`
 				Deleted  bool    `json:"deleted"`
@@ -88192,6 +88334,7 @@ func ParseGetMoviesPeopleResponse(rsp *http.Response) (*GetMoviesPeopleResponse,
 					Birthday   *string  `json:"birthday,omitempty"`
 					Birthplace *string  `json:"birthplace,omitempty"`
 					Death      *string  `json:"death,omitempty"`
+					Followable *bool    `json:"followable,omitempty"`
 					Gender     *string  `json:"gender,omitempty"`
 					Height     *float32 `json:"height,omitempty"`
 					Homepage   *string  `json:"homepage,omitempty"`
@@ -88234,6 +88377,7 @@ func ParseGetMoviesPeopleResponse(rsp *http.Response) (*GetMoviesPeopleResponse,
 					Birthday   *string  `json:"birthday,omitempty"`
 					Birthplace *string  `json:"birthplace,omitempty"`
 					Death      *string  `json:"death,omitempty"`
+					Followable *bool    `json:"followable,omitempty"`
 					Gender     *string  `json:"gender,omitempty"`
 					Height     *float32 `json:"height,omitempty"`
 					Homepage   *string  `json:"homepage,omitempty"`
@@ -88276,6 +88420,7 @@ func ParseGetMoviesPeopleResponse(rsp *http.Response) (*GetMoviesPeopleResponse,
 					Birthday   *string  `json:"birthday,omitempty"`
 					Birthplace *string  `json:"birthplace,omitempty"`
 					Death      *string  `json:"death,omitempty"`
+					Followable *bool    `json:"followable,omitempty"`
 					Gender     *string  `json:"gender,omitempty"`
 					Height     *float32 `json:"height,omitempty"`
 					Homepage   *string  `json:"homepage,omitempty"`
@@ -88975,6 +89120,7 @@ func ParseGetPeopleSummaryResponse(rsp *http.Response) (*GetPeopleSummaryRespons
 			Birthday   *string  `json:"birthday,omitempty"`
 			Birthplace *string  `json:"birthplace,omitempty"`
 			Death      *string  `json:"death,omitempty"`
+			Followable *bool    `json:"followable,omitempty"`
 			Gender     *string  `json:"gender,omitempty"`
 			Height     *float32 `json:"height,omitempty"`
 			Homepage   *string  `json:"homepage,omitempty"`
@@ -89748,9 +89894,10 @@ func ParseGetSearchLookupResponse(rsp *http.Response) (*GetSearchLookupResponse,
 					Name string  `json:"name"`
 					Url  *string `json:"url"`
 				} `json:"stale_origin,omitempty"`
-				Type      string `json:"type"`
-				UpdatedAt string `json:"updated_at"`
-				User      struct {
+				TotalRuntime *int   `json:"total_runtime,omitempty"`
+				Type         string `json:"type"`
+				UpdatedAt    string `json:"updated_at"`
+				User         struct {
 					About    *string `json:"about,omitempty"`
 					Age      *int    `json:"age,omitempty"`
 					Deleted  bool    `json:"deleted"`
@@ -89839,6 +89986,7 @@ func ParseGetSearchLookupResponse(rsp *http.Response) (*GetSearchLookupResponse,
 				Birthday   *string  `json:"birthday,omitempty"`
 				Birthplace *string  `json:"birthplace,omitempty"`
 				Death      *string  `json:"death,omitempty"`
+				Followable *bool    `json:"followable,omitempty"`
 				Gender     *string  `json:"gender,omitempty"`
 				Height     *float32 `json:"height,omitempty"`
 				Homepage   *string  `json:"homepage,omitempty"`
@@ -90023,9 +90171,10 @@ func ParseGetSearchQueryResponse(rsp *http.Response) (*GetSearchQueryResponse, e
 					Name string  `json:"name"`
 					Url  *string `json:"url"`
 				} `json:"stale_origin,omitempty"`
-				Type      string `json:"type"`
-				UpdatedAt string `json:"updated_at"`
-				User      struct {
+				TotalRuntime *int   `json:"total_runtime,omitempty"`
+				Type         string `json:"type"`
+				UpdatedAt    string `json:"updated_at"`
+				User         struct {
 					About    *string `json:"about,omitempty"`
 					Age      *int    `json:"age,omitempty"`
 					Deleted  bool    `json:"deleted"`
@@ -90114,6 +90263,7 @@ func ParseGetSearchQueryResponse(rsp *http.Response) (*GetSearchQueryResponse, e
 				Birthday   *string  `json:"birthday,omitempty"`
 				Birthplace *string  `json:"birthplace,omitempty"`
 				Death      *string  `json:"death,omitempty"`
+				Followable *bool    `json:"followable,omitempty"`
 				Gender     *string  `json:"gender,omitempty"`
 				Height     *float32 `json:"height,omitempty"`
 				Homepage   *string  `json:"homepage,omitempty"`
@@ -90298,9 +90448,10 @@ func ParseGetSearchExactResponse(rsp *http.Response) (*GetSearchExactResponse, e
 					Name string  `json:"name"`
 					Url  *string `json:"url"`
 				} `json:"stale_origin,omitempty"`
-				Type      string `json:"type"`
-				UpdatedAt string `json:"updated_at"`
-				User      struct {
+				TotalRuntime *int   `json:"total_runtime,omitempty"`
+				Type         string `json:"type"`
+				UpdatedAt    string `json:"updated_at"`
+				User         struct {
 					About    *string `json:"about,omitempty"`
 					Age      *int    `json:"age,omitempty"`
 					Deleted  bool    `json:"deleted"`
@@ -90389,6 +90540,7 @@ func ParseGetSearchExactResponse(rsp *http.Response) (*GetSearchExactResponse, e
 				Birthday   *string  `json:"birthday,omitempty"`
 				Birthplace *string  `json:"birthplace,omitempty"`
 				Death      *string  `json:"death,omitempty"`
+				Followable *bool    `json:"followable,omitempty"`
 				Gender     *string  `json:"gender,omitempty"`
 				Height     *float32 `json:"height,omitempty"`
 				Homepage   *string  `json:"homepage,omitempty"`
@@ -91348,9 +91500,10 @@ func ParseGetShowsListsResponse(rsp *http.Response) (*GetShowsListsResponse, err
 				Name string  `json:"name"`
 				Url  *string `json:"url"`
 			} `json:"stale_origin,omitempty"`
-			Type      string `json:"type"`
-			UpdatedAt string `json:"updated_at"`
-			User      struct {
+			TotalRuntime *int   `json:"total_runtime,omitempty"`
+			Type         string `json:"type"`
+			UpdatedAt    string `json:"updated_at"`
+			User         struct {
 				About    *string `json:"about,omitempty"`
 				Age      *int    `json:"age,omitempty"`
 				Deleted  bool    `json:"deleted"`
@@ -91485,6 +91638,7 @@ func ParseGetShowsPeopleResponse(rsp *http.Response) (*GetShowsPeopleResponse, e
 					Birthday   *string  `json:"birthday,omitempty"`
 					Birthplace *string  `json:"birthplace,omitempty"`
 					Death      *string  `json:"death,omitempty"`
+					Followable *bool    `json:"followable,omitempty"`
 					Gender     *string  `json:"gender,omitempty"`
 					Height     *float32 `json:"height,omitempty"`
 					Homepage   *string  `json:"homepage,omitempty"`
@@ -91527,6 +91681,7 @@ func ParseGetShowsPeopleResponse(rsp *http.Response) (*GetShowsPeopleResponse, e
 					Birthday   *string  `json:"birthday,omitempty"`
 					Birthplace *string  `json:"birthplace,omitempty"`
 					Death      *string  `json:"death,omitempty"`
+					Followable *bool    `json:"followable,omitempty"`
 					Gender     *string  `json:"gender,omitempty"`
 					Height     *float32 `json:"height,omitempty"`
 					Homepage   *string  `json:"homepage,omitempty"`
@@ -91569,6 +91724,7 @@ func ParseGetShowsPeopleResponse(rsp *http.Response) (*GetShowsPeopleResponse, e
 					Birthday   *string  `json:"birthday,omitempty"`
 					Birthplace *string  `json:"birthplace,omitempty"`
 					Death      *string  `json:"death,omitempty"`
+					Followable *bool    `json:"followable,omitempty"`
 					Gender     *string  `json:"gender,omitempty"`
 					Height     *float32 `json:"height,omitempty"`
 					Homepage   *string  `json:"homepage,omitempty"`
@@ -92319,9 +92475,10 @@ func ParseGetShowsEpisodeListsResponse(rsp *http.Response) (*GetShowsEpisodeList
 				Name string  `json:"name"`
 				Url  *string `json:"url"`
 			} `json:"stale_origin,omitempty"`
-			Type      string `json:"type"`
-			UpdatedAt string `json:"updated_at"`
-			User      struct {
+			TotalRuntime *int   `json:"total_runtime,omitempty"`
+			Type         string `json:"type"`
+			UpdatedAt    string `json:"updated_at"`
+			User         struct {
 				About    *string `json:"about,omitempty"`
 				Age      *int    `json:"age,omitempty"`
 				Deleted  bool    `json:"deleted"`
@@ -92391,6 +92548,7 @@ func ParseGetShowsEpisodePeopleResponse(rsp *http.Response) (*GetShowsEpisodePeo
 					Birthday   *string  `json:"birthday,omitempty"`
 					Birthplace *string  `json:"birthplace,omitempty"`
 					Death      *string  `json:"death,omitempty"`
+					Followable *bool    `json:"followable,omitempty"`
 					Gender     *string  `json:"gender,omitempty"`
 					Height     *float32 `json:"height,omitempty"`
 					Homepage   *string  `json:"homepage,omitempty"`
@@ -92433,6 +92591,7 @@ func ParseGetShowsEpisodePeopleResponse(rsp *http.Response) (*GetShowsEpisodePeo
 					Birthday   *string  `json:"birthday,omitempty"`
 					Birthplace *string  `json:"birthplace,omitempty"`
 					Death      *string  `json:"death,omitempty"`
+					Followable *bool    `json:"followable,omitempty"`
 					Gender     *string  `json:"gender,omitempty"`
 					Height     *float32 `json:"height,omitempty"`
 					Homepage   *string  `json:"homepage,omitempty"`
@@ -92475,6 +92634,7 @@ func ParseGetShowsEpisodePeopleResponse(rsp *http.Response) (*GetShowsEpisodePeo
 					Birthday   *string  `json:"birthday,omitempty"`
 					Birthplace *string  `json:"birthplace,omitempty"`
 					Death      *string  `json:"death,omitempty"`
+					Followable *bool    `json:"followable,omitempty"`
 					Gender     *string  `json:"gender,omitempty"`
 					Height     *float32 `json:"height,omitempty"`
 					Homepage   *string  `json:"homepage,omitempty"`
@@ -92884,9 +93044,10 @@ func ParseGetShowsSeasonListsResponse(rsp *http.Response) (*GetShowsSeasonListsR
 				Name string  `json:"name"`
 				Url  *string `json:"url"`
 			} `json:"stale_origin,omitempty"`
-			Type      string `json:"type"`
-			UpdatedAt string `json:"updated_at"`
-			User      struct {
+			TotalRuntime *int   `json:"total_runtime,omitempty"`
+			Type         string `json:"type"`
+			UpdatedAt    string `json:"updated_at"`
+			User         struct {
 				About    *string `json:"about,omitempty"`
 				Age      *int    `json:"age,omitempty"`
 				Deleted  bool    `json:"deleted"`
@@ -92956,6 +93117,7 @@ func ParseGetShowsSeasonPeopleResponse(rsp *http.Response) (*GetShowsSeasonPeopl
 					Birthday   *string  `json:"birthday,omitempty"`
 					Birthplace *string  `json:"birthplace,omitempty"`
 					Death      *string  `json:"death,omitempty"`
+					Followable *bool    `json:"followable,omitempty"`
 					Gender     *string  `json:"gender,omitempty"`
 					Height     *float32 `json:"height,omitempty"`
 					Homepage   *string  `json:"homepage,omitempty"`
@@ -92998,6 +93160,7 @@ func ParseGetShowsSeasonPeopleResponse(rsp *http.Response) (*GetShowsSeasonPeopl
 					Birthday   *string  `json:"birthday,omitempty"`
 					Birthplace *string  `json:"birthplace,omitempty"`
 					Death      *string  `json:"death,omitempty"`
+					Followable *bool    `json:"followable,omitempty"`
 					Gender     *string  `json:"gender,omitempty"`
 					Height     *float32 `json:"height,omitempty"`
 					Homepage   *string  `json:"homepage,omitempty"`
@@ -93040,6 +93203,7 @@ func ParseGetShowsSeasonPeopleResponse(rsp *http.Response) (*GetShowsSeasonPeopl
 					Birthday   *string  `json:"birthday,omitempty"`
 					Birthplace *string  `json:"birthplace,omitempty"`
 					Death      *string  `json:"death,omitempty"`
+					Followable *bool    `json:"followable,omitempty"`
 					Gender     *string  `json:"gender,omitempty"`
 					Height     *float32 `json:"height,omitempty"`
 					Homepage   *string  `json:"homepage,omitempty"`
@@ -95877,13 +96041,12 @@ func ParseGetUsersSettingsResponse(rsp *http.Response) (*GetUsersSettingsRespons
 					Disliked  *[]string `json:"disliked,omitempty"`
 					Favorites *[]string `json:"favorites,omitempty"`
 				} `json:"genres"`
-				HideEpisodeTypeTags      bool    `json:"hide_episode_type_tags"`
-				HideUnsavedFiltersPrompt bool    `json:"hide_unsaved_filters_prompt"`
-				HideWatchingNow          bool    `json:"hide_watching_now"`
-				ListPopupAction          *string `json:"list_popup_action,omitempty"`
-				Locale                   *string `json:"locale,omitempty"`
-				OtherSiteRatings         bool    `json:"other_site_ratings"`
-				Profile                  struct {
+				HideEpisodeTypeTags bool    `json:"hide_episode_type_tags"`
+				HideWatchingNow     bool    `json:"hide_watching_now"`
+				ListPopupAction     *string `json:"list_popup_action,omitempty"`
+				Locale              *string `json:"locale,omitempty"`
+				OtherSiteRatings    bool    `json:"other_site_ratings"`
+				Profile             struct {
 					Favorites struct {
 						SortBy  string                                                             `json:"sort_by"`
 						SortHow GetUsersSettings200JSONResponseBodyBrowsingProfileFavoritesSortHow `json:"sort_how"`
@@ -96085,9 +96248,10 @@ func ParseGetUsersListsPersonalResponse(rsp *http.Response) (*GetUsersListsPerso
 				Name string  `json:"name"`
 				Url  *string `json:"url"`
 			} `json:"stale_origin,omitempty"`
-			Type      string `json:"type"`
-			UpdatedAt string `json:"updated_at"`
-			User      struct {
+			TotalRuntime *int   `json:"total_runtime,omitempty"`
+			Type         string `json:"type"`
+			UpdatedAt    string `json:"updated_at"`
+			User         struct {
 				About    *string `json:"about,omitempty"`
 				Age      *int    `json:"age,omitempty"`
 				Deleted  bool    `json:"deleted"`
@@ -96174,9 +96338,10 @@ func ParsePostUsersListsCreateResponse(rsp *http.Response) (*PostUsersListsCreat
 				Name string  `json:"name"`
 				Url  *string `json:"url"`
 			} `json:"stale_origin,omitempty"`
-			Type      string `json:"type"`
-			UpdatedAt string `json:"updated_at"`
-			User      struct {
+			TotalRuntime *int   `json:"total_runtime,omitempty"`
+			Type         string `json:"type"`
+			UpdatedAt    string `json:"updated_at"`
+			User         struct {
 				About    *string `json:"about,omitempty"`
 				Age      *int    `json:"age,omitempty"`
 				Deleted  bool    `json:"deleted"`
@@ -96296,9 +96461,10 @@ func ParseGetUsersListsListSummaryResponse(rsp *http.Response) (*GetUsersListsLi
 				Name string  `json:"name"`
 				Url  *string `json:"url"`
 			} `json:"stale_origin,omitempty"`
-			Type      string `json:"type"`
-			UpdatedAt string `json:"updated_at"`
-			User      struct {
+			TotalRuntime *int   `json:"total_runtime,omitempty"`
+			Type         string `json:"type"`
+			UpdatedAt    string `json:"updated_at"`
+			User         struct {
 				About    *string `json:"about,omitempty"`
 				Age      *int    `json:"age,omitempty"`
 				Deleted  bool    `json:"deleted"`
@@ -96385,9 +96551,10 @@ func ParsePutUsersListsListUpdateResponse(rsp *http.Response) (*PutUsersListsLis
 				Name string  `json:"name"`
 				Url  *string `json:"url"`
 			} `json:"stale_origin,omitempty"`
-			Type      string `json:"type"`
-			UpdatedAt string `json:"updated_at"`
-			User      struct {
+			TotalRuntime *int   `json:"total_runtime,omitempty"`
+			Type         string `json:"type"`
+			UpdatedAt    string `json:"updated_at"`
+			User         struct {
 				About    *string `json:"about,omitempty"`
 				Age      *int    `json:"age,omitempty"`
 				Deleted  bool    `json:"deleted"`
@@ -96737,6 +96904,7 @@ func ParseGetUsersNotesResponse(rsp *http.Response) (*GetUsersNotesResponse, err
 				Birthday   *string  `json:"birthday,omitempty"`
 				Birthplace *string  `json:"birthplace,omitempty"`
 				Death      *string  `json:"death,omitempty"`
+				Followable *bool    `json:"followable,omitempty"`
 				Gender     *string  `json:"gender,omitempty"`
 				Height     *float32 `json:"height,omitempty"`
 				Homepage   *string  `json:"homepage,omitempty"`
