@@ -363,7 +363,7 @@ func (t *recordingTransport) RoundTrip(req *http.Request) (*http.Response, error
 	t.metrics.TraktCall(EndpointGroup(req.URL.Path), code, time.Since(start))
 	RecordUpstreamStatus(req.Context(), code)
 
-	return resp, err //nolint:wrapcheck // a RoundTripper must return the base error unchanged
+	return resp, err
 }
 
 // EndpointGroup is the metric label of a Trakt request path: its first

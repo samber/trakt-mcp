@@ -67,7 +67,7 @@ func (l *Listing[T]) UnmarshalJSON(data []byte) error {
 		Page  *pageJSON `json:"page"`
 	}
 	if err := json.Unmarshal(data, &wire); err != nil {
-		return err //nolint:wrapcheck // json.Unmarshal reports the failing field
+		return err
 	}
 
 	l.Items = wire.Items
@@ -105,7 +105,7 @@ func Paginate[T any](ctx context.Context, args PageArgs, fetch func(page, limit 
 
 	for page := 1; page <= maxAutoPages; page++ {
 		if err := ctx.Err(); err != nil {
-			return Listing[T]{}, err //nolint:wrapcheck // mapError recognizes context errors
+			return Listing[T]{}, err
 		}
 
 		got, meta, err := fetch(page, limit)
