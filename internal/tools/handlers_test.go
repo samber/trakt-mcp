@@ -337,10 +337,23 @@ func newHarness(t *testing.T, opts ...harnessOption) *harness {
 	}
 
 	cfg.deps.Logger = slog.New(logHandler)
+
+	// A transport of its own keeps this harness's keep-alive connections out of
+	// http.DefaultTransport's pool, shared by every parallel test: a pooled
+	// connection to a closed fake whose port a new fake reuses fails the
+	// request and reads as "Trakt is unreachable".
+	base, ok := http.DefaultTransport.(*http.Transport)
+	if !ok {
+		t.Fatalf("http.DefaultTransport is a %T, want *http.Transport", http.DefaultTransport)
+	}
+
+	transport := base.Clone()
+	t.Cleanup(transport.CloseIdleConnections)
+
 	h.clients = &fakeClients{api: trakt.New(trakt.Config{
 		BaseURL: cfg.apiBaseURL,
 		APIKey:  "test-client-id",
-		HTTP:    &http.Client{Transport: cfg.deps.Metrics.Transport(nil)},
+		HTTP:    &http.Client{Transport: cfg.deps.Metrics.Transport(transport)},
 	})}
 	cfg.deps.Trakt = h.clients
 
